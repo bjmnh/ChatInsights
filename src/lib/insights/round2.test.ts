@@ -7,7 +7,7 @@ import type { CaseFile } from './merge.ts';
 import { combineExports, providerPortraits } from './providerPortrait.ts';
 import { runLocalPass } from './localPass.ts';
 import { caseMarkdown, shareCardHtml } from './shareExport.ts';
-import { readStoredCaseFile } from '../../services/caseFileService.ts';
+import { readStoredCaseFile } from './storedCase.ts';
 
 function chat(id: string, text: string, source: NormalizedConversation['sourceFormat'] = 'chatgpt', at = '2025-06-01T00:00:00.000Z'): NormalizedConversation {
   return {

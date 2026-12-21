@@ -70,6 +70,7 @@ export interface CaseFile {
   contradictions: Array<{ field: string; earlier: Cited; later: Cited }>;
   exposure: LocalReport['exposure'];
   style: LocalReport['style'];
+  styleByMonth?: LocalReport['styleByMonth'];
   usage: LocalReport['usage'];
   notable: Array<LocalReport['notable'][number] & { modelRead: boolean }>;
   narrative: {
@@ -635,6 +636,7 @@ export function buildCaseFile(input: {
     contradictions,
     exposure: input.local.exposure,
     style: input.local.style,
+    styleByMonth: input.local.styleByMonth,
     usage: input.local.usage,
     notable: input.local.notable.map((item) => ({ ...item, modelRead: modelRead.has(item.id) })),
     narrative: {

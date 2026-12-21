@@ -52,6 +52,17 @@ export interface LocalConversation {
   distress: boolean;
 }
 
+export interface StyleMonth {
+  month: string;
+  wordsPerMessage: number;
+  questionShare: number;
+  exclaimShare: number;
+  hedgeShare: number;
+  messages: number;
+}
+
+const HEDGE = /\b(maybe|perhaps|probably|kind of|sort of|i think|i guess)\b/i;
+
 export interface LocalReport {
   conversations: LocalConversation[];
   exposure: {
@@ -81,8 +92,10 @@ export interface LocalReport {
   usage: {
     providers: { name: string; count: number }[];
     byMonth: { month: string; count: number }[];
+    messagesByMonth?: { month: string; count: number }[];
     longest: { id: string; title: string; messages: number }[];
   };
+  styleByMonth?: StyleMonth[];
   notable: { id: string; title: string; score: number; reasons: string[] }[];
   distress: boolean;
   totals: {
@@ -287,6 +300,23 @@ export function runLocalPass(conversations: NormalizedConversation[]): LocalRepo
   const hours = Array.from({ length: 24 }, () => 0);
   const weekdays = Array.from({ length: 7 }, () => 0);
   const monthCounts = new Map<string, number>();
+  const messageMonths = new Map<string, number>();
+  const styleMonths = new Map<string, { words: number; messages: number; questions: number; exclaims: number; hedges: number }>();
+  for (const conversation of conversations) {
+    for (const message of conversation.messages) {
+      if (message.role !== 'user' || !message.text.trim() || !message.timestamp) continue;
+      const month = message.timestamp.slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(month)) continue;
+      const bucket = styleMonths.get(month) ?? { words: 0, messages: 0, questions: 0, exclaims: 0, hedges: 0 };
+      bucket.messages += 1;
+      bucket.words += wordsOf(message.text).length;
+      if (message.text.includes('?')) bucket.questions += 1;
+      if (message.text.includes('!')) bucket.exclaims += 1;
+      if (HEDGE.test(message.text)) bucket.hedges += 1;
+      styleMonths.set(month, bucket);
+      messageMonths.set(month, (messageMonths.get(month) ?? 0) + 1);
+    }
+  }
   const providerCounts = new Map<string, number>();
   const allDays: string[] = [];
   let userWords = 0;
@@ -354,6 +384,7 @@ export function runLocalPass(conversations: NormalizedConversation[]): LocalRepo
     usage: {
       providers: [...providerCounts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
       byMonth: [...monthCounts.entries()].map(([month, count]) => ({ month, count })).sort((a, b) => a.month.localeCompare(b.month)),
+      messagesByMonth: [...messageMonths.entries()].map(([month, count]) => ({ month, count })).sort((a, b) => a.month.localeCompare(b.month)),
       longest: [...analyzed]
         .sort((a, b) => b.userMessages - a.userMessages || a.id.localeCompare(b.id))
         .slice(0, 5)
@@ -372,6 +403,14 @@ export function runLocalPass(conversations: NormalizedConversation[]): LocalRepo
       flagged: analyzed.filter((item) => item.flagged).length,
       messages: conversations.reduce((sum, conversation) => sum + conversation.messages.length, 0),
     },
+    styleByMonth: [...styleMonths.entries()].map(([month, bucket]) => ({
+      month,
+      wordsPerMessage: bucket.messages ? Math.round(bucket.words / bucket.messages) : 0,
+      questionShare: bucket.messages ? Math.round((bucket.questions / bucket.messages) * 1000) / 1000 : 0,
+      exclaimShare: bucket.messages ? Math.round((bucket.exclaims / bucket.messages) * 1000) / 1000 : 0,
+      hedgeShare: bucket.messages ? Math.round((bucket.hedges / bucket.messages) * 1000) / 1000 : 0,
+      messages: bucket.messages,
+    })).sort((a, b) => a.month.localeCompare(b.month)),
     firstAt,
     lastAt,
   };

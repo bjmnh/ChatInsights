@@ -38,6 +38,7 @@ function Shell() {
           <Route path="/read" element={<ReadPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/saved/:id" element={<SavedCasePage />} />
+          <Route path="/saved/:id/recap" element={<SavedCasePage />} />
           <Route path="/report/:fileId/:reportType" element={<ReportPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/auth/confirm" element={<EmailConfirmationPage />} />

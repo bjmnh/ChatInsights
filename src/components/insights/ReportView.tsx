@@ -24,6 +24,8 @@ import { caseMarkdown, shareCardHtml, type FootnoteSource } from '../../lib/insi
 import { decisionText, displayBadge, plainPartialDetail, reportStatus, retryActionLabel, unreadCount, type CaseFile, type Cited } from '../../lib/insights/merge';
 import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapters';
 import AskPanel from './AskPanel';
+import MonthlyRecap from './MonthlyRecap';
+import TopicMap from './TopicMap';
 import CaseTimeline from './CaseTimeline';
 import LoopGraph from './LoopGraph';
 import ReceiptDrawer from './ReceiptDrawer';
@@ -127,7 +129,7 @@ function originalSlide(id: OriginalId, hydrated: PremiumReportShape, file: CaseF
   const searched = insight ? file.cardStatus[insight.card] !== 'not-searched' : true;
   const blank = (message = emptyCardCopy(searched)) => <EmptyFile title={title} message={message} />;
   if (id === 'fbi' && hydrated.fbiReport) return <FBIReportCard data={hydrated.fbiReport} caseNo={caseNo} filedAt={file.filedAt} />;
-  if (id === 'linguistic' && hydrated.linguisticFingerprint) return <LinguisticFingerprintCard data={hydrated.linguisticFingerprint} />;
+  if (id === 'linguistic' && hydrated.linguisticFingerprint) return <LinguisticFingerprintCard data={hydrated.linguisticFingerprint} months={file.styleByMonth} />;
   if (id === 'top5' && hydrated.topInterestingConversations) return <Top5ConversationsCard data={hydrated.topInterestingConversations} />;
   if (id === 'reality' && hydrated.realityTVPersona) return <RealityTVPersonaCard data={hydrated.realityTVPersona} />;
   if (id === 'mirror' && hydrated.unfilteredMirror && hydrated.unfilteredMirror.observation !== EMPTY_RECORD && hydrated.unfilteredMirror.observation !== EMPTY_IN_CHATS) {
@@ -363,6 +365,8 @@ const ReportView: React.FC<{
         />
         <CaseTimeline caseFile={caseFile} onOpen={openReceipt} />
         <LoopGraph caseFile={caseFile} onOpen={openReceipt} />
+        <MonthlyRecap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
+        <TopicMap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
         <DecisionJournal file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
         <ChangesSince file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
         <ProviderComparison file={caseFile} titles={titles} order={order} onOpen={openReceipt} />

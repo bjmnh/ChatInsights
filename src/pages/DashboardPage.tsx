@@ -85,6 +85,7 @@ const DashboardPage: React.FC = () => {
               </span>
             </Link>
             <Link to={`/read?update=${row.id}`} className="mt-2 inline-block text-sm text-primary underline">Update with a newer export</Link>
+            <Link to={`/saved/${row.id}/recap`} className="mt-2 ml-4 inline-block text-sm text-primary underline">Monthly recap</Link>
           </li>
         ))}
       </ul>

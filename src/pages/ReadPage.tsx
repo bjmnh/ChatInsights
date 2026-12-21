@@ -708,6 +708,9 @@ const ReadPage: React.FC = () => {
           providers: next.providers,
           lineage: next.lineage,
           changes: caseDiff(updateOffer.base, merged, updateOffer),
+          styleByMonth: local?.styleByMonth ?? merged.styleByMonth,
+          usage: local?.usage ?? merged.usage,
+          style: local?.style ?? merged.style,
         };
       }
       setCaseFile(next);

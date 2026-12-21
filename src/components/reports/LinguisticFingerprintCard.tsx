@@ -25,14 +25,42 @@ interface LinguisticFingerprintData {
   disclaimer: string;
 }
 
+interface StyleMonthPoint {
+  month: string;
+  wordsPerMessage: number;
+  questionShare: number;
+  exclaimShare: number;
+  hedgeShare: number;
+  messages: number;
+}
+
 interface LinguisticFingerprintCardProps {
   data: LinguisticFingerprintData;
+  months?: StyleMonthPoint[];
   onNavigate?: (direction: 'prev' | 'next') => void;
   showNavigation?: boolean;
 }
 
+function Sparkline({ values, label }: { values: number[]; label: string }) {
+  const max = Math.max(...values, 0.01);
+  const points = values.map((value, index) => {
+    const x = values.length === 1 ? 80 : (index / (values.length - 1)) * 160;
+    const y = 36 - (value / max) * 28;
+    return `${x},${y}`;
+  }).join(' ');
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-wide text-orange-300">{label}</p>
+      <svg viewBox="0 0 160 40" className="mt-1 h-10 w-full" aria-label={label}>
+        <polyline fill="none" stroke="#fb923c" strokeWidth="2" points={points} />
+      </svg>
+    </div>
+  );
+}
+
 export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps> = ({ 
-  data, 
+  data,
+  months = [],
   onNavigate, 
   showNavigation = false 
 }) => {
@@ -138,6 +166,23 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
             {data.overallStyleDescription}
           </p>
         </motion.div>
+
+        {months.length > 0 && (
+          <div className="mb-8 rounded-2xl border border-orange-400/30 bg-slate-900/50 p-6" data-testid="style-drift">
+            <h3 className="mb-3 text-xl font-semibold text-orange-400">STYLE BY MONTH</h3>
+            {months.length === 1 ? (
+              <p className="text-sm text-slate-300">This export covers one month ({months[0].month}), so there is no trend yet. {months[0].wordsPerMessage} words per message, {Math.round(months[0].questionShare * 100)}% questions.</p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Sparkline label="Words per message" values={months.map((row) => row.wordsPerMessage)} />
+                <Sparkline label="Question share" values={months.map((row) => row.questionShare)} />
+                <Sparkline label="Exclamation share" values={months.map((row) => row.exclaimShare)} />
+                <Sparkline label="Hedging share" values={months.map((row) => row.hedgeShare)} />
+              </div>
+            )}
+            <p className="mt-3 font-mono text-xs text-slate-400">{months.map((row) => row.month).join(' · ')}</p>
+          </div>
+        )}
 
         {/* Analysis Widgets Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">

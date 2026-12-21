@@ -24,6 +24,7 @@ import { caseMarkdown, shareCardHtml, type FootnoteSource } from '../../lib/insi
 import { decisionText, displayBadge, plainPartialDetail, reportStatus, retryActionLabel, unreadCount, type CaseFile, type Cited } from '../../lib/insights/merge';
 import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapters';
 import AskPanel from './AskPanel';
+import type { AskKeyChoice } from '../../lib/insights/askKey';
 import MonthlyRecap from './MonthlyRecap';
 import TopicMap from './TopicMap';
 import CaseTimeline from './CaseTimeline';
@@ -197,6 +198,9 @@ const ReportView: React.FC<{
     prices: { input: number; output: number };
     budget?: { maxTokens?: number; maxDollars?: number };
     complete?: (request: CompleteRequest) => Promise<CompleteResult>;
+    keyNote?: string;
+    keyChoices?: AskKeyChoice[];
+    onPickKey?: (choice: AskKeyChoice) => void;
   };
   onCaseFile?: (file: CaseFile) => void;
 }> = ({ caseFile, conversations, onDownload, onSave, onClose, saveMessage, demo, onRetryUnread, onContinue, onRetryWriteUp, retryNote, onAttachExport, attachError, ask, onCaseFile }) => {
@@ -360,6 +364,9 @@ const ReportView: React.FC<{
           prices={ask?.prices ?? { input: catalogModel(caseFile.model.provider, caseFile.model.id)?.input ?? 0, output: catalogModel(caseFile.model.provider, caseFile.model.id)?.output ?? 0 }}
           budget={ask?.budget}
           complete={ask?.complete}
+          keyNote={ask?.keyNote}
+          keyChoices={ask?.keyChoices}
+          onPickKey={ask?.onPickKey}
           onCaseFile={onCaseFile ?? (() => undefined)}
           onOpen={openReceipt}
         />

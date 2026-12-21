@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MonthlyRecap from '../components/insights/MonthlyRecap';
 import ReceiptDrawer from '../components/insights/ReceiptDrawer';
@@ -7,11 +7,17 @@ import ReportView from '../components/insights/ReportView';
 import { parseConversationExport } from '../lib/conversationParser';
 import type { NormalizedConversation } from '../lib/conversationParser/types';
 import { createAdapter, type CompleteRequest, type CompleteResult } from '../lib/insights/adapters';
+import { resolveAskKey, unlockAskChoice, type AskKeyChoice, type AskKeyLookup, type ResolvedAskKey } from '../lib/insights/askKey';
 import { idbVaultStore, loadCheckpoint } from '../lib/insights/browserStore';
 import { caseDownloadName } from '../lib/insights/hydratePremium';
 import { listKeys, revealKey } from '../lib/insights/keyVault';
 import type { CaseFile } from '../lib/insights/merge';
-import { catalogModel, providerPreset } from '../lib/insights/prices';
+import { catalogModel, defaultModel, providerPreset } from '../lib/insights/prices';
+import { parseExtraAllowlist } from '../lib/insights/proxyPolicy';
+import { createDemoAdapter } from '../lib/insights/sample';
+import { isExpiredSession, requestSessionExpiry, SESSION_EXPIRED_MESSAGE } from '../lib/authSession';
+import { listAccountProviderKeyHints, loadAccountProviderKey, ProviderKeyError } from '../lib/providerKeys/client';
+import { supabase } from '../lib/supabase';
 import { ATTACH_MISMATCH, attachResult } from '../lib/insights/receipts';
 import { exportFingerprint } from '../lib/insights/saveReport';
 import { getCaseFile, saveCaseFile } from '../services/caseFileService';
@@ -28,6 +34,11 @@ const SavedCasePage: React.FC = () => {
   const [conversations, setConversations] = useState<NormalizedConversation[]>([]);
   const [attachError, setAttachError] = useState('');
   const [askComplete, setAskComplete] = useState<((request: CompleteRequest) => Promise<CompleteResult>) | undefined>(undefined);
+  const [askKeyNote, setAskKeyNote] = useState('');
+  const [askChoices, setAskChoices] = useState<AskKeyChoice[]>([]);
+  const [askPrices, setAskPrices] = useState({ input: 0, output: 0 });
+  const askLookup = useRef<AskKeyLookup | null>(null);
+  const askSecret = useRef('');
 
   useEffect(() => {
     if (authLoading) return;
@@ -54,24 +65,100 @@ const SavedCasePage: React.FC = () => {
     }).catch(() => undefined);
   }, [file?.export_fingerprint]);
 
+  const armAsk = (resolved: ResolvedAskKey) => {
+    askSecret.current = resolved.secret;
+    const preset = providerPreset(resolved.provider);
+    const adapter = resolved.provider === 'demo'
+      ? createDemoAdapter({ latencyMs: 0 })
+      : createAdapter(resolved.provider, {
+        apiKey: resolved.secret,
+        model: resolved.model,
+        baseUrl: preset?.baseUrl,
+        extraAllowlist: parseExtraAllowlist(import.meta.env.VITE_PROXY_ALLOWLIST),
+      });
+    setAskComplete(() => (request: CompleteRequest) => adapter.complete(request));
+    const catalog = catalogModel(resolved.provider, resolved.model) ?? defaultModel(resolved.provider);
+    setAskPrices({ input: catalog?.input ?? 0, output: catalog?.output ?? 0 });
+    if (resolved.provider === 'demo') {
+      setAskKeyNote('The demo extractor answers in this browser. No key is sent.');
+      return;
+    }
+    const where = resolved.source === 'account' ? 'saved on your account' : 'remembered on this device';
+    setAskKeyNote(`Using the ${preset?.label ?? resolved.provider} key ${where} (••••${resolved.hint}). The key is not stored in the case file or in the question history.`);
+    setAskChoices([]);
+  };
+
   useEffect(() => {
     const provider = file?.case_file.model.provider;
     const model = file?.case_file.model.id;
     if (!provider || !model) return;
     let cancelled = false;
-    listKeys(idbVaultStore()).then(async (keys) => {
-      const match = keys.find((key) => key.provider === provider && !key.locked);
-      if (!match || cancelled) return;
-      const secret = await revealKey(idbVaultStore(), match.id);
+    setAskComplete(undefined);
+    setAskKeyNote('');
+    setAskChoices([]);
+    askSecret.current = '';
+    if (provider === 'demo') {
+      armAsk({ provider: 'demo', model, secret: '', source: 'device', hint: 'demo' });
+      return;
+    }
+    const run = async () => {
+      const deviceKeys = await listKeys(idbVaultStore());
+      let accountHints: { provider: string; hint: string }[] = [];
+      let accessToken: string | null = null;
+      if (user) {
+        const { data } = await supabase.auth.getSession();
+        accessToken = data.session?.access_token ?? null;
+        if (accessToken) {
+          try {
+            accountHints = await listAccountProviderKeyHints({
+              supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+              anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+              accessToken,
+            });
+          } catch (error) {
+            if (error instanceof ProviderKeyError && isExpiredSession({ status: error.status, message: error.message })) {
+              requestSessionExpiry();
+              setAskKeyNote(SESSION_EXPIRED_MESSAGE);
+            }
+          }
+        }
+      }
+      const lookup: AskKeyLookup = {
+        preferredProvider: provider,
+        preferredModel: model,
+        accountHints,
+        deviceKeys,
+        loadAccountSecret: async (nextProvider) => {
+          if (!accessToken) return null;
+          try {
+            return await loadAccountProviderKey({
+              supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+              anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+              accessToken,
+              provider: nextProvider,
+            });
+          } catch (error) {
+            if (error instanceof ProviderKeyError && isExpiredSession({ status: error.status, message: error.message })) {
+              requestSessionExpiry();
+              setAskKeyNote(SESSION_EXPIRED_MESSAGE);
+            }
+            return null;
+          }
+        },
+        revealDeviceSecret: (id) => revealKey(idbVaultStore(), id),
+      };
+      askLookup.current = lookup;
+      const resolved = await resolveAskKey(lookup);
       if (cancelled) return;
-      const preset = providerPreset(provider);
-      const adapter = createAdapter(provider, { apiKey: secret, model, baseUrl: preset?.baseUrl });
-      setAskComplete(() => (request: CompleteRequest) => adapter.complete(request));
-    }).catch(() => undefined);
+      if (resolved.key) armAsk(resolved.key);
+      else setAskChoices(resolved.choices);
+    };
+    run().catch(() => undefined);
     return () => {
       cancelled = true;
+      askSecret.current = '';
     };
-  }, [file?.case_file.model.provider, file?.case_file.model.id]);
+  }, [file?.case_file.model.provider, file?.case_file.model.id, user]);
 
   const attachExport = async (upload: File) => {
     setAttachError('');
@@ -129,11 +216,20 @@ const SavedCasePage: React.FC = () => {
       onAttachExport={(upload) => { attachExport(upload).catch(() => undefined); }}
       attachError={attachError}
       ask={{
-        prices: {
+        prices: askPrices.input || askPrices.output ? askPrices : {
           input: catalogModel(file.case_file.model.provider, file.case_file.model.id)?.input ?? 0,
           output: catalogModel(file.case_file.model.provider, file.case_file.model.id)?.output ?? 0,
         },
         complete: askComplete,
+        keyNote: askKeyNote || undefined,
+        keyChoices: askChoices,
+        onPickKey: (choice) => {
+          const lookup = askLookup.current;
+          if (!lookup) return;
+          unlockAskChoice(choice, lookup).then((resolved) => {
+            if (resolved) armAsk(resolved);
+          }).catch(() => undefined);
+        },
       }}
       onCaseFile={(next) => {
         setFile({ ...file, case_file: next });

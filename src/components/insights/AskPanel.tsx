@@ -5,6 +5,8 @@ import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapter
 import { formatCost } from '../../lib/insights/estimate';
 import type { CaseFile } from '../../lib/insights/merge';
 import { sourceChips } from '../../lib/insights/hydratePremium';
+import type { AskKeyChoice } from '../../lib/insights/askKey';
+import { providerPreset } from '../../lib/insights/prices';
 import { EvidenceChips } from '../reports/reportPolish';
 
 function historyKey(file: CaseFile): string {
@@ -30,9 +32,12 @@ const AskPanel: React.FC<{
   prices: { input: number; output: number };
   budget?: { maxTokens?: number; maxDollars?: number };
   complete?: (request: CompleteRequest) => Promise<CompleteResult>;
+  keyNote?: string;
+  keyChoices?: AskKeyChoice[];
+  onPickKey?: (choice: AskKeyChoice) => void;
   onCaseFile: (file: CaseFile) => void;
   onOpen: (id: string, quote: string | null) => void;
-}> = ({ caseFile, conversations, titles, order, prices, budget, complete, onCaseFile, onOpen }) => {
+}> = ({ caseFile, conversations, titles, order, prices, budget, complete, keyNote, keyChoices, onPickKey, onCaseFile, onOpen }) => {
   const [question, setQuestion] = useState('');
   const [searchChats, setSearchChats] = useState(false);
   const [history, setHistory] = useState<AskTurn[]>([]);
@@ -84,7 +89,29 @@ const AskPanel: React.FC<{
         <span>Also search the original chats on this device. This sends short excerpts of the closest chats, not the whole export.</span>
       </label>
       <p className="mt-3 font-mono text-xs text-gray-300" data-testid="ask-estimate">About {formatCost(preview.dollars)} and {preview.tokens.toLocaleString()} tokens for this question.</p>
-      {!complete && <p className="mt-2 text-sm text-amber-100">Save a provider key on this device to ask. The key is not stored in the case file or in the question history.</p>}
+      {keyNote && <p className="mt-2 text-sm text-gray-300" data-testid="ask-key-note">{keyNote}</p>}
+      {!complete && (keyChoices?.length ?? 0) > 1 && onPickKey && (
+        <label className="mt-3 block text-sm text-gray-200">
+          Key for this question
+          <select
+            className="mt-1 block rounded-md border border-white/20 bg-black/40 px-2 py-1 text-white"
+            defaultValue=""
+            data-testid="ask-key-picker"
+            onChange={(event) => {
+              const choice = keyChoices?.find((item) => `${item.source}:${item.provider}` === event.target.value);
+              if (choice) onPickKey(choice);
+            }}
+          >
+            <option value="">Choose a saved key</option>
+            {keyChoices?.map((choice) => (
+              <option key={`${choice.source}:${choice.provider}`} value={`${choice.source}:${choice.provider}`}>
+                {providerPreset(choice.provider)?.label ?? choice.provider} · {choice.source === 'account' ? 'account' : 'this device'} · ••••{choice.hint}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!complete && (keyChoices?.length ?? 0) <= 1 && <p className="mt-2 text-sm text-amber-100">Save a provider key on this device, or sign in with a key saved on your account, to ask. The key is not stored in the case file or in the question history.</p>}
       <button type="button" disabled={!complete || busy || !question.trim()} onClick={() => { ask().catch(() => undefined); }} className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
         {busy ? 'Asking…' : 'Ask'}
       </button>

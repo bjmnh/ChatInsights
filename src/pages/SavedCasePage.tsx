@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import MonthlyRecap from '../components/insights/MonthlyRecap';
+import ReceiptDrawer from '../components/insights/ReceiptDrawer';
 import { useAuth } from '../contexts/AuthContext';
 import ReportView from '../components/insights/ReportView';
 import { parseConversationExport } from '../lib/conversationParser';
@@ -16,6 +18,9 @@ import { getCaseFile, saveCaseFile } from '../services/caseFileService';
 
 const SavedCasePage: React.FC = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const recapOnly = location.pathname.endsWith('/recap');
+  const [receipt, setReceipt] = useState<{ id: string; quote: string | null } | null>(null);
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [file, setFile] = useState<{ filename: string | null; export_fingerprint: string | null; case_file: CaseFile } | null>(null);
@@ -97,6 +102,23 @@ const SavedCasePage: React.FC = () => {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  if (recapOnly) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10" data-testid="recap-page">
+        <button type="button" className="text-sm text-primary underline" onClick={() => navigate(`/saved/${id}`)}>Back to the case file</button>
+        <MonthlyRecap caseFile={file.case_file} conversations={conversations} onOpen={(conversationId, quote) => setReceipt({ id: conversationId, quote })} />
+        <ReceiptDrawer
+          conversationId={receipt?.id ?? null}
+          quote={receipt?.quote ?? null}
+          conversations={conversations}
+          onClose={() => setReceipt(null)}
+          onAttach={(upload) => { attachExport(upload).catch(() => undefined); }}
+          attachError={attachError}
+        />
+      </div>
+    );
+  }
 
   return (
     <ReportView

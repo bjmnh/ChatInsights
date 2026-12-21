@@ -2,20 +2,9 @@ import type { Json } from '../lib/database.types';
 import { supabase } from '../lib/supabase';
 import type { CaseFile } from '../lib/insights/merge';
 import { caseFileRow } from '../lib/insights/saveReport';
+import { readStoredCaseFile } from '../lib/insights/storedCase';
 
-export function readStoredCaseFile(value: unknown): CaseFile | null {
-  if (!value) return null;
-  let parsed = value;
-  if (typeof value === 'string') {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      return null;
-    }
-  }
-  if (!parsed || typeof parsed !== 'object') return null;
-  return parsed as CaseFile;
-}
+export { readStoredCaseFile };
 
 export async function saveCaseFile(userId: string, fingerprint: string, filename: string, caseFile: CaseFile) {
   const row = caseFileRow(userId, fingerprint, filename, caseFile);

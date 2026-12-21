@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { listAccountProviderKeyHints } from './client';
 import { handleProviderKeys } from './handler';
 import { keyHint, validateProviderSecret } from './policy';
 
@@ -14,6 +15,26 @@ describe('provider key policy', () => {
     expect(validateProviderSecret('short')).toBe(false);
     expect(validateProviderSecret(`line\nbreak-key`)).toBe(false);
     expect(validateProviderSecret(apiKey)).toBe(true);
+  });
+});
+
+describe('account key hints', () => {
+  it('lists provider hints without the secret', async () => {
+    const fetchImpl: typeof fetch = async (input) => {
+      const url = String(input);
+      expect(url).toContain('/rest/v1/user_provider_keys');
+      expect(url).toContain('select=provider%2Ckey_hint');
+      expect(url).not.toContain('encrypted_key');
+      return new Response(JSON.stringify([{ provider: 'xai', key_hint: 'Cesa' }]), { status: 200 });
+    };
+    const hints = await listAccountProviderKeyHints({
+      supabaseUrl,
+      anonKey: anon,
+      accessToken: 'user-jwt',
+      fetchImpl,
+    });
+    expect(hints).toEqual([{ provider: 'xai', hint: 'Cesa' }]);
+    expect(JSON.stringify(hints)).not.toContain(apiKey);
   });
 });
 

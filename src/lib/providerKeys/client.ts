@@ -39,6 +39,36 @@ async function post(options: KeyClientOptions, body: unknown): Promise<unknown> 
   return payload;
 }
 
+export interface AccountKeyHint {
+  provider: string;
+  hint: string;
+}
+
+/** Hints only. The encrypted secret stays on the server until load. */
+export async function listAccountProviderKeyHints(options: Omit<KeyClientOptions, 'provider'>): Promise<AccountKeyHint[]> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const url = new URL('/rest/v1/user_provider_keys', options.supabaseUrl);
+  url.searchParams.set('select', 'provider,key_hint');
+  const response = await fetchImpl(url, {
+    headers: {
+      authorization: `Bearer ${options.accessToken}`,
+      apikey: options.anonKey,
+    },
+  });
+  if (!response.ok) {
+    throw new ProviderKeyError('The saved key could not be loaded.', response.status);
+  }
+  const payload = await response.json().catch(() => null) as unknown;
+  if (!Array.isArray(payload)) return [];
+  return payload.flatMap((row) => {
+    if (!row || typeof row !== 'object') return [];
+    const provider = 'provider' in row ? row.provider : null;
+    const hint = 'key_hint' in row ? row.key_hint : null;
+    if (typeof provider !== 'string' || typeof hint !== 'string' || hint.length !== 4) return [];
+    return [{ provider, hint }];
+  });
+}
+
 export async function loadAccountProviderKey(options: KeyClientOptions): Promise<SavedProviderKey | null> {
   const payload = await post(options, { action: 'load', provider: options.provider }) as {
     saved?: unknown;

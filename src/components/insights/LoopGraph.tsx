@@ -24,7 +24,7 @@ const LoopGraph: React.FC<{
     <section className="mb-12" data-testid="loop-graph">
       <h2 className="font-display text-3xl text-white">Open loops</h2>
       <p className="mt-2 text-sm text-gray-300">Worries, unfinished projects, and open questions. Gold is still open, blue recurs across months, green was taken up in a decision.</p>
-      <svg viewBox={`0 0 ${width} ${height}`} className="mt-4 w-full" role="img" aria-label="Open loops across months">
+      <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="mt-4 h-auto max-w-full" role="img" aria-label="Open loops across months">
         {graph.months.map((month, index) => (
           <text key={month} x={80 + index * 150} y={24} fill="#e7d3a1" fontSize="12">{month}</text>
         ))}

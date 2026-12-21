@@ -363,7 +363,7 @@ const ReportView: React.FC<{
           onCaseFile={onCaseFile ?? (() => undefined)}
           onOpen={openReceipt}
         />
-        <CaseTimeline caseFile={caseFile} onOpen={openReceipt} />
+        <CaseTimeline caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
         <LoopGraph caseFile={caseFile} onOpen={openReceipt} />
         <MonthlyRecap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
         <TopicMap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />

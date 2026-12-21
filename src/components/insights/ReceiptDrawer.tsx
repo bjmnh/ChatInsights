@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import { formatFiledDate } from '../../lib/insights/hydratePremium';
 import { ATTACH_MISMATCH, locateQuote, RECEIPT_CHAT_MISSING, RECEIPT_MISSING } from '../../lib/insights/receipts';
@@ -28,10 +29,18 @@ const ReceiptDrawer: React.FC<{
   useEffect(() => {
     hitRef.current?.scrollIntoView({ block: 'center' });
   }, [conversationId, hit?.messageIndex]);
+  useEffect(() => {
+    if (!conversationId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [conversationId, onClose]);
   if (!conversationId) return null;
   const missingExport = conversations.length === 0;
-  return (
-    <div className="fixed inset-0 z-[80] flex justify-end bg-black/50" role="presentation" onClick={onClose}>
+  return createPortal(
+    <div className="fixed inset-0 z-[120] flex justify-end bg-black/50" role="presentation" onClick={onClose}>
       <aside
         role="dialog"
         aria-modal="true"
@@ -88,7 +97,8 @@ const ReceiptDrawer: React.FC<{
           </div>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

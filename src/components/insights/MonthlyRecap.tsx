@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import { sourceChips } from '../../lib/insights/hydratePremium';
 import type { CaseFile } from '../../lib/insights/merge';
-import { monthlyRecap, recapHtml, recapMarkdown, recapMonths, type RecapFact } from '../../lib/insights/monthlyRecap';
+import { monthlyRecap, recapHtml, recapMarkdown, recapMonths, recapVolumeLine, type RecapFact } from '../../lib/insights/monthlyRecap';
 import { EvidenceChips } from '../reports/reportPolish';
 
 function download(filename: string, mime: string, text: string) {
@@ -72,7 +72,7 @@ const MonthlyRecap: React.FC<{
           {months.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
-      <p className="mt-3 text-sm text-gray-200">{recap.conversations} conversations{recap.messages != null ? ` · ${recap.messages} messages you sent` : ''}.</p>
+      <p className="mt-3 text-sm text-gray-200">{recapVolumeLine(recap.conversations, recap.messages)}</p>
       <FactList title="Topics" rows={recap.topics} titles={titles} order={order} onOpen={onOpen} />
       <FactList title="People" rows={recap.people} titles={titles} order={order} onOpen={onOpen} />
       <FactList title="Projects" rows={recap.projects} titles={titles} order={order} onOpen={onOpen} />

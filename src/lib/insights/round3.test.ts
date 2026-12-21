@@ -3,7 +3,7 @@ import type { NormalizedConversation } from '../conversationParser/types.ts';
 import { askCaseFile, askUserPayload, compactFacts, NOT_IN_CASE_FILE, rememberQuestions, retrieveChats } from './askCase.ts';
 import type { CaseFile } from './merge.ts';
 import { schemaFor } from './schema.ts';
-import { loopGraph, monthSpine } from './timeline.ts';
+import { defaultSpineChoice, loopGraph, monthSpine } from './timeline.ts';
 
 function chat(id: string, text: string): NormalizedConversation {
   return {
@@ -102,6 +102,22 @@ describe('timelines and open loops', () => {
     expect(dots.map((dot) => dot.month)).toEqual(['2024-02', '2024-05']);
     expect(dots[0].ev).toEqual(['c1']);
     expect(dots[0].quote).toBe('my sister Dana');
+  });
+
+  it('falls back to the cited chat date when the fact itself has no month', () => {
+    const undated = file({
+      people: [{ id: 'p1', name: 'Dana', relationship: 'sister', mentions: 1, v: 'Dana', conf: 0.5, ev: ['c1'], src: 'ai', first: null, last: null, quote: 'my sister Dana' }],
+    });
+    const dates = new Map([['c1', '2024-02-11T00:00:00.000Z']]);
+    expect(monthSpine(undated, 'person', 'Dana', dates).map((dot) => dot.month)).toEqual(['2024-02']);
+    expect(defaultSpineChoice(undated, dates)?.label).toBe('Dana');
+    const skipped = file({
+      people: [
+        { id: 'p1', name: 'Dana', relationship: 'sister', mentions: 1, v: 'Dana', conf: 0.5, ev: ['missing'], src: 'ai', first: null, last: null, quote: 'my sister Dana' },
+        { id: 'p2', name: 'North', relationship: null, mentions: 1, v: 'North', conf: 0.4, ev: ['c2'], src: 'ai', first: '2025-03-01', last: '2025-03-01', quote: null },
+      ],
+    });
+    expect(defaultSpineChoice(skipped, dates)?.label).toBe('North');
   });
 
   it('marks a recurring worry, an open loop, and a project a decision settled', () => {

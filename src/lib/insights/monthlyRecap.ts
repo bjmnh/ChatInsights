@@ -69,6 +69,12 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char));
 }
 
+export function recapVolumeLine(conversations: number, messages: number | null): string {
+  const chats = `${conversations} conversation${conversations === 1 ? '' : 's'}`;
+  if (messages == null) return `${chats}.`;
+  return `${chats} · ${messages} message${messages === 1 ? '' : 's'} you sent.`;
+}
+
 export function recapMarkdown(file: CaseFile, recap: MonthlyRecap): string {
   const titles = new Map((file.notable ?? []).map((item) => [item.id, item.title]));
   const used = new Map<string, number>();
@@ -81,7 +87,7 @@ export function recapMarkdown(file: CaseFile, recap: MonthlyRecap): string {
     }
     return marks.length ? ` ${[...new Set(marks)].map((n) => `[^${n}]`).join(' ')}` : '';
   };
-  const lines = [`# ${publicSubjectName(file)} · ${recap.month}`, '', `${recap.conversations} conversations${recap.messages != null ? ` · ${recap.messages} messages you sent` : ''}.`, ''];
+  const lines = [`# ${publicSubjectName(file)} · ${recap.month}`, '', recapVolumeLine(recap.conversations, recap.messages), ''];
   const sections: Array<[string, RecapFact[]]> = [
     ['Topics', recap.topics],
     ['People', recap.people],

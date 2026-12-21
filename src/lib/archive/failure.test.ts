@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ArchiveUploadError, ARCHIVE_LOCAL_CONTINUES, ARCHIVE_NOT_STORED, ARCHIVE_UNREACHABLE, archiveSkipNotice, uploadFailureMessage } from './failure';
+import { ArchiveUploadError, ARCHIVE_LOCAL_CONTINUES, ARCHIVE_NOT_STORED, ARCHIVE_UNREACHABLE, archiveSkipNotice, uploadFailureMessage, withArchiveTimeout } from './failure';
 
 describe('upload failure copy', () => {
   it('maps a raw fetch failure to one friendly sentence', () => {
@@ -25,5 +25,10 @@ describe('upload failure copy', () => {
   it('keeps a specific storage refusal', () => {
     const message = uploadFailureMessage(new ArchiveUploadError('That file type cannot be stored.'), false);
     expect(message).toBe('That file type cannot be stored.');
+  });
+
+  it('stops waiting on a slow security-review copy', async () => {
+    await expect(withArchiveTimeout(new Promise(() => undefined), 20)).rejects.toMatchObject({ message: 'The security-review copy timed out.' });
+    expect(archiveSkipNotice(new ArchiveUploadError('The security-review copy timed out.'))).toContain(ARCHIVE_LOCAL_CONTINUES);
   });
 });

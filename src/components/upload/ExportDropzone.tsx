@@ -96,10 +96,10 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
         ) : (
           <div>
             <p className="font-display text-4xl text-balance sm:text-5xl">
-              {isDragActive ? 'Drop it.' : 'Drop the export.'}
+              {isDragActive ? 'Drop them.' : 'Drop one export, or several.'}
             </p>
             <p className="mt-3 text-muted-foreground">
-              Your LLM conversations. JSON, JSONL, Markdown, text, CSV, HTML, or a ZIP from Gemini, Claude, Grok, or ChatGPT.
+              Your LLM conversations. JSON, JSONL, Markdown, text, CSV, HTML, or a ZIP from Gemini, Claude, Grok, or ChatGPT. You can pick more than one file.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">
               <span className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1">

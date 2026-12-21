@@ -11,6 +11,24 @@ export class ArchiveUploadError extends Error {
 export const ARCHIVE_UNREACHABLE = 'We couldn\'t reach the server to store your file. Check your connection and try again.';
 export const ARCHIVE_NOT_STORED = 'The copy could not be stored, so the analysis did not run.';
 export const ARCHIVE_LOCAL_CONTINUES = 'The security-review copy was not stored. You can still read the file in this browser.';
+export const ARCHIVE_WAIT_MS = 12_000;
+
+/** Stop waiting on a slow security-review upload so the local preview can open. */
+export function withArchiveTimeout<T>(promise: Promise<T>, ms = ARCHIVE_WAIT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new ArchiveUploadError('The security-review copy timed out.')), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 const RAW_NETWORK = /failed to fetch|networkerror|network request failed|load failed|fetch failed|cors/i;
 

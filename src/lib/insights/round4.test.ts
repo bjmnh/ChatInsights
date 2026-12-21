@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NormalizedConversation } from '../conversationParser/types.ts';
 import { runLocalPass } from './localPass.ts';
 import type { CaseFile } from './merge.ts';
-import { monthlyRecap, recapHtml, recapMarkdown, recapMonths } from './monthlyRecap.ts';
+import { monthlyRecap, recapHtml, recapMarkdown, recapMonths, recapVolumeLine } from './monthlyRecap.ts';
 import { clusterTopics } from './topicMap.ts';
 
 function chat(id: string, text: string, at: string): NormalizedConversation {
@@ -79,6 +79,8 @@ describe('monthly recap', () => {
     expect(markdown).toContain('[^1]');
     expect(markdown).not.toMatch(/sk-|apiKey|USER:/);
     expect(recapHtml(base, february)).not.toContain('sk-');
+    expect(recapVolumeLine(1, 1)).toBe('1 conversation · 1 message you sent.');
+    expect(recapVolumeLine(2, 3)).toBe('2 conversations · 3 messages you sent.');
   });
 });
 

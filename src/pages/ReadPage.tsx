@@ -3,10 +3,10 @@ import { useDropzone } from 'react-dropzone';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { archiveExportFile, metadataFromParse } from '../lib/archive/client';
-import { ArchiveUploadError, archiveSkipNotice, uploadFailureMessage } from '../lib/archive/failure';
+import { ArchiveUploadError, archiveSkipNotice, uploadFailureMessage, withArchiveTimeout } from '../lib/archive/failure';
 import { isSampleRead } from '../lib/archive/policy';
 import { parseConversationExport, validateUploadFile } from '../lib/conversationParser';
-import type { NormalizedConversation } from '../lib/conversationParser/types';
+import type { NormalizedConversation, ParseResult } from '../lib/conversationParser/types';
 import { createAdapter } from '../lib/insights/adapters';
 import { checkpointAfterRetry, clearCheckpoint, idbVaultStore, loadCheckpoint, saveCheckpoint, subscribeLocalReadCleared } from '../lib/insights/browserStore';
 import { ARCHIVE_ACK, ARCHIVE_NOTICE, EXPORT_GUIDES } from '../lib/insights/copy';
@@ -117,8 +117,8 @@ const ReadPage: React.FC = () => {
     dropped: string[];
     unchangedRead: string[];
   }>(null);
-  const retryFile = useRef<File | null>(null);
-  const pendingFile = useRef<File | null>(null);
+  const retryFile = useRef<File[]>([]);
+  const pendingFile = useRef<File[]>([]);
   const ackRef = useRef(false);
   const readEpoch = useRef(0);
   const caseRef = useRef<{ file: CaseFile; filename: string } | null>(null);
@@ -334,18 +334,19 @@ const ReadPage: React.FC = () => {
 
   const onDrop = useCallback(async (files: File[]) => {
     if (isSampleRead(window.location.search)) return;
-    const file = files[0];
-    if (!file) return;
-    const invalid = validateUploadFile(file);
-    if (invalid) {
-      setUploadError(invalid);
-      return;
+    if (!files.length) return;
+    for (const file of files) {
+      const invalid = validateUploadFile(file);
+      if (invalid) {
+        setUploadError(`${file.name}: ${invalid}`);
+        return;
+      }
     }
-    retryFile.current = file;
+    retryFile.current = files;
     setInterrupted(false);
     if (!ackRef.current) {
-      pendingFile.current = file;
-      setUploadError('Confirm the storage notice to open this file. It stays selected.');
+      pendingFile.current = files;
+      setUploadError('Confirm the storage notice to open these files. They stay selected.');
       return;
     }
     setUploadError(null);
@@ -353,35 +354,40 @@ const ReadPage: React.FC = () => {
     setStage('storing');
     let archived = false;
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const parsePromise = parseConversationExport(file.name, bytes);
-      try {
-        const { data } = await supabase.auth.getSession();
-        await archiveExportFile({
-          filename: file.name,
-          bytes,
-          contentType: file.type,
-          metadata: parsePromise.then(metadataFromParse),
-          supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
-          anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-          accessToken: data.session?.access_token ?? null,
-        });
-        archived = true;
-      } catch (error) {
-        if (error instanceof ArchiveUploadError && isExpiredSession({ status: error.status, message: error.message })) {
-          setSessionNote(SESSION_EXPIRED_MESSAGE);
-          requestSessionExpiry();
+      const parsedBatches: ParseResult[] = [];
+      const { data } = await supabase.auth.getSession();
+      for (const file of files) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const parsePromise = parseConversationExport(file.name, bytes);
+        try {
+          await withArchiveTimeout(archiveExportFile({
+            filename: file.name,
+            bytes,
+            contentType: file.type,
+            metadata: parsePromise.then(metadataFromParse),
+            supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+            anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+            accessToken: data.session?.access_token ?? null,
+          }));
+          archived = true;
+        } catch (error) {
+          if (error instanceof ArchiveUploadError && isExpiredSession({ status: error.status, message: error.message })) {
+            setSessionNote(SESSION_EXPIRED_MESSAGE);
+            requestSessionExpiry();
+          }
+          setArchiveSkip(archiveSkipNotice(error));
         }
-        setArchiveSkip(archiveSkipNotice(error));
+        parsedBatches.push(await parsePromise);
       }
       setStage('parsing');
-      const parsed = await parsePromise;
+      const conversations = combineExports(parsedBatches.map((parsed) => parsed.conversations));
+      const warnings = parsedBatches.flatMap((parsed) => parsed.warnings);
       setStage('counting');
-      setConversations(parsed.conversations);
-      setFileFingerprint(await exportFingerprint(parsed.conversations));
-      setFilename(file.name);
+      setConversations(conversations);
+      setFileFingerprint(await exportFingerprint(conversations));
+      setFilename(files.map((file) => file.name).join(' + '));
       setSetup((current) => ({ ...current, maxDollars: '', maxTokens: '' }));
-      setLocal(runLocalPass(parsed.conversations));
+      setLocal(runLocalPass(conversations));
       if (caseRef.current) {
         const remembered = caseRef.current;
         setLoadedUpdate((existing) => existing ?? {
@@ -399,7 +405,7 @@ const ReadPage: React.FC = () => {
       setSaveMessage(cleared.saveMessage);
       setProgress(null);
       setStep('preview');
-      parsed.warnings.forEach((warning) => toast.message(warning));
+      warnings.forEach((warning) => toast.message(warning));
     } catch (error) {
       setUploadError(uploadFailureMessage(error, archived));
     } finally {
@@ -409,10 +415,10 @@ const ReadPage: React.FC = () => {
 
   useEffect(() => {
     ackRef.current = archiveAcknowledged;
-    if (!archiveAcknowledged || !pendingFile.current || stage !== 'idle') return;
-    const file = pendingFile.current;
-    pendingFile.current = null;
-    void onDrop([file]);
+    if (!archiveAcknowledged || !pendingFile.current.length || stage !== 'idle') return;
+    const files = pendingFile.current;
+    pendingFile.current = [];
+    void onDrop(files);
   }, [archiveAcknowledged, onDrop, stage]);
 
   const busy = stage !== 'idle';
@@ -421,7 +427,7 @@ const ReadPage: React.FC = () => {
       void onDrop(files);
     },
     useFsAccessApi: false,
-    multiple: false,
+    multiple: true,
     disabled: busy,
     noClick: busy,
     noDrag: busy,
@@ -902,7 +908,7 @@ const ReadPage: React.FC = () => {
     <div>
       {step === 'drop' && (
         <div className="mx-auto max-w-3xl px-4 py-10">
-          <h1 className="font-display text-4xl sm:text-5xl">Drop the export</h1>
+          <h1 className="font-display text-4xl sm:text-5xl">Drop one export, or several</h1>
           <p className="mt-3 text-muted-foreground">Parsing runs in your browser. The notice below is the storage step.</p>
           {interrupted && (
             <p className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" data-testid="read-interrupted">
@@ -927,12 +933,12 @@ const ReadPage: React.FC = () => {
               stage={stage}
               locked={busy}
               error={uploadError}
-              onRetry={retryFile.current ? () => { void onDrop([retryFile.current as File]); } : null}
+              onRetry={retryFile.current.length ? () => { void onDrop(retryFile.current); } : null}
               rootProps={dropzone.getRootProps()}
               inputProps={dropzone.getInputProps()}
             />
           </div>
-          <p className="mt-8 text-sm text-muted-foreground">{COMBINABLE_PROVIDERS.join(', ')} can be combined into one case file. A file the parser does not recognize is refused with a reason.</p>
+          <p className="mt-8 text-sm text-muted-foreground">Drop one export, or several at once. {COMBINABLE_PROVIDERS.join(', ')} can be combined into one case file. A file the parser does not recognize is refused with a reason. You can also add another export on the preview, before you choose a model.</p>
           <div className="mt-10 space-y-4">
             {EXPORT_GUIDES.map((guide) => (
               <article key={guide.name} className="rounded-2xl border border-white/10 p-4">
@@ -969,23 +975,31 @@ const ReadPage: React.FC = () => {
             <input
               className="sr-only"
               type="file"
+              multiple
               data-testid="add-export"
               onChange={(event) => {
-                const file = event.target.files?.[0];
+                const picked = [...(event.target.files ?? [])];
                 event.target.value = '';
-                if (!file) return;
+                if (!picked.length) return;
                 void (async () => {
                   setAddError('');
                   try {
-                    const bytes = new Uint8Array(await file.arrayBuffer());
-                    const parsed = await parseConversationExport(file.name, bytes);
-                    const combined = combineExports([conversations, parsed.conversations]);
+                    const batches = [conversations];
+                    for (const file of picked) {
+                      const bytes = new Uint8Array(await file.arrayBuffer());
+                      const parsed = await parseConversationExport(file.name, bytes);
+                      batches.push(parsed.conversations);
+                    }
+                    const combined = combineExports(batches);
                     setConversations(combined);
                     setLocal(runLocalPass(combined));
                     setFileFingerprint(await exportFingerprint(combined));
-                    setFilename((current) => current.includes(file.name) ? current : `${current} + ${file.name}`);
+                    setFilename((current) => {
+                      const extra = picked.map((file) => file.name).filter((name) => !current.includes(name));
+                      return extra.length ? `${current} + ${extra.join(' + ')}` : current;
+                    });
                   } catch (error) {
-                    setAddError(error instanceof Error ? error.message : `${file.name} is not a supported export.`);
+                    setAddError(error instanceof Error ? error.message : 'That export is not supported.');
                   }
                 })();
               }}

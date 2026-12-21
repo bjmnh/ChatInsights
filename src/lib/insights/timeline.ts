@@ -46,26 +46,58 @@ function dot(month: string, label: string, quote: string | null, ev: string[]): 
   return { month, label, quote, ev: ev.filter(Boolean) };
 }
 
-export function monthSpine(file: CaseFile, kind: SpineKind, label: string): SpineDot[] {
+export function chatDates(conversations: { id: string; createdAt: string | null; messages: { timestamp: string | null }[] }[]): Map<string, string> {
+  const dates = new Map<string, string>();
+  for (const conversation of conversations) {
+    const stamp = conversation.createdAt || conversation.messages.find((message) => message.timestamp)?.timestamp || null;
+    if (stamp) dates.set(conversation.id, stamp);
+  }
+  return dates;
+}
+
+/** Local chats first, then saved case-file stamps when the export is not re-attached. */
+export function caseChatDates(
+  file: CaseFile,
+  conversations: { id: string; createdAt: string | null; messages: { timestamp: string | null }[] }[],
+): Map<string, string> {
+  const dates = chatDates(conversations);
+  for (const stamp of file.lineage?.stamps ?? []) {
+    if (stamp.updatedAt && !dates.has(stamp.id)) dates.set(stamp.id, stamp.updatedAt);
+  }
+  return dates;
+}
+
+export function defaultSpineChoice(file: CaseFile, dates: Map<string, string> = new Map()): SpineChoice | undefined {
+  const choices = spineChoices(file);
+  return choices.find((choice) => monthSpine(file, choice.kind, choice.label, dates).length > 0) ?? choices[0];
+}
+
+function monthsFor(first: string | null, last: string | null, ev: string[], dates: Map<string, string>, extra?: string | null): string[] {
+  const own = monthsOf(first, last, extra);
+  if (own.length) return own;
+  return [...new Set(ev.map((id) => monthKey(dates.get(id))).filter((month): month is string => Boolean(month)))];
+}
+
+export function monthSpine(file: CaseFile, kind: SpineKind, label: string, dates: Map<string, string> = new Map()): SpineDot[] {
   const needle = label.trim().toLowerCase();
   const dots: SpineDot[] = [];
   const share = (item: Cited) => item.ev.some((id) => dots.some((entry) => entry.ev.includes(id))) || item.v.toLowerCase().includes(needle) || needle.includes(item.v.toLowerCase());
   if (kind === 'person') {
     const person = file.people.find((item) => item.name.trim().toLowerCase() === needle);
     if (person) {
-      for (const month of monthsOf(person.first, person.last)) dots.push(dot(month, person.name, person.quote, person.ev));
+      for (const month of monthsFor(person.first, person.last, person.ev, dates)) dots.push(dot(month, person.name, person.quote, person.ev));
     }
   }
   if (kind === 'project') {
     const project = file.projects.find((item) => item.v.trim().toLowerCase() === needle);
     if (project) {
-      for (const month of monthsOf(project.first, project.last)) dots.push(dot(month, project.v, project.quote, project.ev));
+      for (const month of monthsFor(project.first, project.last, project.ev, dates)) dots.push(dot(month, project.v, project.quote, project.ev));
     }
   }
   if (kind === 'worry') {
     const worry = file.worries.find((item) => item.v.trim().toLowerCase() === needle);
     if (worry) {
-      for (const month of monthsOf(worry.first, worry.last)) dots.push(dot(month, worry.v, worry.quote, worry.ev));
+      for (const month of monthsFor(worry.first, worry.last, worry.ev, dates)) dots.push(dot(month, worry.v, worry.quote, worry.ev));
     }
   }
   const related = [...file.decisions, ...file.worries, ...file.projects, ...file.open_loops];
@@ -74,7 +106,7 @@ export function monthSpine(file: CaseFile, kind: SpineKind, label: string): Spin
     if (!share(item) && !text.toLowerCase().includes(needle)) continue;
     const reversed = 'reversed' in item ? item.reversed : null;
     const extra = reversed && typeof reversed === 'object' && 'date' in reversed && typeof reversed.date === 'string' ? reversed.date : null;
-    for (const month of monthsOf(item.first, item.last, extra)) {
+    for (const month of monthsFor(item.first, item.last, item.ev, dates, extra)) {
       if (dots.some((entry) => entry.month === month && entry.label === text)) continue;
       dots.push(dot(month, text, item.quote, item.ev));
     }

@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
+import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import type { CaseFile } from '../../lib/insights/merge';
-import { monthSpine, spineChoices, type SpineKind } from '../../lib/insights/timeline';
+import { caseChatDates, defaultSpineChoice, monthSpine, spineChoices, type SpineKind } from '../../lib/insights/timeline';
 
 const CaseTimeline: React.FC<{
   caseFile: CaseFile;
+  conversations: NormalizedConversation[];
   onOpen: (id: string, quote: string | null) => void;
-}> = ({ caseFile, onOpen }) => {
+}> = ({ caseFile, conversations, onOpen }) => {
   const choices = useMemo(() => spineChoices(caseFile), [caseFile]);
+  const dates = useMemo(() => caseChatDates(caseFile, conversations), [caseFile, conversations]);
   const [selected, setSelected] = useState('');
-  const choice = choices.find((item) => `${item.kind}:${item.label}` === selected) ?? choices[0];
-  const dots = choice ? monthSpine(caseFile, choice.kind, choice.label) : [];
+  const choice = choices.find((item) => `${item.kind}:${item.label}` === selected) ?? defaultSpineChoice(caseFile, dates);
+  const dots = choice ? monthSpine(caseFile, choice.kind, choice.label, dates) : [];
   const months = [...new Set(dots.map((dot) => dot.month))];
   if (!choices.length) return null;
   return (

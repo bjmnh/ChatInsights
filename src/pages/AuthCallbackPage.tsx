@@ -57,7 +57,7 @@ const AuthCallbackPage: React.FC = () => {
     <div className="mx-auto max-w-md px-4 py-20 text-center">
       <h1 className="font-display text-4xl">Sign-in didn't finish</h1>
       <p className="mt-3 text-muted-foreground">{message}</p>
-      <Button className="mt-6 rounded-full" onClick={() => navigate('/auth')}>
+      <Button className="mt-6 rounded-sm" onClick={() => navigate('/auth')}>
         Back to email sign-in
       </Button>
     </div>

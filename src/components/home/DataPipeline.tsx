@@ -40,13 +40,13 @@ const DataPipeline: React.FC = () => {
 
       <ol className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {steps.map((step, index) => (
-          <li key={step.title} className="relative rounded-[28px] border border-white/10 p-5">
+          <li key={step.title} className="relative rounded border border-border p-5">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">
+              <span className="grid h-9 w-9 place-items-center rounded-sm bg-primary font-display text-lg text-primary-foreground">
                 {index + 1}
               </span>
               {index < steps.length - 1 && (
-                <svg className="hidden h-4 flex-1 text-white/20 xl:block" viewBox="0 0 120 16" fill="none" aria-hidden="true">
+                <svg className="hidden h-4 flex-1 text-foreground/20 xl:block" viewBox="0 0 120 16" fill="none" aria-hidden="true">
                   <path d="M0 8h108" stroke="currentColor" strokeDasharray="4 4" />
                   <path d="M108 3l8 5-8 5" stroke="currentColor" />
                 </svg>

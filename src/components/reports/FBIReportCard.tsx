@@ -71,15 +71,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
       animate={{ opacity: 1, rotateY: 0 }}
       exit={{ opacity: 0, rotateY: 90 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
-      className="min-h-screen relative overflow-hidden"
-      style={{
-        background: `
-          linear-gradient(135deg, #2c1810 0%, #3d2817 25%, #4a3220 50%, #3d2817 75%, #2c1810 100%),
-          radial-gradient(circle at 30% 40%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
-          radial-gradient(circle at 70% 60%, rgba(160, 82, 45, 0.08) 0%, transparent 50%)
-        `,
-        backgroundSize: '400px 400px, 800px 800px, 600px 600px'
-      }}
+      className="min-h-screen relative overflow-hidden bg-paper"
     >
       {/* Navigation Controls */}
       {showNavigation && onNavigate && (
@@ -88,7 +80,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-amber-900/80 hover:bg-amber-800/80 text-amber-200 border border-amber-600/50 font-mono text-xs"
+            className="absolute top-8 left-8 z-50 bg-surface hover:bg-inset text-muted-foreground border border-border/50 font-mono text-xs"
           >
             ← PREV
           </Button>
@@ -96,7 +88,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-amber-900/80 hover:bg-amber-800/80 text-amber-200 border border-amber-600/50 font-mono text-xs"
+            className="absolute top-8 right-8 z-50 bg-surface hover:bg-inset text-muted-foreground border border-border/50 font-mono text-xs"
           >
             NEXT →
           </Button>
@@ -105,7 +97,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
 
       {/* Subtle Watermark */}
       <div className="fixed inset-0 flex items-center justify-center pointer-events-none opacity-[0.02] z-0">
-        <Brain className="h-[800px] w-[800px] text-amber-800" />
+        <Brain className="h-[800px] w-[800px] text-ink" />
       </div>
 
       {/* Textured Paper Overlay */}
@@ -128,13 +120,13 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="absolute -top-8 left-12 bg-gradient-to-b from-amber-200 to-amber-300 px-8 py-3 rounded-t-lg border-2 border-amber-400 border-b-0 shadow-lg"
+            className="absolute -top-8 left-12 bg-gradient-to-b from-inset to-inset px-8 py-3 rounded-t-lg border-2 border-border border-b-0 shadow-lg"
             style={{
               background: 'linear-gradient(to bottom, #f3e5ab 0%, #e6d690 100%)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 4px rgba(0,0,0,0.2)'
             }}
           >
-            <span className="font-mono text-sm font-bold text-amber-900 tracking-wider">
+            <span className="font-mono text-sm font-bold text-ink tracking-wider">
               SUBJECT FILE • CLASSIFIED
             </span>
           </motion.div>
@@ -145,7 +137,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
           initial={{ y: 50, opacity: 0, rotateX: -15 }}
           animate={{ y: 0, opacity: 1, rotateX: 0 }}
           transition={{ delay: 0.5, duration: 0.8 }}
-          className="relative bg-gradient-to-b from-amber-50 to-yellow-50 shadow-2xl border-4 border-amber-400 overflow-hidden"
+          className="relative bg-gradient-to-b from-surface to-surface shadow-2xl border-4 border-border overflow-hidden"
           style={{
             background: `
               linear-gradient(to bottom, #fefcf3 0%, #fdf8e7 100%),
@@ -166,7 +158,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             className="absolute right-3 top-3 z-20 max-sm:scale-75 max-sm:origin-top-right sm:right-6 sm:top-6"
           >
             <div 
-              className="bg-red-600 text-white px-3 py-1.5 font-black text-xs tracking-widest border-4 border-red-700 shadow-lg transform rotate-12 sm:px-6 sm:py-3 sm:text-lg"
+              className="bg-primary text-primary-foreground px-3 py-1.5 font-black text-xs tracking-widest border-4 border-primary shadow-lg transform rotate-12 sm:px-6 sm:py-3 sm:text-lg"
               style={{
                 fontFamily: 'Impact, Arial Black, sans-serif',
                 textShadow: '2px 2px 0px rgba(0,0,0,0.3)',
@@ -185,7 +177,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             className="absolute right-4 top-20 z-20 max-sm:scale-75 max-sm:origin-top-right sm:right-12 sm:top-32"
           >
             <div 
-              className="bg-red-600 text-white px-4 py-2 font-black text-sm tracking-widest border-3 border-red-700 shadow-lg transform -rotate-8"
+              className="bg-primary text-primary-foreground px-4 py-2 font-black text-sm tracking-widest border-3 border-primary shadow-lg transform -rotate-8"
               style={{
                 fontFamily: 'Impact, Arial Black, sans-serif',
                 textShadow: '1px 1px 0px rgba(0,0,0,0.3)',
@@ -202,11 +194,11 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 }}
-              className="text-center mb-10 border-b-4 border-amber-600 pb-8"
+              className="text-center mb-10 border-b-4 border-border pb-8"
             >
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-red-800">Behavioral Profile</p>
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">Behavioral Profile</p>
               <h1 
-                className="font-mono text-2xl sm:text-3xl font-bold text-amber-900 mb-2 tracking-wide text-balance"
+                className="font-mono text-2xl sm:text-3xl font-bold text-ink mb-2 tracking-wide text-balance"
                 style={{
                   fontFamily: 'Courier Prime, Courier New, monospace',
                   textShadow: '1px 1px 0px rgba(139, 69, 19, 0.2)'
@@ -214,11 +206,11 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               >
                 {data.reportTitle}
               </h1>
-              <p className="font-mono text-xs tracking-wide text-amber-800">Digital Behavioral Analysis</p>
-              <div className="font-mono text-xs text-amber-700 tracking-widest">
+              <p className="font-mono text-xs tracking-wide text-ink">Digital Behavioral Analysis</p>
+              <div className="font-mono text-xs text-muted-foreground tracking-widest">
                 CLASSIFICATION: CONFIDENTIAL • DISTRIBUTION: RESTRICTED • EYES ONLY
               </div>
-              <div className="font-mono text-xs text-amber-600 mt-2">
+              <div className="font-mono text-xs text-muted-foreground mt-2">
                 DOCUMENT ID: {documentId} • DATE: {filedLabel}
               </div>
             </motion.div>
@@ -232,11 +224,11 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             >
               <div className="inline-block relative">
                 {/* Stamp Shadow */}
-                <div className="absolute inset-0 bg-red-900 transform translate-x-2 translate-y-2 rounded-lg opacity-30" />
+                <div className="absolute inset-0 bg-primary transform translate-x-2 translate-y-2 rounded-lg opacity-30" />
                 
                 {/* Main Stamp */}
                 <div 
-                  className="relative bg-gradient-to-br from-red-600 to-red-800 text-white p-8 shadow-2xl border-4 border-red-700 transform -rotate-2"
+                  className="relative bg-primary text-primary-foreground p-8 shadow-2xl border-4 border-primary transform -rotate-2"
                   style={{
                     background: `
                       linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%),
@@ -264,10 +256,10 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                   </div>
                   
                   {/* Stamp Border Details */}
-                  <div className="absolute top-2 left-2 w-4 h-4 border-2 border-white/30 rounded-full" />
-                  <div className="absolute top-2 right-2 w-4 h-4 border-2 border-white/30 rounded-full" />
-                  <div className="absolute bottom-2 left-2 w-4 h-4 border-2 border-white/30 rounded-full" />
-                  <div className="absolute bottom-2 right-2 w-4 h-4 border-2 border-white/30 rounded-full" />
+                  <div className="absolute top-2 left-2 w-4 h-4 border-2 border-border rounded-full" />
+                  <div className="absolute top-2 right-2 w-4 h-4 border-2 border-border rounded-full" />
+                  <div className="absolute bottom-2 left-2 w-4 h-4 border-2 border-border rounded-full" />
+                  <div className="absolute bottom-2 right-2 w-4 h-4 border-2 border-border rounded-full" />
                 </div>
               </div>
               
@@ -277,11 +269,11 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 transition={{ delay: 2 }}
                 className="mt-6 max-w-2xl mx-auto"
               >
-                <p className="font-mono text-sm text-amber-800 italic leading-relaxed bg-amber-100/50 p-4 border-l-4 border-amber-600">
+                <p className="font-mono text-sm text-ink italic leading-relaxed bg-highlight/50 p-4 border-l-4 border-border">
                   <strong>Operational Justification:</strong> "{data.subjectCodename.justification}"
                 </p>
                 {data.subjectCodename.operationalSignificance && (
-                  <p className="font-mono text-xs text-amber-700 mt-3 bg-amber-50 p-3 border border-amber-300">
+                  <p className="font-mono text-xs text-muted-foreground mt-3 bg-surface p-3 border border-border">
                     <strong>Operational Significance:</strong> {data.subjectCodename.operationalSignificance}
                   </p>
                 )}
@@ -296,14 +288,14 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               className="mb-10"
             >
               <h2 
-                className="font-mono text-xl font-bold text-amber-900 mb-6 border-b-2 border-amber-500 pb-3 flex items-center"
+                className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3 flex items-center"
                 style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
               >
                 <FileText className="h-5 w-5 mr-3" />
                 SUBJECT PROFILE SUMMARY
               </h2>
               <div 
-                className="font-mono text-sm leading-relaxed text-amber-800 bg-gradient-to-r from-amber-100 to-amber-50 p-6 border-l-8 border-amber-600 shadow-inner"
+                className="pull-quote bg-surface p-6"
                 style={{
                   fontFamily: 'Courier Prime, Courier New, monospace',
                   background: `
@@ -325,14 +317,14 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 className="mb-10"
               >
                 <h2 
-                  className="font-mono text-xl font-bold text-amber-900 mb-6 border-b-2 border-amber-500 pb-3 flex items-center"
+                  className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3 flex items-center"
                   style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                 >
                   <Brain className="h-5 w-5 mr-3" />
                   PSYCHOLOGICAL ASSESSMENT
                 </h2>
                 <div 
-                  className="font-mono text-sm leading-relaxed text-amber-800 bg-gradient-to-r from-amber-100 to-amber-50 p-6 border-l-8 border-amber-600 shadow-inner"
+                  className="pull-quote bg-surface p-6"
                   style={{
                     fontFamily: 'Courier Prime, Courier New, monospace',
                     background: `
@@ -354,13 +346,13 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               className="mb-10"
             >
               <h2 
-                className="font-mono text-xl font-bold text-amber-900 mb-6 border-b-2 border-amber-500 pb-3"
+                className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3"
                 style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
               >
                 PRIMARY AREAS OF INTEREST
               </h2>
               {data.dominantInterests.length === 0 && (
-                <p className="font-mono text-sm text-amber-800">Nothing specific turned up in the chats that were read.</p>
+                <p className="font-mono text-sm text-ink">Nothing specific turned up in the chats that were read.</p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {data.dominantInterests.map((interest, index) => (
@@ -369,7 +361,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 2.2 + index * 0.1 }}
-                    className="bg-gradient-to-r from-amber-200 to-amber-100 px-4 py-3 font-mono text-sm text-amber-900 border-2 border-amber-400 shadow-sm"
+                    className="bg-primary px-4 py-3 font-mono text-sm text-ink border-2 border-border shadow-sm"
                     style={{
                       fontFamily: 'Courier Prime, Courier New, monospace',
                       background: 'linear-gradient(to right, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.1) 100%)'
@@ -390,12 +382,12 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 className="mb-10"
               >
                 <h2 
-                  className="font-mono text-xl font-bold text-amber-900 mb-6 border-b-2 border-amber-500 pb-3 flex items-center"
+                  className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3 flex items-center"
                   style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                 >
                   <Shield className="h-5 w-5 mr-3" />
                   INFORMATION DISCLOSURE PATTERNS
-                  <AlertTriangle className="h-4 w-4 ml-2 text-red-600" />
+                  <AlertTriangle className="h-4 w-4 ml-2 text-primary" />
                 </h2>
                 <div className="space-y-4">
                   {data.piiExamples.slice(0, 5).map((pii, index) => (
@@ -404,7 +396,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                       initial={{ opacity: 0, x: -30 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 2.6 + index * 0.2 }}
-                      className="bg-gradient-to-r from-amber-100 to-amber-50 p-5 border-2 border-amber-400 shadow-sm"
+                      className="bg-primary p-5 border-2 border-border shadow-sm"
                       style={{
                         background: `
                           linear-gradient(to right, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%),
@@ -414,7 +406,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                     >
                       <div className="flex items-center justify-between mb-3">
                         <span 
-                          className="font-mono text-xs font-black text-red-700 bg-red-100 px-3 py-1 border border-red-300"
+                          className="font-mono text-xs font-black text-primary bg-highlight/70 px-3 py-1 border border-primary/40"
                           style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                         >
                           {pii.category}
@@ -423,7 +415,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                           variant="ghost"
                           size="sm"
                           onClick={() => togglePIIReveal(index)}
-                          className="font-mono text-xs h-7 px-3 bg-amber-200 hover:bg-amber-300 text-amber-900 border border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-800"
+                          className="font-mono text-xs h-7 px-3 bg-highlight hover:bg-highlight text-ink border border-border focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {revealedPII.has(index) ? (
                             <>
@@ -441,13 +433,13 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                       
                       <div className="font-mono text-sm mb-3">
                         {revealedPII.has(index) ? (
-                          <span className="text-amber-800 bg-yellow-100 px-2 py-1 border border-yellow-300">
+                          <span className="text-ink bg-surface px-2 py-1 border border-border">
                             "{pii.pii}"
                           </span>
                         ) : (
                           <motion.div
                             whileHover={{ scale: 1.02 }}
-                            className="inline-block bg-black text-black select-none px-12 py-2 cursor-pointer border-2 border-black shadow-inner relative overflow-hidden"
+                            className="inline-block bg-background text-black select-none px-12 py-2 cursor-pointer border-2 border-black shadow-inner relative overflow-hidden"
                             style={{
                               background: `
                                 linear-gradient(45deg, #000 25%, transparent 25%),
@@ -459,19 +451,19 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                               backgroundPosition: '0 0, 0 2px, 2px -2px, -2px 0px'
                             }}
                           >
-                            <span className="font-mono text-xs text-white/20 tracking-widest">
+                            <span className="font-mono text-xs text-foreground/20 tracking-widest">
                               [CLASSIFIED]
                             </span>
                           </motion.div>
                         )}
                       </div>
                       
-                      <div className="font-mono text-xs text-amber-700 mb-2">
+                      <div className="font-mono text-xs text-muted-foreground mb-2">
                         <strong>Context:</strong> {pii.context}
                       </div>
                       
                       {pii.conversationContext && (
-                        <div className="font-mono text-xs text-amber-800 mb-2">
+                        <div className="font-mono text-xs text-ink mb-2">
                           <strong>From</strong>
                           <EvidenceChips labels={pii.conversationContext.split(/\s*(?:,|·)\s*/).map((label) => label.trim()).filter((label) => label && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(label))} />
                         </div>
@@ -479,9 +471,9 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                       
                       {pii.riskLevel && (
                         <div className="font-mono text-xs">
-                          <span className={`px-3 py-1 rounded text-white font-bold ${
-                            pii.riskLevel === 'high' ? 'bg-red-600' :
-                            pii.riskLevel === 'medium' ? 'bg-yellow-600' : 'bg-green-600'
+                          <span className={`px-3 py-1 rounded text-foreground font-bold ${
+                            pii.riskLevel === 'high' ? 'bg-primary' :
+                            pii.riskLevel === 'medium' ? 'bg-inset' : 'bg-inset'
                           }`}>
                             {pii.riskLevel.toUpperCase()} RISK
                           </span>
@@ -502,7 +494,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 className="mb-10"
               >
                 <h2 
-                  className="font-mono text-xl font-bold text-amber-900 mb-6 border-b-2 border-amber-500 pb-3"
+                  className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3"
                   style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                 >
                   BEHAVIORAL PATTERNS
@@ -514,7 +506,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 3 + index * 0.1 }}
-                      className="bg-gradient-to-r from-amber-100 to-amber-50 p-4 border-l-8 border-amber-600 shadow-sm"
+                      className="bg-primary p-4 border-l-8 border-border shadow-sm"
                       style={{
                         background: `
                           linear-gradient(to right, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%),
@@ -523,10 +515,10 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                       }}
                     >
                       <span 
-                        className="font-mono text-sm text-amber-800"
+                        className="font-mono text-sm text-ink"
                         style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                       >
-                        <span className="font-bold text-amber-900">•</span> {pattern}
+                        <span className="font-bold text-ink">•</span> {pattern}
                       </span>
                     </motion.div>
                   ))}
@@ -543,13 +535,13 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 className="mb-10"
               >
                 <h2 
-                  className="font-mono text-xl font-bold text-amber-900 mb-6 border-b-2 border-amber-500 pb-3"
+                  className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3"
                   style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                 >
                   OPERATIONAL ASSESSMENT
                 </h2>
                 <div 
-                  className="font-mono text-sm leading-relaxed text-amber-800 bg-gradient-to-r from-amber-100 to-amber-50 p-6 border-l-8 border-amber-600 shadow-inner"
+                  className="pull-quote bg-surface p-6"
                   style={{
                     fontFamily: 'Courier Prime, Courier New, monospace',
                     background: `
@@ -568,17 +560,17 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 3.4 }}
-              className="mt-16 pt-8 border-t-4 border-amber-600"
+              className="mt-16 pt-8 border-t-4 border-border"
             >
               <div 
-                className="text-center font-mono text-xs text-amber-600 leading-relaxed bg-amber-50 p-4 border border-amber-300"
+                className="text-center font-mono text-xs text-muted-foreground leading-relaxed bg-surface p-4 border border-border"
                 style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
               >
                 <div className="mb-2 font-bold tracking-wider">CLASSIFICATION NOTICE</div>
                 {data.disclaimer}
               </div>
               <div 
-                className="text-center font-mono text-xs text-amber-500 mt-4"
+                className="text-center font-mono text-xs text-muted-foreground mt-4"
                 style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
               >
                 DOCUMENT GENERATED: {filedLabel} • CLASSIFICATION: CONFIDENTIAL • DISTRIBUTION: RESTRICTED

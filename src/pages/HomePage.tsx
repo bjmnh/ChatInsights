@@ -16,10 +16,10 @@ const HomePage: React.FC = () => {
             Export your chats from ChatGPT, Claude, Gemini, or Grok. Pick a model you already pay for, and choose how deep to look. Parsing and the analysis run in your browser. Raw chat exports stay in your browser and are never uploaded to our servers. Your API key is stored only if you are signed in and you opt in, and then only encrypted.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild className="h-12 rounded-full px-6 text-base">
+            <Button asChild className="h-12 rounded-sm px-6 text-base">
               <Link to="/read">Read an export</Link>
             </Button>
-            <Button asChild variant="outline" className="h-12 rounded-full px-6 text-base">
+            <Button asChild variant="outline" className="h-12 rounded-sm px-6 text-base">
               <Link to="/read?sample=1">Try the sample</Link>
             </Button>
           </div>
@@ -27,7 +27,7 @@ const HomePage: React.FC = () => {
             On a cheap model, a standard pass over a typical history is often well under a dollar, billed by your provider. The sample is fake and stays on this page.
           </p>
         </div>
-        <aside className="rounded-[28px] bg-[#f3ead7] p-6 text-[#1c140c] shadow-2xl sm:p-8">
+        <aside className="rounded-sm border border-border bg-surface p-6 text-ink sm:p-8">
           <p className="text-xs uppercase tracking-[0.18em]">Sample wording, not a real person</p>
           <p className="mt-6 font-display text-3xl leading-tight">You mention Dana in 41 conversations, and you call her your sister twice.</p>
           <p className="mt-4 text-sm leading-relaxed">
@@ -36,7 +36,7 @@ const HomePage: React.FC = () => {
         </aside>
       </section>
 
-      <section id="how" className="border-y border-white/10">
+      <section id="how" className="border-y border-border">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-3">
           {[
             ['1. Drop the export', 'The file stays in your browser. Parsing and a local pass show writing stats before any model call. The sample is fake and stays on this page.'],
@@ -63,7 +63,7 @@ const HomePage: React.FC = () => {
             ['Deep', 'Every conversation’s user turns. Assistant replies shortened to a line.', 'Every card is in scope.'],
             ['Forensic', 'Full threads, then a second pass that checks quotes.', 'The most expensive option. Still your key, still your provider.'],
           ].map(([tier, sees, local]) => (
-            <article key={tier} className="rounded-2xl border border-white/10 p-4">
+            <article key={tier} className="rounded border border-border p-4">
               <h3 className="font-medium">{tier}</h3>
               <p className="mt-2 text-sm text-muted-foreground"><span className="text-foreground">What the model sees. </span>{sees}</p>
               <p className="mt-2 text-sm text-muted-foreground"><span className="text-foreground">What stays local. </span>{local}</p>
@@ -73,7 +73,7 @@ const HomePage: React.FC = () => {
         <div className="mt-8 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="text-muted-foreground">
-              <tr className="border-b border-white/10">
+              <tr className="border-b border-border">
                 <th className="py-3 pr-4 font-medium">Depth</th>
                 <th className="py-3 pr-4 font-medium">What the model sees</th>
                 <th className="py-3 font-medium">What stays local</th>
@@ -86,7 +86,7 @@ const HomePage: React.FC = () => {
                 ['Deep', 'Every conversation’s user turns. Assistant replies shortened to a line.', 'Every card is in scope.'],
                 ['Forensic', 'Full threads, then a second pass that checks quotes.', 'The most expensive option. Still your key, still your provider.'],
               ].map(([tier, sees, local]) => (
-                <tr key={tier} className="border-b border-white/10 align-top">
+                <tr key={tier} className="border-b border-border align-top">
                   <td className="py-4 pr-4 font-medium">{tier}</td>
                   <td className="py-4 pr-4 text-muted-foreground">{sees}</td>
                   <td className="py-4 text-muted-foreground">{local}</td>
@@ -97,7 +97,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <section id="privacy-plain" className="border-t border-white/10">
+      <section id="privacy-plain" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-display text-4xl">Who sees the text</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-3">

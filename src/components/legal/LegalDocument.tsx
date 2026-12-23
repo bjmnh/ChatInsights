@@ -27,7 +27,7 @@ export const LegalDocument: React.FC<{
     <div className="mt-10 space-y-8 text-sm leading-7 text-muted-foreground [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:text-foreground [&_li]:mt-2 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
       {children}
     </div>
-    <nav className="mt-12 flex flex-wrap gap-4 border-t border-white/10 pt-6 text-sm text-muted-foreground">
+    <nav className="mt-12 flex flex-wrap gap-4 border-t border-border pt-6 text-sm text-muted-foreground">
       {links.map((link) => (
         <Link key={link.to} to={link.to} className="hover:text-foreground">
           {link.label}

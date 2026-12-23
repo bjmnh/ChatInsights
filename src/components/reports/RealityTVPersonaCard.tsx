@@ -32,7 +32,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
-      className="min-h-screen bg-gradient-to-br from-pink-500 via-purple-500 to-orange-500 p-4 sm:p-8 relative overflow-hidden"
+      className="min-h-screen bg-paper p-4 sm:p-8 relative overflow-hidden"
       style={{
         backgroundImage: `
           radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
@@ -48,7 +48,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-white/20 hover:bg-white/30 text-white border border-white/30"
+            className="absolute top-8 left-8 z-50 bg-hairline hover:bg-inset text-foreground border border-border"
           >
             ← Previous
           </Button>
@@ -56,7 +56,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-white/20 hover:bg-white/30 text-white border border-white/30"
+            className="absolute top-8 right-8 z-50 bg-hairline hover:bg-inset text-foreground border border-border"
           >
             Next →
           </Button>
@@ -68,7 +68,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
         {[...Array(30)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-2 h-2 bg-white rounded-full"
+            className="absolute w-2 h-2 bg-highlight rounded-full"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -93,7 +93,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.5, duration: 0.6 }}
-          className="bg-red-600 text-white px-6 py-2 rounded-full font-bold text-sm tracking-wider border-4 border-white shadow-xl"
+          className="bg-primary text-foreground px-6 py-2 rounded-full font-bold text-sm tracking-wider border-4 border-border shadow-xl"
         >
           🔴 ON AIR
         </motion.div>
@@ -105,10 +105,10 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
           initial={{ y: 100, opacity: 0, rotateX: -30 }}
           animate={{ y: 0, opacity: 1, rotateX: 0 }}
           transition={{ delay: 0.3, duration: 0.8 }}
-          className="bg-gradient-to-br from-white/90 to-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border-4 border-white/50 relative overflow-hidden"
+          className="bg-gradient-to-br from-surface to-surface backdrop-blur-sm rounded p-8 shadow-2xl border-4 border-border relative overflow-hidden"
         >
           {/* Holographic Border Effect */}
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-pink-400 via-purple-400 to-orange-400 opacity-20 animate-pulse" />
+          <div className="absolute inset-0 rounded bg-gradient-to-r from-paper via-surface to-paper opacity-20 animate-pulse" />
           
           <div className="relative z-10">
             {/* Header */}
@@ -117,16 +117,15 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.6, duration: 0.6 }}
-                className="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-orange-600 mb-4 text-balance"
-                style={{ fontFamily: 'Impact, Arial Black, sans-serif' }}
+                className="font-display text-3xl sm:text-5xl text-foreground mb-4 text-balance"
               >
                 {data.reportTitle}
               </motion.h1>
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-purple-700">Subject Archetype · Reality TV Persona</p>
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink">Subject Archetype · Reality TV Persona</p>
               <div className="flex justify-center items-center space-x-2">
-                <Tv className="h-6 w-6 text-purple-600" />
-                <span className="text-purple-600 font-bold text-lg">REALITY TV CASTING PROFILE</span>
-                <Tv className="h-6 w-6 text-purple-600" />
+                <Tv className="h-6 w-6 text-ink" />
+                <span className="text-ink font-bold text-lg">REALITY TV CASTING PROFILE</span>
+                <Tv className="h-6 w-6 text-ink" />
               </div>
             </div>
 
@@ -137,7 +136,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
               transition={{ delay: 0.8, duration: 0.8 }}
               className="text-center mb-8"
             >
-              <div className="inline-block bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-6 rounded-2xl shadow-xl transform -rotate-2 border-4 border-yellow-300">
+              <div className="inline-block bg-primary text-primary-foreground p-6 rounded shadow-xl transform -rotate-2 border-4 border-border">
                 <div className="text-sm font-bold mb-2">YOUR REALITY TV ARCHETYPE:</div>
                 <div className="text-3xl font-black tracking-wider">
                   {data.personaArchetype}
@@ -153,11 +152,11 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
               transition={{ delay: 1, duration: 0.6 }}
               className="mb-8"
             >
-              <h2 className="text-2xl font-bold text-purple-800 mb-4 flex items-center">
-                <Star className="h-6 w-6 mr-2 text-yellow-500" />
+              <h2 className="text-2xl font-bold text-ink mb-4 flex items-center">
+                <Star className="h-6 w-6 mr-2 text-primary" />
                 CHARACTER PROFILE
               </h2>
-              <p className="text-lg text-gray-800 leading-relaxed bg-white/50 p-4 rounded-xl border-2 border-purple-200">
+              <p className="text-lg text-foreground leading-relaxed bg-inset p-4 rounded border-2 border-border">
                 {data.description}
               </p>
             </motion.div>
@@ -171,7 +170,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                 transition={{ delay: 1.2, duration: 0.6 }}
                 className="mb-8"
               >
-                <h3 className="text-xl font-bold text-purple-800 mb-4 flex items-center">
+                <h3 className="text-xl font-bold text-ink mb-4 flex items-center">
                   <Users className="h-5 w-5 mr-2" />
                   YOU'RE LIKE...
                 </h3>
@@ -182,9 +181,9 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 1.4 + index * 0.2 }}
-                      className="bg-gradient-to-r from-pink-200 to-purple-200 p-4 rounded-xl border-2 border-pink-300 text-center"
+                      className="bg-primary p-4 rounded border-2 border-border text-center"
                     >
-                      <span className="font-bold text-purple-800">{comparison}</span>
+                      <span className="font-bold text-ink">{comparison}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -199,8 +198,8 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                 transition={{ delay: 1.6, duration: 0.6 }}
                 className="mb-8"
               >
-                <h3 className="text-xl font-bold text-purple-800 mb-4 flex items-center">
-                  <Zap className="h-5 w-5 mr-2 text-yellow-500" />
+                <h3 className="text-xl font-bold text-ink mb-4 flex items-center">
+                  <Zap className="h-5 w-5 mr-2 text-primary" />
                   SIGNATURE TRAITS
                 </h3>
                 <div className="flex flex-wrap gap-3">
@@ -210,7 +209,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                       initial={{ scale: 0, rotate: -180 }}
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ delay: 1.8 + index * 0.1 }}
-                      className="px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-400 text-white font-bold rounded-full text-sm shadow-lg border-2 border-yellow-300"
+                      className="px-4 py-2 bg-gradient-to-r from-highlight to-highlight text-foreground font-bold rounded-full text-sm shadow-lg border-2 border-border"
                     >
                       {trait}
                     </motion.span>
@@ -227,7 +226,7 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                 transition={{ delay: 2, duration: 0.6 }}
                 className="mb-8"
               >
-                <h3 className="text-xl font-bold text-purple-800 mb-4">
+                <h3 className="text-xl font-bold text-ink mb-4">
                   📺 POTENTIAL STORYLINES
                 </h3>
                 <div className="space-y-3">
@@ -237,9 +236,9 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                       initial={{ opacity: 0, x: 30 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 2.2 + index * 0.2 }}
-                      className="bg-white/70 p-4 rounded-xl border-l-4 border-purple-500"
+                      className="bg-surface/70 p-4 rounded border-l-4 border-border"
                     >
-                      <span className="text-gray-800">• {arc}</span>
+                      <span className="text-foreground">• {arc}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -253,10 +252,10 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 2.4, duration: 0.6 }}
-                  className="bg-gradient-to-br from-green-200 to-blue-200 p-6 rounded-xl border-2 border-green-300"
+                  className="bg-inset p-6 rounded border-2 border-border"
                 >
-                  <h4 className="font-bold text-green-800 mb-3">👥 VIEWER APPEAL</h4>
-                  <p className="text-green-800 text-sm">{data.viewerAppeal}</p>
+                  <h4 className="font-bold text-ink mb-3">👥 VIEWER APPEAL</h4>
+                  <p className="text-ink text-sm">{data.viewerAppeal}</p>
                 </motion.div>
               )}
 
@@ -265,10 +264,10 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 2.6, duration: 0.6 }}
-                  className="bg-gradient-to-br from-red-200 to-pink-200 p-6 rounded-xl border-2 border-red-300"
+                  className="bg-inset p-6 rounded border-2 border-primary/40"
                 >
-                  <h4 className="font-bold text-red-800 mb-3">⚡ CONFLICT STYLE</h4>
-                  <p className="text-red-800 text-sm">{data.conflictStyle}</p>
+                  <h4 className="font-bold text-primary mb-3">⚡ CONFLICT STYLE</h4>
+                  <p className="text-primary text-sm">{data.conflictStyle}</p>
                 </motion.div>
               )}
             </div>
@@ -279,9 +278,9 @@ export const RealityTVPersonaCard: React.FC<RealityTVPersonaCardProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.8 }}
-              className="text-center pt-6 border-t-2 border-purple-300"
+              className="text-center pt-6 border-t-2 border-border"
             >
-              <p className="text-purple-600 text-sm italic">
+              <p className="text-ink text-sm italic">
                 {data.disclaimer}
               </p>
             </motion.div>

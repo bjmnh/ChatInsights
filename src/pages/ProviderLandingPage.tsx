@@ -23,7 +23,7 @@ const ProviderLandingPage: React.FC = () => {
       <h1 className="mt-3 font-display text-5xl">Read a {landing.name} export</h1>
       <p className="mt-4 text-lg text-muted-foreground">{landing.description}</p>
       <div className="mt-8">
-        <Button asChild className="h-12 rounded-full px-6 text-base">
+        <Button asChild className="h-12 rounded-sm px-6 text-base">
           <Link to="/read">Read an export</Link>
         </Button>
       </div>

@@ -17,12 +17,12 @@ const CaseTimeline: React.FC<{
   if (!choices.length) return null;
   return (
     <section className="mb-12" data-testid="case-timeline">
-      <h2 className="font-display text-3xl text-white">Timeline</h2>
-      <p className="mt-2 text-sm text-gray-300">A month spine for one person, project, or worry. A dot opens the source chat.</p>
-      <label className="mt-4 block text-sm text-gray-200">
+      <h2 className="font-display text-3xl text-foreground">Timeline</h2>
+      <p className="mt-2 text-sm text-muted-foreground">A month spine for one person, project, or worry. A dot opens the source chat.</p>
+      <label className="mt-4 block text-sm text-foreground">
         Show
         <select
-          className="mt-1 block rounded-md border border-white/20 bg-black/40 px-2 py-1 text-white"
+          className="mt-1 block rounded-md border border-border bg-surface px-2 py-1 text-foreground"
           value={choice ? `${choice.kind}:${choice.label}` : ''}
           onChange={(event) => setSelected(event.target.value)}
         >
@@ -32,18 +32,18 @@ const CaseTimeline: React.FC<{
         </select>
       </label>
       {months.length === 0 ? (
-        <p className="mt-4 text-sm text-gray-300">These notes don’t have months yet.</p>
+        <p className="mt-4 text-sm text-muted-foreground">These notes don’t have months yet.</p>
       ) : (
         <ol className="mt-6 flex gap-6 overflow-x-auto pb-2">
           {months.map((month) => (
             <li key={month} className="min-w-28">
-              <p className="font-mono text-xs text-amber-200">{month}</p>
+              <p className="font-mono text-xs text-muted-foreground">{month}</p>
               <div className="mt-2 flex flex-col gap-2">
                 {dots.filter((dot) => dot.month === month).map((dot) => (
                   <button
                     key={`${month}-${dot.label}`}
                     type="button"
-                    className="rounded-full border border-amber-300/50 px-3 py-1 text-left text-xs text-amber-50"
+                    className="rounded-sm border border-border px-3 py-1 text-left text-xs text-foreground"
                     onClick={() => dot.ev[0] && onOpen(dot.ev[0], dot.quote)}
                   >
                     {dot.label}

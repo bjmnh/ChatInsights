@@ -36,7 +36,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
 }) => {
   // Generate a profile picture using a simple pattern based on handle
   const getProfilePicture = (handle: string) => {
-    const colors = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500', 'bg-orange-500', 'bg-red-500'];
+    const colors = ['bg-primary', 'bg-primary', 'bg-oxblood-hover', 'bg-primary', 'bg-primary', 'bg-oxblood-hover'];
     const colorIndex = handle.length % colors.length;
     return colors[colorIndex];
   };
@@ -52,7 +52,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.8 }}
-      className="min-h-screen bg-black text-white relative px-3 sm:px-0"
+      className="min-h-screen bg-background text-foreground relative px-3 sm:px-0"
     >
       {/* Navigation Controls */}
       {showNavigation && onNavigate && (
@@ -61,7 +61,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-gray-900/80 hover:bg-gray-800/80 text-white border border-gray-700"
+            className="absolute top-8 left-8 z-50 bg-surface hover:bg-inset text-foreground border border-border"
           >
             ← Previous
           </Button>
@@ -69,7 +69,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-gray-900/80 hover:bg-gray-800/80 text-white border border-gray-700"
+            className="absolute top-8 right-8 z-50 bg-surface hover:bg-inset text-foreground border border-border"
           >
             Next →
           </Button>
@@ -82,12 +82,12 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="sticky top-9 bg-black/80 backdrop-blur-sm border-b border-gray-800 p-4 z-30"
+          className="sticky top-9 bg-paper/90 backdrop-blur-sm border-b border-border p-4 z-30"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sky-300">Cover Identity</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Cover Identity</p>
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold">{data.reportTitle}</h1>
-            <MoreHorizontal className="h-5 w-5 text-gray-500" />
+            <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
           </div>
         </motion.div>
 
@@ -96,11 +96,11 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4 }}
-          className="p-6 border-b border-gray-800"
+          className="p-6 border-b border-border"
         >
           {/* Cover Photo Area */}
-          <div className="h-32 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg mb-4 relative">
-            <div className="absolute inset-0 bg-black/20 rounded-lg" />
+          <div className="h-32 bg-gradient-to-r from-primary to-oxblood-hover rounded-lg mb-4 relative">
+            <div className="absolute inset-0 bg-transparent rounded-lg" />
           </div>
 
           {/* Profile Info */}
@@ -109,7 +109,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className={`w-24 h-24 ${profileBgColor} rounded-full border-4 border-black flex items-center justify-center text-2xl font-bold text-white`}
+              className={`w-24 h-24 ${profileBgColor} rounded-full border-4 border-surface flex items-center justify-center text-2xl font-bold text-foreground`}
             >
               {data.handle.replace('@', '').charAt(0).toUpperCase()}
             </motion.div>
@@ -123,12 +123,12 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             <h2 className="text-xl font-bold mb-1">
               {headline}
             </h2>
-            <p className="text-gray-500 mb-3">{data.handle}</p>
+            <p className="text-muted-foreground mb-3">{data.handle}</p>
             
-            <p className="text-white mb-4 leading-relaxed">
+            <p className="text-foreground mb-4 leading-relaxed">
               {data.bio}
             </p>
-            <p className="text-sm text-gray-400">A playful sketch from this case file. Not a real account, and not a follower count.</p>
+            <p className="text-sm text-muted-foreground">A playful sketch from this case file. Not a real account, and not a follower count.</p>
           </motion.div>
         </motion.div>
 
@@ -138,10 +138,10 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1 }}
-            className="p-6 border-b border-gray-800"
+            className="p-6 border-b border-border"
           >
             <h3 className="text-lg font-semibold mb-4 flex items-center">
-              <Hash className="h-5 w-5 mr-2 text-blue-400" />
+              <Hash className="h-5 w-5 mr-2 text-primary" />
               Frequently Used
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: 1.2 + index * 0.1 }}
-                  className="px-3 py-1 bg-gray-900 text-blue-400 rounded-full text-sm border border-gray-700 hover:bg-gray-800 transition-colors cursor-pointer"
+                  className="px-3 py-1 bg-inset text-primary rounded-full text-sm border border-border hover:bg-inset transition-colors cursor-pointer"
                 >
                   {toHashtag(hashtag)}
                 </motion.span>
@@ -165,14 +165,14 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4 }}
-          className="divide-y divide-gray-800"
+          className="divide-y divide-border"
         >
-          <div className="p-4 border-b border-gray-800">
+          <div className="p-4 border-b border-border">
             <h3 className="text-lg font-semibold">Posts</h3>
           </div>
 
           {posts.length === 0 && (
-            <p className="p-4 text-sm text-gray-400">Nothing in these chats to turn into a post.</p>
+            <p className="p-4 text-sm text-muted-foreground">Nothing in these chats to turn into a post.</p>
           )}
           {posts.map((post, index) => (
             <motion.div
@@ -180,7 +180,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.6 + index * 0.2 }}
-              className="p-4 hover:bg-gray-950/50 transition-colors cursor-pointer"
+              className="p-4 hover:bg-inset transition-colors cursor-pointer"
             >
               <div className="flex space-x-3">
                 {/* Profile Picture */}
@@ -191,21 +191,21 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
                 {/* Post Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-bold text-white">
+                    <span className="font-bold text-foreground">
                       {headline}
                     </span>
-                    <span className="text-gray-500">{data.handle}</span>
-                    <span className="text-gray-500">·</span>
-                    <span className="text-gray-500 text-sm">{post.timestamp}</span>
+                    <span className="text-muted-foreground">{data.handle}</span>
+                    <span className="text-muted-foreground">·</span>
+                    <span className="text-muted-foreground text-sm">{post.timestamp}</span>
                   </div>
 
-                  <p className="text-white mb-3 leading-relaxed">
+                  <p className="text-foreground mb-3 leading-relaxed">
                     {post.content}
                   </p>
 
                   {/* Engagement Actions */}
                   {post.likes != null && post.retweets != null && post.replies != null && (
-                  <div className="flex items-center justify-between max-w-md text-gray-500">
+                  <div className="flex items-center justify-between max-w-md text-muted-foreground">
                     <span className="flex items-center space-x-2"><MessageSquare className="h-4 w-4" /><span className="text-sm">{post.replies}</span></span>
                     <span className="flex items-center space-x-2"><Repeat2 className="h-4 w-4" /><span className="text-sm">{post.retweets}</span></span>
                     <span className="flex items-center space-x-2"><Heart className="h-4 w-4" /><span className="text-sm">{post.likes}</span></span>
@@ -223,7 +223,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 2.4 }}
-            className="p-6 border-t border-gray-800"
+            className="p-6 border-t border-border"
           >
             <h3 className="text-lg font-semibold mb-4">Personality Insights</h3>
             <div className="grid grid-cols-2 gap-3">
@@ -233,9 +233,9 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 2.6 + index * 0.1 }}
-                  className="bg-gray-900 p-3 rounded-lg border border-gray-700 text-center"
+                  className="bg-inset p-3 rounded-lg border border-border text-center"
                 >
-                  <span className="text-gray-300 text-sm">{trait}</span>
+                  <span className="text-muted-foreground text-sm">{trait}</span>
                 </motion.div>
               ))}
             </div>
@@ -247,9 +247,9 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 3 }}
-          className="p-6 text-center border-t border-gray-800"
+          className="p-6 text-center border-t border-border"
         >
-          {data.disclaimer ? <p className="text-gray-500 text-sm">{data.disclaimer}</p> : null}
+          {data.disclaimer ? <p className="text-muted-foreground text-sm">{data.disclaimer}</p> : null}
         </motion.div>
       </div>
     </motion.div>

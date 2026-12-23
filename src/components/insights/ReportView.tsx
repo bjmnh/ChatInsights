@@ -63,13 +63,13 @@ const ORIGINAL: Array<{
   dossier: string;
   key: keyof PremiumReportShape;
 }> = [
-  { id: 'fbi', card: 'file', title: 'Digital Behavioral Analysis', dossier: 'Behavioral Profile', icon: Brain, gradient: 'from-amber-500 via-orange-500 to-red-500', iconBg: 'bg-gradient-to-br from-amber-400 to-orange-600', textColor: 'text-amber-100', borderColor: 'border-amber-500/30', hoverBorder: 'hover:border-amber-400', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30', key: 'fbiReport' },
-  { id: 'linguistic', card: 'style', title: 'Linguistic Fingerprint', dossier: 'Language Trace', icon: FileText, gradient: 'from-blue-500 via-cyan-500 to-teal-500', iconBg: 'bg-gradient-to-br from-blue-400 to-cyan-600', textColor: 'text-blue-100', borderColor: 'border-blue-500/30', hoverBorder: 'hover:border-blue-400', badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-500/30', key: 'linguisticFingerprint' },
-  { id: 'top5', card: 'notable', title: 'Most Fascinating Conversations', dossier: 'Priority Threads', icon: Users, gradient: 'from-purple-500 via-violet-500 to-indigo-500', iconBg: 'bg-gradient-to-br from-purple-400 to-indigo-600', textColor: 'text-purple-100', borderColor: 'border-purple-500/30', hoverBorder: 'hover:border-purple-400', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30', key: 'topInterestingConversations' },
-  { id: 'reality', card: 'stranger', title: 'Reality TV Persona', dossier: 'Subject Archetype', icon: Tv, gradient: 'from-pink-500 via-rose-500 to-red-500', iconBg: 'bg-gradient-to-br from-pink-400 to-rose-600', textColor: 'text-pink-100', borderColor: 'border-pink-500/30', hoverBorder: 'hover:border-pink-400', badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-500/30', key: 'realityTVPersona' },
-  { id: 'mirror', card: 'stranger', title: 'The Unfiltered Mirror', dossier: 'Psychological Assessment', icon: Eye, gradient: 'from-slate-100 via-zinc-100 to-slate-200', iconBg: 'bg-gradient-to-br from-gray-600 to-slate-800', textColor: 'text-gray-100', borderColor: 'border-gray-500/30', hoverBorder: 'hover:border-gray-400', badgeClass: 'bg-slate-500/20 text-slate-200 border-slate-400/40', key: 'unfilteredMirror' },
-  { id: 'pii', card: 'sensitive', title: 'PII Safety Compass', dossier: 'Sensitive Holdings', icon: Shield, gradient: 'from-green-500 via-emerald-500 to-teal-500', iconBg: 'bg-gradient-to-br from-green-400 to-emerald-600', textColor: 'text-green-100', borderColor: 'border-green-500/30', hoverBorder: 'hover:border-green-400', badgeClass: 'bg-green-500/20 text-green-300 border-green-500/30', key: 'piiSafetyCompass' },
-  { id: 'doppelganger', card: 'usage', title: 'Digital Doppelgänger', dossier: 'Cover Identity', icon: Globe, gradient: 'from-indigo-500 via-blue-500 to-cyan-500', iconBg: 'bg-gradient-to-br from-indigo-400 to-blue-600', textColor: 'text-indigo-100', borderColor: 'border-indigo-500/30', hoverBorder: 'hover:border-indigo-400', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30', key: 'digitalDoppelganger' },
+  { id: 'fbi', card: 'file', title: 'Digital Behavioral Analysis', dossier: 'Behavioral Profile', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border', key: 'fbiReport' },
+  { id: 'linguistic', card: 'style', title: 'Linguistic Fingerprint', dossier: 'Language Trace', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-primary border-border', key: 'linguisticFingerprint' },
+  { id: 'top5', card: 'notable', title: 'Most Fascinating Conversations', dossier: 'Priority Threads', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'topInterestingConversations' },
+  { id: 'reality', card: 'stranger', title: 'Reality TV Persona', dossier: 'Subject Archetype', icon: Tv, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-primary/20 text-primary border-border', key: 'realityTVPersona' },
+  { id: 'mirror', card: 'stranger', title: 'The Unfiltered Mirror', dossier: 'Psychological Assessment', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-foreground border-border', key: 'unfilteredMirror' },
+  { id: 'pii', card: 'sensitive', title: 'PII Safety Compass', dossier: 'Sensitive Holdings', icon: Shield, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'piiSafetyCompass' },
+  { id: 'doppelganger', card: 'usage', title: 'Digital Doppelgänger', dossier: 'Cover Identity', icon: Globe, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'digitalDoppelganger' },
 ];
 
 const EXTRA: Array<{
@@ -84,29 +84,29 @@ const EXTRA: Array<{
   badgeClass: string;
   dossier: string;
 }> = [
-  { id: 'people', title: 'People in your chats', dossier: 'Known Associates', icon: Users, gradient: 'from-amber-500 via-yellow-500 to-orange-500', iconBg: 'bg-gradient-to-br from-amber-400 to-yellow-600', textColor: 'text-amber-100', borderColor: 'border-amber-500/30', hoverBorder: 'hover:border-amber-400', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
-  { id: 'places', title: 'Places and organizations', dossier: 'Known Locations', icon: MapPin, gradient: 'from-teal-500 via-emerald-500 to-green-500', iconBg: 'bg-gradient-to-br from-teal-400 to-emerald-600', textColor: 'text-teal-100', borderColor: 'border-teal-500/30', hoverBorder: 'hover:border-teal-400', badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-500/30' },
-  { id: 'timeline', title: 'Your timeline', dossier: 'Chronology', icon: Calendar, gradient: 'from-orange-500 via-amber-500 to-yellow-500', iconBg: 'bg-gradient-to-br from-orange-400 to-amber-600', textColor: 'text-orange-100', borderColor: 'border-orange-500/30', hoverBorder: 'hover:border-orange-400', badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-500/30' },
-  { id: 'decisions', title: 'Decisions and changes of mind', dossier: 'Decisions on File', icon: Brain, gradient: 'from-rose-500 via-pink-500 to-fuchsia-500', iconBg: 'bg-gradient-to-br from-rose-400 to-pink-600', textColor: 'text-rose-100', borderColor: 'border-rose-500/30', hoverBorder: 'hover:border-rose-400', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
-  { id: 'loops', title: 'Questions you haven’t settled', dossier: 'Open Inquiries', icon: FileText, gradient: 'from-violet-500 via-purple-500 to-indigo-500', iconBg: 'bg-gradient-to-br from-violet-400 to-purple-600', textColor: 'text-violet-100', borderColor: 'border-violet-500/30', hoverBorder: 'hover:border-violet-400', badgeClass: 'bg-violet-500/20 text-violet-300 border-violet-500/30' },
-  { id: 'mind', title: 'What’s been on your mind', dossier: 'Psychological Notes', icon: Eye, gradient: 'from-slate-500 via-slate-600 to-slate-700', iconBg: 'bg-gradient-to-br from-slate-400 to-slate-700', textColor: 'text-slate-100', borderColor: 'border-slate-500/30', hoverBorder: 'hover:border-slate-400', badgeClass: 'bg-slate-500/20 text-slate-200 border-slate-400/40' },
+  { id: 'people', title: 'People in your chats', dossier: 'Known Associates', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border' },
+  { id: 'places', title: 'Places and organizations', dossier: 'Known Locations', icon: MapPin, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
+  { id: 'timeline', title: 'Your timeline', dossier: 'Chronology', icon: Calendar, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-muted-foreground border-border' },
+  { id: 'decisions', title: 'Decisions and changes of mind', dossier: 'Decisions on File', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-muted-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-highlight/50 text-primary border-border' },
+  { id: 'loops', title: 'Questions you haven’t settled', dossier: 'Open Inquiries', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
+  { id: 'mind', title: 'What’s been on your mind', dossier: 'Psychological Notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-foreground border-border' },
 ];
 
 function FactBlock({ item, titles, order, onOpen }: { item: Cited; titles: Map<string, string>; order: Map<string, number>; onOpen?: (id: string, quote: string | null) => void }) {
   const from = sourceChips(item.ev, titles, order);
   return (
-    <div className="rounded-2xl border border-amber-700/40 bg-[#1a140c]/80 p-5 shadow-lg" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 22px, rgba(255,220,160,0.04) 23px)' }}>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-200">Finding</p>
-      <p className="mt-1 text-lg text-amber-50">{sentenceCase(item.v)}</p>
+    <div className="finding">
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Finding</p>
+      <p className="mt-1 text-lg leading-relaxed text-foreground">{sentenceCase(item.v)}</p>
       {item.quote && (
-        <blockquote className="mt-3 border-l-4 border-amber-500 pl-4 font-mono text-sm leading-relaxed text-amber-100">
-          <span className="mb-1 block text-[10px] uppercase tracking-[0.18em] text-amber-300">Evidence</span>
+        <blockquote className="pull-quote mt-3">
+          <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Evidence</span>
           “{item.quote}”
         </blockquote>
       )}
       <ConfidenceMeter value={item.conf} />
       {from.length > 0 && (
-        <div className="text-amber-200">
+        <div className="text-muted-foreground">
           <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em]">Source</p>
           <EvidenceChips sources={from} onOpen={onOpen ? (id) => onOpen(id, item.quote) : undefined} />
         </div>
@@ -118,8 +118,8 @@ function FactBlock({ item, titles, order, onOpen }: { item: Cited; titles: Map<s
 function EmptyFile({ title, message, nested = false }: { title: string; message: string; nested?: boolean }) {
   return (
     <div className={nested ? '' : 'mx-auto max-w-3xl px-6 py-16'}>
-      {!nested && <h1 className="font-display text-4xl text-amber-50">{title}</h1>}
-      <p className={`${nested ? '' : 'mt-6 '}rounded-sm border border-dashed border-amber-200/40 bg-black/30 p-6 font-mono text-sm uppercase tracking-[0.16em] text-amber-100`}>
+      {!nested && <h1 className="font-display text-4xl text-foreground">{title}</h1>}
+      <p className={`${nested ? '' : 'mt-6 '}rounded-sm border border-dashed border-border bg-surface p-6 font-mono text-sm uppercase tracking-[0.16em] text-foreground`}>
         {message}
       </p>
     </div>
@@ -171,11 +171,11 @@ function ExtraScreen({
 }) {
   return (
     <div className="px-4 pb-16 pt-6 sm:px-8">
-      <div className="relative mx-auto mt-8 max-w-4xl rounded-sm border border-amber-200/20 bg-[#24180f] p-6 shadow-2xl" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,220,170,0.08) 1px, transparent 0)', backgroundSize: '16px 16px' }}>
+      <div className="relative mx-auto mt-8 max-w-4xl rounded-sm border border-border bg-surface p-6">
         <Paperclip className="absolute -top-6 left-8 drop-shadow-md" />
         <DossierKicker label={dossier} subtitle={title} />
-        <h1 className="font-display text-4xl text-amber-50 sm:text-5xl">{dossier}</h1>
-        {note && <p className="mt-3 font-mono text-sm uppercase tracking-[0.14em] text-amber-200">{note}</p>}
+        <h1 className="font-display text-4xl text-foreground sm:text-5xl">{dossier}</h1>
+        {note && <p className="mt-3 font-mono text-sm uppercase tracking-[0.14em] text-muted-foreground">{note}</p>}
         <div className="mt-8 space-y-4">{children}</div>
       </div>
     </div>
@@ -262,18 +262,18 @@ const ReportView: React.FC<{
   if (viewerIndex != null) {
     const index = Math.min(viewerIndex, slides.length - 1);
     return frame(
-      <div ref={detailRef} className="fixed inset-x-0 bottom-0 top-28 z-[70] overflow-y-auto bg-slate-950 pb-16">
-        <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 bg-slate-950/95 px-4 py-3">
-          <Button variant="ghost" onClick={() => setViewerIndex(null)} className="border border-white/20 bg-black/50 text-white hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white">
+      <div ref={detailRef} className="fixed inset-x-0 bottom-0 top-28 z-[70] overflow-y-auto bg-background pb-16">
+        <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 bg-background/95 px-4 py-3">
+          <Button variant="outline" onClick={() => setViewerIndex(null)} className="border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Overview
           </Button>
           <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" aria-label="Previous card" disabled={index === 0} onClick={() => moveViewer(-1)} className="border border-white/20 bg-black/50 text-white hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white">
+            <Button type="button" variant="outline" aria-label="Previous card" disabled={index === 0} onClick={() => moveViewer(-1)} className="border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring">
               Previous
             </Button>
-            <p className="font-mono text-xs tracking-widest text-white/80">{index + 1} of {slides.length}</p>
-            <Button type="button" variant="ghost" aria-label="Next card" disabled={index >= slides.length - 1} onClick={() => moveViewer(1)} className="border border-white/20 bg-black/50 text-white hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white">
+            <p className="font-mono text-xs tracking-widest text-muted-foreground">{index + 1} of {slides.length}</p>
+            <Button type="button" variant="outline" aria-label="Next card" disabled={index >= slides.length - 1} onClick={() => moveViewer(1)} className="border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring">
               Next
             </Button>
           </div>
@@ -284,25 +284,25 @@ const ReportView: React.FC<{
   }
 
   return frame(
-    <div data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-[#0c1018] pb-16 pt-14">
+    <div data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-16 pt-14">
       <div className="container relative mx-auto px-4 py-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {onClose && (
-              <Button variant="outline" onClick={onClose} className="border-white/20 text-white hover:bg-white/10">Close</Button>
+              <Button variant="outline" onClick={onClose} className="border-border text-foreground hover:bg-inset">Close</Button>
             )}
-            <Button onClick={onDownload} className="bg-blue-600 hover:bg-blue-700 text-white">Download JSON</Button>
-            <Button variant="outline" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="border-white/20 text-white hover:bg-white/10">Download Markdown</Button>
+            <Button onClick={onDownload}>Download JSON</Button>
+            <Button variant="outline" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="border-border text-foreground hover:bg-inset">Download Markdown</Button>
             <Button variant="outline" onClick={() => {
               renderShareCardPng(caseFile).then((blob) => downloadBlob(shareCardFileName(caseFile), blob)).catch(() => undefined);
-            }} className="border-white/20 text-white hover:bg-white/10">Download share card</Button>
-            <Button variant="outline" onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="border-white/20 text-white hover:bg-white/10">Share card</Button>
+            }} className="border-border text-foreground hover:bg-inset">Download share card</Button>
+            <Button variant="outline" onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="border-border text-foreground hover:bg-inset">Share card</Button>
             {onSave && !demo && (
               <Button variant="outline" onClick={() => {
                 Promise.resolve(onSave()).then(() => {
                   setSavedLabel(caseFile.coverage.partial ? 'Update saved copy' : 'Saved');
                 }).catch(() => undefined);
-              }} className="border-white/20 text-white hover:bg-white/10">{savedLabel}</Button>
+              }} className="border-border text-foreground hover:bg-inset">{savedLabel}</Button>
             )}
             {(() => {
               const retryLabel = retryActionLabel(caseFile);
@@ -313,53 +313,53 @@ const ReportView: React.FC<{
                   : onRetryWriteUp;
               if (!retryLabel || !retryClick) return null;
               return (
-                <Button variant="outline" onClick={retryClick} className="border-white/20 text-white hover:bg-white/10">{retryLabel}</Button>
+                <Button variant="outline" onClick={retryClick} className="border-border text-foreground hover:bg-inset">{retryLabel}</Button>
               );
             })()}
           </div>
-          <Badge variant="outline" className={badge === 'Partial report' ? 'border-amber-500/40 bg-amber-500/20 text-amber-200' : badge.startsWith('Quick scan') ? 'border-sky-400/40 bg-sky-500/20 text-sky-100' : badge === 'Sample report' ? 'border-sky-400/40 bg-sky-500/20 text-sky-100' : 'border-emerald-500/40 bg-emerald-500/20 text-emerald-200'} data-testid={badge === 'Partial report' ? 'partial-banner' : 'complete-banner'}>
+          <Badge variant="outline" className={badge === 'Partial report' ? 'border-primary/40 bg-highlight/70 text-muted-foreground' : badge.startsWith('Quick scan') ? 'border-border bg-inset text-foreground' : badge === 'Sample report' ? 'border-border bg-inset text-foreground' : 'border-border bg-inset text-foreground'} data-testid={badge === 'Partial report' ? 'partial-banner' : 'complete-banner'}>
             {badge}
           </Badge>
         </div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-red-200">Case file No. {caseNo}</p>
-          <h1 className="mt-2 font-display text-5xl text-white md:text-7xl">Subject: {codename}</h1>
-          <p className="mt-2 font-mono text-sm uppercase tracking-[0.16em] text-amber-100/90">Your cards</p>
-          <p className="mx-auto mt-3 max-w-2xl text-xl text-gray-300">
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">Case file No. {caseNo}</p>
+          <h1 className="mt-2 font-display text-5xl text-foreground md:text-7xl">Subject: {codename}</h1>
+          <p className="mt-2 font-mono text-sm uppercase tracking-[0.16em] text-muted-foreground">Your cards</p>
+          <p className="mx-auto mt-3 max-w-2xl text-xl text-muted-foreground">
             {reportSubtitle(caseFile)}
           </p>
-          <p className="mx-auto mt-3 max-w-2xl font-mono text-xs text-gray-300" data-testid="cost-ledger">{savedCostLabel(caseFile)}</p>
-          <p className="mt-3 font-mono text-xs uppercase tracking-[0.16em] text-red-100">{filedStamp(caseFile)}</p>
+          <p className="mx-auto mt-3 max-w-2xl font-mono text-xs text-muted-foreground" data-testid="cost-ledger">{savedCostLabel(caseFile)}</p>
+          <p className="mt-3 font-mono text-xs uppercase tracking-[0.16em] text-primary">{filedStamp(caseFile)}</p>
           {demo && (
-            <p className="mx-auto mt-4 max-w-xl rounded-xl border border-sky-400/40 bg-sky-500/15 px-4 py-3 text-sm text-sky-100" data-testid="sample-banner">
+            <p className="mx-auto mt-4 max-w-xl rounded border border-border bg-inset px-4 py-3 text-sm text-foreground" data-testid="sample-banner">
               Sample report. These chats are fake and were not uploaded. Nothing here is saved to an account.
             </p>
           )}
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-300">{status.detail}</p>
-          <div className="mx-auto mt-6 h-1 w-32 rounded-full bg-gradient-to-r from-blue-400 to-purple-600" />
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">{status.detail}</p>
+          <div className="mx-auto mt-6 h-1 w-32 rounded-full bg-gradient-to-r from-primary to-oxblood-hover" />
         </motion.div>
 
         {retryNote && (
-          <div className="mb-8 rounded-xl border border-sky-400/40 bg-sky-500/10 px-4 py-3 text-sky-100" data-testid="retry-note">{retryNote}</div>
+          <div className="mb-8 rounded border border-border bg-inset px-4 py-3 text-foreground" data-testid="retry-note">{retryNote}</div>
         )}
         {status.badge === 'Partial report' && unreadCount(caseFile) > 0 && (
-          <div className="mb-8 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-amber-100" data-testid="partial-banner">
+          <div className="mb-8 rounded border border-primary/40 bg-highlight/50 px-4 py-3 text-foreground" data-testid="partial-banner">
             {plainPartialDetail(caseFile)} Unread conversations: {unreadCount(caseFile)}. This is not saved as a complete success.
           </div>
         )}
         {status.badge === 'Partial report' && unreadCount(caseFile) === 0 && (
-          <div className="mb-8 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-amber-100" data-testid="partial-banner">
+          <div className="mb-8 rounded border border-primary/40 bg-highlight/50 px-4 py-3 text-foreground" data-testid="partial-banner">
             {plainPartialDetail(caseFile)}
           </div>
         )}
         {caseFile.coverage.viaProxy && (
-          <p className="mb-6 text-sm text-gray-300">At least one batch passed through Chat Insights’ server because the browser could not call the provider. It was not stored.</p>
+          <p className="mb-6 text-sm text-muted-foreground">At least one batch passed through Chat Insights’ server because the browser could not call the provider. It was not stored.</p>
         )}
         {caseFile.supportNote && (
-          <p className="mb-8 rounded-xl border border-slate-600 bg-slate-800/60 px-4 py-3 text-sm text-slate-200" data-testid="support-note">{caseFile.supportNote}</p>
+          <p className="mb-8 rounded border border-border bg-inset px-4 py-3 text-sm text-foreground" data-testid="support-note">{caseFile.supportNote}</p>
         )}
-        {saveMessage && <p className="mb-6 text-sm text-gray-400">{saveMessage}</p>}
+        {saveMessage && <p className="mb-6 text-sm text-muted-foreground">{saveMessage}</p>}
 
         <ChatSearchPanel caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
         <AskPanel
@@ -432,7 +432,7 @@ const ReportView: React.FC<{
           })}
         </div>
 
-        <p className="mt-12 text-center text-sm text-gray-400">
+        <p className="mt-12 text-center text-sm text-muted-foreground">
           Click a card to open it. The seven original cards use the same layouts as before. Cards this depth did not search stay on the grid and say so.
         </p>
       </div>
@@ -481,12 +481,12 @@ function ChangeList({
   if (!items.length) return null;
   return (
     <div className="mt-4">
-      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-amber-200">{title}</h3>
+      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>
       <ul className="mt-2 space-y-2">
         {items.map((item) => (
-          <li key={`${title}-${item.label}`} className="text-sm text-amber-50">
+          <li key={`${title}-${item.label}`} className="text-sm text-foreground">
             {sentenceCase(item.label)}{item.detail ? ` · ${sentenceCase(item.detail)}` : ''}
-            <span className="text-amber-200">
+            <span className="text-muted-foreground">
               <EvidenceChips sources={sourceChips(item.ev, titles, order)} onOpen={(id) => onOpen(id, item.quote)} />
             </span>
           </li>
@@ -510,9 +510,9 @@ function ChangesSince({
   const changes = file.changes;
   if (!changes) return null;
   return (
-    <section className="mb-12 rounded-xl border border-amber-500/30 bg-slate-900/50 p-5" data-testid="what-changed">
-      <h2 className="font-display text-3xl text-white">What changed since last time</h2>
-      <p className="mt-2 text-sm text-gray-300">{changes.added} new, {changes.changed} changed, {changes.dropped} dropped.</p>
+    <section className="mb-12 rounded border border-border bg-card p-5" data-testid="what-changed">
+      <h2 className="font-display text-3xl text-foreground">What changed since last time</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{changes.added} new, {changes.changed} changed, {changes.dropped} dropped.</p>
       <ChangeList title="New people" items={changes.peopleAdded} titles={titles} order={order} onOpen={onOpen} />
       <ChangeList title="Dropped people" items={changes.peopleDropped} titles={titles} order={order} onOpen={onOpen} />
       <ChangeList title="New projects" items={changes.projectsAdded} titles={titles} order={order} onOpen={onOpen} />
@@ -538,14 +538,14 @@ function ProviderComparison({
   if (portraits.length < 2) return null;
   return (
     <section className="mb-12" data-testid="provider-comparison">
-      <h2 className="font-display text-3xl text-white">How you talk to each assistant</h2>
+      <h2 className="font-display text-3xl text-foreground">How you talk to each assistant</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {portraits.map((portrait) => (
-          <article key={portrait.provider} className="rounded-xl border border-sky-500/30 bg-slate-900/50 p-4">
-            <h3 className="text-lg text-white">{providerLabel(portrait.provider)}</h3>
-            <p className="mt-1 text-sm text-gray-300">{portrait.conversations} chats · {portrait.messages} messages you sent · {portrait.wordsPerMessage} words each · {Math.round(portrait.questionShare * 100)}% questions</p>
+          <article key={portrait.provider} className="rounded border border-border bg-card p-4">
+            <h3 className="text-lg text-foreground">{providerLabel(portrait.provider)}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{portrait.conversations} chats · {portrait.messages} messages you sent · {portrait.wordsPerMessage} words each · {Math.round(portrait.questionShare * 100)}% questions</p>
             {portrait.topics.map((topic) => (
-              <div key={topic.topic} className="text-sky-100">
+              <div key={topic.topic} className="text-foreground">
                 <p className="mt-3 text-sm">{sentenceCase(topic.topic)}</p>
                 <EvidenceChips sources={sourceChips(topic.ev, titles, order)} onOpen={(id) => onOpen(id, null)} />
               </div>
@@ -572,22 +572,22 @@ function DecisionJournal({
   if (!entries.length) return null;
   return (
     <section className="mb-12" data-testid="decision-journal">
-      <h2 className="font-display text-3xl text-white">Decision journal</h2>
-      <p className="mt-2 text-sm text-gray-300">Decisions, reversals, and contradictions, with the chats they came from.</p>
+      <h2 className="font-display text-3xl text-foreground">Decision journal</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Decisions, reversals, and contradictions, with the chats they came from.</p>
       <ol className="mt-6 space-y-4">
         {entries.map((entry) => (
-          <li key={entry.key} className="rounded-xl border border-rose-500/30 bg-slate-900/60 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-rose-200">
+          <li key={entry.key} className="rounded border border-border bg-card p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
               {entry.kind === 'reversal' ? 'Reversal' : entry.kind === 'contradiction' ? 'Contradiction' : 'Decision'}
               {entry.date ? ` · ${entry.date}` : ''}
             </p>
-            <p className="mt-2 text-lg text-white">{sentenceCase(entry.title)}</p>
-            <p className="mt-1 text-gray-200">{sentenceCase(entry.body)}</p>
+            <p className="mt-2 text-lg text-foreground">{sentenceCase(entry.title)}</p>
+            <p className="mt-1 text-foreground">{sentenceCase(entry.body)}</p>
             {entry.earlier && (
-              <p className="mt-2 text-sm text-rose-100">Earlier: {sentenceCase(entry.earlier)}</p>
+              <p className="mt-2 text-sm text-muted-foreground">Earlier: {sentenceCase(entry.earlier)}</p>
             )}
-            {entry.quote && <p className="mt-2 border-l-2 border-rose-400 pl-3 text-sm text-rose-50">“{entry.quote}”</p>}
-            <div className="text-rose-200">
+            {entry.quote && <p className="pull-quote mt-2 text-sm">“{entry.quote}”</p>}
+            <div className="text-primary">
               <EvidenceChips sources={sourceChips(entry.ev, titles, order)} onOpen={(id) => onOpen(id, entry.quote)} />
             </div>
           </li>
@@ -623,7 +623,7 @@ function extraFacts(file: CaseFile, id: CardId): Cited[] {
 }
 
 function Tile({
-  index, title, subtitle, description, icon: Icon, iconBg, textColor, borderColor, hoverBorder, gradient, badgeClass, quiet, badge, onClick,
+  index, title, subtitle, description, icon: Icon, iconBg, textColor, borderColor, hoverBorder, badgeClass, quiet, badge, onClick,
 }: {
   index: number;
   title: string;
@@ -655,27 +655,27 @@ function Tile({
           onClick();
         }
       }}
-      className={`group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${quiet ? 'cursor-default' : 'cursor-pointer'}`}
+      className={`group rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${quiet ? 'cursor-default' : 'cursor-pointer'}`}
       onClick={onClick}
     >
-      <Card className={`relative h-full border bg-gradient-to-br from-slate-800/60 to-slate-900/70 ${borderColor} ${quiet ? 'border-dashed opacity-80' : hoverBorder} shadow-lg backdrop-blur-sm transition duration-300 hover:shadow-2xl hover:shadow-black/40`}>
+      <Card className={`relative h-full border bg-gradient-to-br from-surface to-card ${borderColor} ${quiet ? 'border-dashed opacity-80' : hoverBorder} shadow-lg backdrop-blur-sm transition duration-300 hover:shadow-2xl hover:shadow-none`}>
         <CardHeader className="pb-4">
-          <div className={`mb-6 flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg ${iconBg} ${quiet ? '' : 'transition-transform duration-300 group-hover:scale-110'}`}>
+          <div className={`mb-6 flex h-20 w-20 items-center justify-center rounded shadow-lg ${iconBg} ${quiet ? '' : 'transition-transform duration-300 group-hover:scale-110'}`}>
             <Icon className={`h-10 w-10 ${textColor}`} />
           </div>
-          <CardTitle className="mb-1 font-mono text-lg uppercase tracking-[0.12em] text-white">{title}</CardTitle>
-          <p className="mb-4 text-sm text-gray-400">{subtitle}</p>
+          <CardTitle className="mb-1 font-mono text-lg uppercase tracking-[0.12em] text-foreground">{title}</CardTitle>
+          <p className="mb-4 text-sm text-muted-foreground">{subtitle}</p>
           {badge && (
             <Badge variant="outline" className={`mb-4 w-fit ${badgeClass}`}>{badge}</Badge>
           )}
         </CardHeader>
         <CardContent>
-          <p className="mb-6 text-base leading-relaxed text-gray-300">{description}</p>
+          <p className="mb-6 text-base leading-relaxed text-muted-foreground">{description}</p>
           <div className="flex items-center justify-between">
-            <div className={`bg-gradient-to-r ${gradient} bg-clip-text text-sm font-medium text-transparent transition-transform duration-300 group-hover:scale-105`}>
+            <div className="text-sm font-medium text-primary transition-transform duration-300 group-hover:scale-105">
               Explore Insight
             </div>
-            <ArrowRight className="h-5 w-5 text-gray-400 transition-all duration-300 group-hover:translate-x-1 group-hover:text-white" />
+            <ArrowRight className="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground" />
           </div>
         </CardContent>
       </Card>

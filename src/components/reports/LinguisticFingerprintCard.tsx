@@ -50,9 +50,9 @@ function Sparkline({ values, label }: { values: number[]; label: string }) {
   }).join(' ');
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-orange-300">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
       <svg viewBox="0 0 160 40" className="mt-1 h-10 w-full" aria-label={label}>
-        <polyline fill="none" stroke="#fb923c" strokeWidth="2" points={points} />
+        <polyline fill="none" stroke="#8A2B2B" strokeWidth="2" points={points} />
       </svg>
     </div>
   );
@@ -77,7 +77,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.8 }}
-      className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-8 relative overflow-hidden"
+      className="min-h-screen bg-gradient-to-br from-paper via-surface to-paper p-4 sm:p-8 relative overflow-hidden"
     >
       {/* Navigation Controls */}
       {showNavigation && onNavigate && (
@@ -86,7 +86,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-slate-800/80 hover:bg-slate-700/80 text-orange-400 border border-orange-400/30"
+            className="absolute top-8 left-8 z-50 bg-inset/80 hover:bg-inset/80 text-primary border border-border"
           >
             ← Previous
           </Button>
@@ -94,7 +94,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-slate-800/80 hover:bg-slate-700/80 text-orange-400 border border-orange-400/30"
+            className="absolute top-8 right-8 z-50 bg-inset/80 hover:bg-inset/80 text-primary border border-border"
           >
             Next →
           </Button>
@@ -117,7 +117,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
         {[...Array(20)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-orange-400 rounded-full"
+            className="absolute w-1 h-1 bg-primary rounded-full"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -143,12 +143,12 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
           transition={{ delay: 0.2 }}
           className="text-center mb-12"
         >
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-orange-300">Language Trace</p>
-          <h1 className="text-4xl font-bold text-white mb-2 tracking-wide">
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Language Trace</p>
+          <h1 className="text-4xl font-bold text-foreground mb-2 tracking-wide">
             {data.reportTitle}
           </h1>
-          <p className="mb-4 font-mono text-xs text-slate-400">Linguistic Fingerprint</p>
-          <div className="w-32 h-1 bg-gradient-to-r from-orange-400 to-orange-600 mx-auto rounded-full" />
+          <p className="mb-4 font-mono text-xs text-primary">Linguistic Fingerprint</p>
+          <div className="w-32 h-1 bg-gradient-to-r from-primary to-oxblood-hover mx-auto rounded-full" />
         </motion.div>
 
         {/* Main Analysis Panel */}
@@ -156,22 +156,22 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-slate-900/50 backdrop-blur-sm border border-orange-400/30 rounded-2xl p-8 mb-8 shadow-2xl"
+          className="bg-card backdrop-blur-sm border border-border rounded p-8 mb-8 shadow-2xl"
         >
-          <h2 className="text-2xl font-semibold text-orange-400 mb-6 flex items-center">
+          <h2 className="text-2xl font-semibold text-primary mb-6 flex items-center">
             <Brain className="h-6 w-6 mr-3" />
             OVERALL LINGUISTIC PROFILE
           </h2>
-          <p className="text-white text-lg leading-relaxed">
+          <p className="text-foreground text-lg leading-relaxed">
             {data.overallStyleDescription}
           </p>
         </motion.div>
 
         {months.length > 0 && (
-          <div className="mb-8 rounded-2xl border border-orange-400/30 bg-slate-900/50 p-6" data-testid="style-drift">
-            <h3 className="mb-3 text-xl font-semibold text-orange-400">STYLE BY MONTH</h3>
+          <div className="mb-8 rounded border border-border bg-card p-6" data-testid="style-drift">
+            <h3 className="mb-3 text-xl font-semibold text-primary">STYLE BY MONTH</h3>
             {months.length === 1 ? (
-              <p className="text-sm text-slate-300">This export covers one month ({months[0].month}), so there is no trend yet. {months[0].wordsPerMessage} words per message, {Math.round(months[0].questionShare * 100)}% questions.</p>
+              <p className="text-sm text-muted-foreground">This export covers one month ({months[0].month}), so there is no trend yet. {months[0].wordsPerMessage} words per message, {Math.round(months[0].questionShare * 100)}% questions.</p>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Sparkline label="Words per message" values={months.map((row) => row.wordsPerMessage)} />
@@ -180,7 +180,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
                 <Sparkline label="Hedging share" values={months.map((row) => row.hedgeShare)} />
               </div>
             )}
-            <p className="mt-3 font-mono text-xs text-slate-400">{months.map((row) => row.month).join(' · ')}</p>
+            <p className="mt-3 font-mono text-xs text-primary">{months.map((row) => row.month).join(' · ')}</p>
           </div>
         )}
 
@@ -191,24 +191,24 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.6 }}
-            className="bg-slate-900/50 backdrop-blur-sm border border-orange-400/30 rounded-2xl p-6 shadow-xl"
+            className="bg-card backdrop-blur-sm border border-border rounded p-6 shadow-xl"
           >
-            <h3 className="text-xl font-semibold text-orange-400 mb-4 flex items-center">
+            <h3 className="text-xl font-semibold text-primary mb-4 flex items-center">
               <BarChart3 className="h-5 w-5 mr-2" />
               VOCABULARY ANALYSIS
             </h3>
             <div className="space-y-4">
               <div>
-                <h4 className="text-white font-medium mb-2">Assessment:</h4>
-                <p className="text-slate-300 text-sm">
+                <h4 className="text-foreground font-medium mb-2">Assessment:</h4>
+                <p className="text-muted-foreground text-sm">
                   {data.vocabularyProfile.qualitativeAssessment}
                 </p>
               </div>
               
               {data.vocabularyProfile.sophisticationLevel && (
                 <div>
-                  <h4 className="text-white font-medium mb-2">Sophistication Level:</h4>
-                  <div className="px-3 py-1 bg-orange-400/20 text-orange-300 rounded-full text-sm border border-orange-400/30 inline-block">
+                  <h4 className="text-foreground font-medium mb-2">Sophistication Level:</h4>
+                  <div className="px-3 py-1 bg-highlight/50 text-muted-foreground rounded-full text-sm border border-border inline-block">
                     {data.vocabularyProfile.sophisticationLevel}
                   </div>
                 </div>
@@ -216,7 +216,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
 
               {data.vocabularyProfile.notableWords && data.vocabularyProfile.notableWords.length > 0 && (
                 <div>
-                  <h4 className="text-white font-medium mb-3">Notable Terms:</h4>
+                  <h4 className="text-foreground font-medium mb-3">Notable Terms:</h4>
                   <div className="flex flex-wrap gap-2">
                     {data.vocabularyProfile.notableWords.map((word, index) => (
                       <motion.span
@@ -224,7 +224,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
                         initial={{ opacity: 0, scale: 0 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.8 + index * 0.1 }}
-                        className="px-3 py-1 bg-orange-400/20 text-orange-300 rounded-full text-sm border border-orange-400/30 hover:bg-orange-400/30 transition-colors cursor-default"
+                        className="px-3 py-1 bg-highlight/50 text-muted-foreground rounded-full text-sm border border-border hover:bg-highlight/70 transition-colors cursor-default"
                       >
                         {word}
                       </motion.span>
@@ -235,12 +235,12 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
 
               {data.vocabularyProfile.domainSpecificTerms && data.vocabularyProfile.domainSpecificTerms.length > 0 && (
                 <div>
-                  <h4 className="text-white font-medium mb-3">Domain Expertise:</h4>
+                  <h4 className="text-foreground font-medium mb-3">Domain Expertise:</h4>
                   <div className="flex flex-wrap gap-2">
                     {data.vocabularyProfile.domainSpecificTerms.map((term, index) => (
                       <span
                         key={index}
-                        className="px-2 py-1 bg-blue-400/20 text-blue-300 rounded text-xs border border-blue-400/30"
+                        className="px-2 py-1 bg-inset text-primary rounded text-xs border border-border"
                       >
                         {term}
                       </span>
@@ -256,31 +256,31 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.6 }}
-            className="bg-slate-900/50 backdrop-blur-sm border border-orange-400/30 rounded-2xl p-6 shadow-xl"
+            className="bg-card backdrop-blur-sm border border-border rounded p-6 shadow-xl"
           >
-            <h3 className="text-xl font-semibold text-orange-400 mb-4 flex items-center">
+            <h3 className="text-xl font-semibold text-primary mb-4 flex items-center">
               <TrendingUp className="h-5 w-5 mr-2" />
               STRUCTURAL ANALYSIS
             </h3>
             <div className="space-y-4">
               {data.stats && data.stats.length > 0 && <StatBlocks stats={data.stats} />}
               <div>
-                <h4 className="text-white font-medium mb-2">Sentence Structure:</h4>
-                <p className="text-slate-300 text-sm">
+                <h4 className="text-foreground font-medium mb-2">Sentence Structure:</h4>
+                <p className="text-muted-foreground text-sm">
                   {data.sentenceStructure}
                 </p>
               </div>
               <div>
-                <h4 className="text-white font-medium mb-2">Expressiveness:</h4>
-                <p className="text-slate-300 text-sm">
+                <h4 className="text-foreground font-medium mb-2">Expressiveness:</h4>
+                <p className="text-muted-foreground text-sm">
                   {data.expressiveness}
                 </p>
               </div>
               
               {data.communicationEffectiveness && (
                 <div>
-                  <h4 className="text-white font-medium mb-2">Communication Effectiveness:</h4>
-                  <p className="text-slate-300 text-sm">
+                  <h4 className="text-foreground font-medium mb-2">Communication Effectiveness:</h4>
+                  <p className="text-muted-foreground text-sm">
                     {data.communicationEffectiveness}
                   </p>
                 </div>
@@ -288,12 +288,12 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
 
               {data.meters && data.meters.length > 0 && <MeterRows meters={data.meters} />}
               <div className="mt-4">
-                <h4 className="text-white font-medium mb-2">Complexity Visualization:</h4>
+                <h4 className="text-foreground font-medium mb-2">Complexity Visualization:</h4>
                 <div className="flex items-end justify-center space-x-1 h-16" aria-hidden="true">
                   {[...Array(20)].map((_, i) => (
                     <motion.div
                       key={i}
-                      className="bg-gradient-to-t from-orange-600 to-orange-400 w-2 rounded-t"
+                      className="bg-gradient-to-t from-primary to-oxblood-hover w-2 rounded-t"
                       initial={{ height: 0 }}
                       animate={{
                         height: animationComplete ? `${12 + ((i * 17) % 48)}px` : 0
@@ -319,16 +319,16 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 }}
-                className="bg-slate-900/50 backdrop-blur-sm border border-orange-400/30 rounded-2xl p-6 shadow-xl"
+                className="bg-card backdrop-blur-sm border border-border rounded p-6 shadow-xl"
               >
-                <h3 className="text-xl font-semibold text-orange-400 mb-4 flex items-center">
+                <h3 className="text-xl font-semibold text-primary mb-4 flex items-center">
                   <Zap className="h-5 w-5 mr-2" />
                   RHETORICAL DEVICES
                 </h3>
                 <div className="space-y-2">
                   {data.rhetoricalDevices.map((device, index) => (
-                    <div key={index} className="bg-orange-400/10 border border-orange-400/20 rounded-lg p-3">
-                      <span className="text-white text-sm">• {device}</span>
+                    <div key={index} className="bg-primary/10 border border-border rounded-lg p-3">
+                      <span className="text-foreground text-sm">• {device}</span>
                     </div>
                   ))}
                 </div>
@@ -340,13 +340,13 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 }}
-                className="bg-slate-900/50 backdrop-blur-sm border border-orange-400/30 rounded-2xl p-6 shadow-xl"
+                className="bg-card backdrop-blur-sm border border-border rounded p-6 shadow-xl"
               >
-                <h3 className="text-xl font-semibold text-orange-400 mb-4 flex items-center">
+                <h3 className="text-xl font-semibold text-primary mb-4 flex items-center">
                   <Brain className="h-5 w-5 mr-2" />
                   COGNITIVE COMPLEXITY
                 </h3>
-                <p className="text-slate-300 text-sm leading-relaxed">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   {data.cognitiveComplexity}
                 </p>
               </motion.div>
@@ -360,9 +360,9 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
-            className="bg-slate-900/50 backdrop-blur-sm border border-orange-400/30 rounded-2xl p-6 shadow-xl"
+            className="bg-card backdrop-blur-sm border border-border rounded p-6 shadow-xl"
           >
-            <h3 className="text-xl font-semibold text-orange-400 mb-6 flex items-center">
+            <h3 className="text-xl font-semibold text-primary mb-6 flex items-center">
               <Globe className="h-5 w-5 mr-2" />
               INTEREST NETWORK MAPPING
             </h3>
@@ -375,13 +375,13 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
                   transition={{ delay: 1 + index * 0.1 }}
                   className="relative"
                 >
-                  <div className="bg-orange-400/10 border border-orange-400/30 rounded-lg p-3 text-center hover:bg-orange-400/20 transition-colors">
-                    <div className="w-2 h-2 bg-orange-400 rounded-full mx-auto mb-2" />
-                    <span className="text-white text-sm">{interest}</span>
+                  <div className="bg-primary/10 border border-border rounded-lg p-3 text-center hover:bg-highlight/50 transition-colors">
+                    <div className="w-2 h-2 bg-primary rounded-full mx-auto mb-2" />
+                    <span className="text-foreground text-sm">{interest}</span>
                   </div>
                   {/* Connection Lines */}
                   {index < data.potentialInterestsIndicatedByLanguage.length - 1 && (
-                    <div className="absolute top-1/2 -right-2 w-4 h-px bg-orange-400/30" />
+                    <div className="absolute top-1/2 -right-2 w-4 h-px bg-primary/30" />
                   )}
                 </motion.div>
               ))}
@@ -396,7 +396,7 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
           transition={{ delay: 1.2 }}
           className="mt-12 text-center"
         >
-          {data.disclaimer ? <p className="text-slate-400 text-sm">{data.disclaimer}</p> : null}
+          {data.disclaimer ? <p className="text-primary text-sm">{data.disclaimer}</p> : null}
         </motion.div>
       </div>
     </motion.div>

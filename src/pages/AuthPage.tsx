@@ -376,7 +376,7 @@ export default function AuthPage() {
                       required
                     />
                   </div>
-                  {formError && <p className="text-sm text-amber-200" role="alert">{formError}</p>}
+                  {formError && <p className="text-sm text-muted-foreground" role="alert">{formError}</p>}
                   <Button
                     type="submit"
                     className="w-full"

@@ -34,10 +34,10 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
 }) => {
   const getRiskColor = (risk: string) => {
     switch (risk.toLowerCase()) {
-      case 'low risk': return { bg: 'from-green-500 to-emerald-600', text: 'text-green-100', border: 'border-green-400' };
-      case 'medium risk': return { bg: 'from-yellow-500 to-orange-500', text: 'text-yellow-100', border: 'border-yellow-400' };
-      case 'high risk': return { bg: 'from-red-500 to-red-600', text: 'text-red-100', border: 'border-red-400' };
-      default: return { bg: 'from-gray-500 to-gray-600', text: 'text-gray-100', border: 'border-gray-400' };
+      case 'low risk': return { bg: 'from-highlight to-highlight', text: 'text-ink', pill: 'text-ink', border: 'border-border' };
+      case 'medium risk': return { bg: 'from-primary to-oxblood-hover', text: 'text-primary', pill: 'text-primary-foreground', border: 'border-primary' };
+      case 'high risk': return { bg: 'from-primary to-oxblood-hover', text: 'text-primary', pill: 'text-primary-foreground', border: 'border-primary' };
+      default: return { bg: 'from-inset to-inset', text: 'text-foreground', pill: 'text-foreground', border: 'border-border' };
     }
   };
 
@@ -50,7 +50,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -50 }}
       transition={{ duration: 0.8 }}
-      className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-slate-900 p-4 sm:p-8 relative"
+      className="min-h-screen bg-gradient-to-br from-paper via-surface to-paper p-4 sm:p-8 relative"
     >
       {/* Navigation Controls */}
       {showNavigation && onNavigate && (
@@ -59,7 +59,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-600"
+            className="absolute top-8 left-8 z-50 bg-inset/80 hover:bg-inset/80 text-muted-foreground border border-border"
           >
             ← Previous
           </Button>
@@ -67,7 +67,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-600"
+            className="absolute top-8 right-8 z-50 bg-inset/80 hover:bg-inset/80 text-muted-foreground border border-border"
           >
             Next →
           </Button>
@@ -93,16 +93,18 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
           transition={{ delay: 0.2 }}
           className="text-center mb-12"
         >
-          <div className="flex items-center justify-center mb-4">
-            <Shield className="h-8 w-8 text-blue-400 mr-3" />
-            <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-red-200">Sensitive Holdings</p>
-            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-wide text-balance">
+          <div className="mb-4 flex flex-col items-center gap-2">
+            <div className="flex items-center gap-3">
+              <Shield className="h-8 w-8 text-primary" />
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Sensitive Holdings</p>
+              <Shield className="h-8 w-8 text-primary" />
+            </div>
+            <h1 className="font-display text-3xl text-foreground tracking-wide text-balance sm:text-4xl">
               {data.reportTitle}
             </h1>
-            <p className="mt-1 font-mono text-xs tracking-wide text-slate-400">PII Safety Compass</p>
-            <Shield className="h-8 w-8 text-blue-400 ml-3" />
+            <p className="font-mono text-xs tracking-wide text-muted-foreground">PII Safety Compass</p>
           </div>
-          <div className="w-32 h-1 bg-gradient-to-r from-blue-400 to-cyan-400 mx-auto rounded-full" />
+          <div className="w-32 h-1 bg-gradient-to-r from-primary to-oxblood-hover mx-auto rounded-full" />
         </motion.div>
 
         {/* Main Gauge */}
@@ -114,7 +116,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
         >
           <div className="relative inline-block">
             {/* Gauge Background */}
-            <div className="w-64 h-64 rounded-full border-8 border-slate-700 relative overflow-hidden">
+            <div className="w-64 h-64 rounded-full border-8 border-border relative overflow-hidden">
               {/* Gauge Fill */}
               <motion.div
                 initial={{ rotate: -90, scale: 0 }}
@@ -127,7 +129,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
               />
               
               {/* Gauge Center */}
-              <div className="absolute inset-8 rounded-full bg-slate-800 border-4 border-slate-600 flex items-center justify-center">
+              <div className="absolute inset-8 rounded-full bg-inset border-4 border-border flex items-center justify-center">
                 <div className="text-center">
                   <Gauge className={`h-8 w-8 mx-auto mb-2 ${riskColors.text}`} />
                   <div className={`text-lg font-bold ${riskColors.text}`}>
@@ -142,7 +144,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.2 }}
-              className={`mt-6 inline-block px-6 py-3 rounded-full bg-gradient-to-r ${riskColors.bg} ${riskColors.text} font-bold text-lg border-2 ${riskColors.border}`}
+              className={`mt-6 inline-block rounded-sm bg-gradient-to-r px-6 py-3 text-lg font-bold ${riskColors.bg} ${riskColors.pill} border-2 ${riskColors.border}`}
             >
               {data.awarenessScore}
             </motion.div>
@@ -154,13 +156,13 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="bg-slate-800/50 backdrop-blur-sm border border-slate-600 rounded-2xl p-8 mb-8 shadow-xl"
+          className="bg-inset/50 backdrop-blur-sm border border-border rounded p-8 mb-8 shadow-xl"
         >
-          <h2 className="text-2xl font-semibold text-blue-400 mb-6 flex items-center">
+          <h2 className="text-2xl font-semibold text-primary mb-6 flex items-center">
             <Info className="h-6 w-6 mr-3" />
             SECURITY ASSESSMENT SUMMARY
           </h2>
-          <p className="text-white text-lg leading-relaxed">
+          <p className="text-foreground text-lg leading-relaxed">
             {data.summary}
           </p>
         </motion.div>
@@ -173,7 +175,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
             transition={{ delay: 0.8 }}
             className="mb-8"
           >
-            <h2 className="text-2xl font-semibold text-blue-400 mb-6 flex items-center">
+            <h2 className="text-2xl font-semibold text-primary mb-6 flex items-center">
               <Lock className="h-6 w-6 mr-3" />
               DETAILED ANALYSIS
             </h2>
@@ -184,26 +186,26 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
                   initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 1 + index * 0.2 }}
-                  className="bg-slate-800/50 backdrop-blur-sm border border-slate-600 rounded-xl p-6 shadow-lg"
+                  className="bg-inset/50 backdrop-blur-sm border border-border rounded p-6 shadow-lg"
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-white">{item.category}</h3>
+                    <h3 className="text-lg font-semibold text-foreground">{item.category}</h3>
                     {item.riskLevel && (
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                        item.riskLevel.toLowerCase().includes('high') ? 'bg-red-600 text-white' :
-                        item.riskLevel.toLowerCase().includes('medium') ? 'bg-yellow-600 text-white' :
-                        'bg-green-600 text-white'
+                        item.riskLevel.toLowerCase().includes('high') ? 'bg-primary text-foreground' :
+                        item.riskLevel.toLowerCase().includes('medium') ? 'bg-inset text-foreground' :
+                        'bg-inset text-foreground'
                       }`}>
                         {item.riskLevel}
                       </span>
                     )}
                   </div>
-                  <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                  <p className="text-muted-foreground text-sm leading-relaxed mb-4">
                     {item.advice}
                   </p>
                   {item.examples && item.examples.length > 0 && (
                     <div>
-                      <h4 className="text-white font-medium mb-2 text-sm">Examples to watch for:</h4>
+                      <h4 className="text-foreground font-medium mb-2 text-sm">Examples to watch for:</h4>
                       <div className="flex flex-wrap gap-2">
                         {item.examples.map((example) => (
                           <Redaction key={example} text={example} />
@@ -223,13 +225,13 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.2 }}
-            className="bg-slate-800/50 backdrop-blur-sm border border-slate-600 rounded-2xl p-8 mb-8 shadow-xl"
+            className="bg-inset/50 backdrop-blur-sm border border-border rounded p-8 mb-8 shadow-xl"
           >
-            <h2 className="text-2xl font-semibold text-blue-400 mb-6 flex items-center">
+            <h2 className="text-2xl font-semibold text-primary mb-6 flex items-center">
               <CheckCircle className="h-6 w-6 mr-3" />
               OVERALL SECURITY POSTURE
             </h2>
-            <p className="text-white text-lg leading-relaxed">
+            <p className="text-foreground text-lg leading-relaxed">
               {data.overallSecurityPosture}
             </p>
           </motion.div>
@@ -241,9 +243,9 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.4 }}
-            className="bg-slate-800/50 backdrop-blur-sm border border-slate-600 rounded-2xl p-8 mb-8 shadow-xl"
+            className="bg-inset/50 backdrop-blur-sm border border-border rounded p-8 mb-8 shadow-xl"
           >
-            <h2 className="text-2xl font-semibold text-blue-400 mb-6 flex items-center">
+            <h2 className="text-2xl font-semibold text-primary mb-6 flex items-center">
               <AlertTriangle className="h-6 w-6 mr-3" />
               RECOMMENDED ACTIONS
             </h2>
@@ -254,12 +256,12 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
                   initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 1.6 + index * 0.1 }}
-                  className="flex items-start bg-blue-900/20 p-4 rounded-lg border border-blue-800/30"
+                  className="flex items-start bg-inset p-4 rounded-lg border border-border"
                 >
-                  <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold mr-4 mt-0.5 flex-shrink-0">
+                  <div className="w-6 h-6 bg-primary text-foreground rounded-full flex items-center justify-center text-sm font-bold mr-4 mt-0.5 flex-shrink-0">
                     {index + 1}
                   </div>
-                  <p className="text-white text-sm leading-relaxed">{action}</p>
+                  <p className="text-foreground text-sm leading-relaxed">{action}</p>
                 </motion.div>
               ))}
             </div>
@@ -273,7 +275,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
           transition={{ delay: 1.8 }}
           className="text-center"
         >
-          {data.disclaimer ? <p className="text-slate-400 text-sm">
+          {data.disclaimer ? <p className="text-primary text-sm">
             {data.disclaimer}
           </p> : null}
         </motion.div>

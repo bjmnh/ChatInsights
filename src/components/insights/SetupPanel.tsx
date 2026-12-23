@@ -64,7 +64,7 @@ const SetupPanel: React.FC<{
         <label className="block text-sm">
           Provider
           <select
-            className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+            className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
             value={values.providerId}
             onChange={(event) => onChange({ providerId: event.target.value })}
           >
@@ -78,7 +78,7 @@ const SetupPanel: React.FC<{
           <label className="block text-sm">
             Base URL
             <input
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               value={values.baseUrl}
               onChange={(event) => onChange({ baseUrl: event.target.value })}
               placeholder="https://api.example.com/v1"
@@ -88,7 +88,7 @@ const SetupPanel: React.FC<{
         )}
 
         {sessionNote && (
-          <p className="rounded-2xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-sm text-amber-100" data-testid="session-expired" role="alert">{sessionNote}</p>
+          <p className="rounded border border-primary/40 bg-highlight/60 px-4 py-3 text-sm text-foreground" data-testid="session-expired" role="alert">{sessionNote}</p>
         )}
 
         {needsKey && (
@@ -97,7 +97,7 @@ const SetupPanel: React.FC<{
             <input
               type="password"
               autoComplete="off"
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               value={values.apiKey}
               onChange={(event) => onChange({ apiKey: event.target.value })}
               placeholder={sessionNote ? 'Sign in again to load the saved key' : accountHint ? `Saved key ••••${accountHint}. Type a new key to replace it.` : 'Stays in memory unless you opt in below'}
@@ -106,14 +106,14 @@ const SetupPanel: React.FC<{
         )}
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onTest} className="rounded-full border border-white/15 px-4 py-2 text-sm">Test key</button>
+          <button type="button" onClick={onTest} className="rounded-sm border border-border px-4 py-2 text-sm">Test key</button>
           {testMessage && <p className="self-center text-sm text-muted-foreground">{testMessage}</p>}
         </div>
 
         <label className="block text-sm">
           Model
           <select
-            className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+            className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
             value={models.some((model) => model.id === values.modelId) ? values.modelId : ''}
             onChange={(event) => onChange({ modelId: event.target.value })}
           >
@@ -125,7 +125,7 @@ const SetupPanel: React.FC<{
           </select>
           {!models.some((model) => model.id === values.modelId) && (
             <input
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               value={values.modelId}
               onChange={(event) => onChange({ modelId: event.target.value })}
               placeholder="Model id"
@@ -138,7 +138,7 @@ const SetupPanel: React.FC<{
           <label className="text-sm">
             Input price, $ / 1M tokens
             <input
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               inputMode="decimal"
               value={values.inputPrice}
               onChange={(event) => onChange({ inputPrice: event.target.value })}
@@ -147,7 +147,7 @@ const SetupPanel: React.FC<{
           <label className="text-sm">
             Output price, $ / 1M tokens
             <input
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               inputMode="decimal"
               value={values.outputPrice}
               onChange={(event) => onChange({ outputPrice: event.target.value })}
@@ -160,7 +160,7 @@ const SetupPanel: React.FC<{
           <legend className="text-sm">Depth</legend>
           <div className="mt-3 space-y-3">
             {DEPTHS.map((depth) => (
-              <label key={depth.id} className="flex gap-3 rounded-2xl border border-white/10 p-3">
+              <label key={depth.id} className="flex gap-3 rounded border border-border p-3">
                 <input
                   type="radio"
                   name="depth"
@@ -195,7 +195,7 @@ const SetupPanel: React.FC<{
           <label className="text-sm">
             Stop after about $
             <input
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               inputMode="decimal"
               placeholder="No dollar cap"
               value={values.maxDollars}
@@ -205,7 +205,7 @@ const SetupPanel: React.FC<{
           <label className="text-sm">
             Or stop after tokens
             <input
-              className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+              className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
               inputMode="numeric"
               placeholder="No token cap"
               value={values.maxTokens}
@@ -215,7 +215,7 @@ const SetupPanel: React.FC<{
         </div>
 
         {signedIn && needsKey && (
-          <div className="rounded-2xl border border-white/10 p-4" data-testid="account-key">
+          <div className="rounded border border-border p-4" data-testid="account-key">
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" checked={values.saveToAccount} onChange={(event) => onChange({ saveToAccount: event.target.checked })} />
               <span>Save key to my account</span>
@@ -231,7 +231,7 @@ const SetupPanel: React.FC<{
               type="button"
               onClick={onSaveAccountKey}
               disabled={!values.apiKey.trim()}
-              className="mt-3 rounded-full border border-white/15 px-4 py-2 text-sm disabled:opacity-40"
+              className="mt-3 rounded-sm border border-border px-4 py-2 text-sm disabled:opacity-40"
             >
               {accountHint ? 'Replace saved key' : 'Save key to my account'}
             </button>
@@ -245,7 +245,7 @@ const SetupPanel: React.FC<{
         )}
 
         {needsKey && (
-          <div className="rounded-2xl border border-white/10 p-4">
+          <div className="rounded border border-border p-4">
             <label className="flex items-center gap-3 text-sm">
               <input type="checkbox" checked={values.remember} onChange={(event) => onChange({ remember: event.target.checked })} />
               Remember on this device
@@ -259,14 +259,14 @@ const SetupPanel: React.FC<{
                 <input
                   type="password"
                   autoComplete="new-password"
-                  className="mt-2 w-full rounded-xl border border-white/15 bg-transparent px-3 py-2"
+                  className="mt-2 w-full rounded border border-border bg-transparent px-3 py-2"
                   value={values.passphrase}
                   onChange={(event) => onChange({ passphrase: event.target.value })}
                 />
               </label>
             )}
             {values.remember && (
-              <button type="button" onClick={onRemember} className="mt-3 rounded-full border border-white/15 px-4 py-2 text-sm">
+              <button type="button" onClick={onRemember} className="mt-3 rounded-sm border border-border px-4 py-2 text-sm">
                 Save key on this device
               </button>
             )}
@@ -287,7 +287,7 @@ const SetupPanel: React.FC<{
           </div>
         )}
 
-        <div className="rounded-2xl border border-white/10 p-4 text-sm">
+        <div className="rounded border border-border p-4 text-sm">
           <p className="font-medium">Before the run</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-muted-foreground">
             {CONSENT_POINTS.map((point) => <li key={point}>{point}</li>)}
@@ -305,20 +305,20 @@ const SetupPanel: React.FC<{
         </div>
 
         {(startBlockedMessage || runError) && (
-          <p className="rounded-2xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-sm text-amber-100" data-testid="read-block" role="alert">{startBlockedMessage || runError}</p>
+          <p className="rounded border border-primary/40 bg-highlight/60 px-4 py-3 text-sm text-foreground" data-testid="read-block" role="alert">{startBlockedMessage || runError}</p>
         )}
         <button
           type="button"
           data-testid="start-read"
           disabled={busy || !values.consent || !values.modelId || (needsKey && !hasKey) || Boolean(startBlockedMessage)}
           onClick={onRun}
-          className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-40"
+          className="rounded-sm bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-40"
         >
           Start the read
         </button>
       </div>
 
-      <aside className="h-fit rounded-3xl border border-white/10 p-5" data-testid="estimate">
+      <aside className="h-fit rounded border border-border p-5" data-testid="estimate">
         <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Estimate, before anything is sent</p>
         <p className="mt-4 font-display text-4xl">{formatCost(estimate.cost)}</p>
         <p className="mt-2 text-sm text-muted-foreground">Approximate, with a 20% cushion for retries. Your provider bills you, not us.</p>
@@ -340,7 +340,7 @@ const SetupPanel: React.FC<{
           const tokenShort = values.maxTokens.trim() !== '' && Number.isFinite(tokens) && tokens < estimate.inputTokens + estimate.outputTokens;
           if (!dollarShort && !tokenShort) return null;
           return (
-            <p className="mt-4 rounded-2xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-sm text-amber-100" data-testid="cap-warning">
+            <p className="mt-4 rounded border border-primary/40 bg-highlight/60 px-4 py-3 text-sm text-foreground" data-testid="cap-warning">
               This cap is below the estimate ({formatCost(estimate.cost)}, about {formatTokens(estimate.inputTokens + estimate.outputTokens)} tokens), so the read can stop early and come back partial.
             </p>
           );

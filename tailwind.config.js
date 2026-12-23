@@ -10,17 +10,29 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Source Sans 3', 'system-ui', 'sans-serif'],
+        display: ['Newsreader', 'Georgia', 'serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        md: 'calc(var(--radius) - 1px)',
+        sm: '2px',
       },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        paper: '#F7F3EA',
+        surface: '#FFFDF8',
+        inset: '#EFE8D8',
+        ink: '#1E1A16',
+        'ink-muted': '#6B6258',
+        hairline: '#DCD3C2',
+        oxblood: {
+          DEFAULT: '#8A2B2B',
+          hover: '#732222',
+        },
+        highlight: '#F3DFA2',
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',

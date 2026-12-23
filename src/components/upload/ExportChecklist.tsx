@@ -10,7 +10,7 @@ const ExportChecklist: React.FC = () => {
   const mark = marks[current.id];
 
   return (
-    <section className="mt-8 rounded-2xl border border-white/10" data-testid="export-checklist">
+    <section className="mt-8 rounded border border-border" data-testid="export-checklist">
       <button
         type="button"
         className="flex w-full items-center justify-between px-4 py-3 text-left"
@@ -21,13 +21,13 @@ const ExportChecklist: React.FC = () => {
         <span className="text-sm text-muted-foreground">{open ? 'Hide' : 'Show steps'}</span>
       </button>
       {open && (
-        <div className="border-t border-white/10 px-4 py-4">
+        <div className="border-t border-border px-4 py-4">
           <div className="flex flex-wrap gap-2">
             {EXPORT_CHECKLIST.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                className={`rounded-full border px-3 py-1 text-sm ${item.id === current.id ? 'border-primary text-primary' : 'border-white/15 text-muted-foreground'}`}
+                className={`rounded-full border px-3 py-1 text-sm ${item.id === current.id ? 'border-primary text-primary' : 'border-border text-muted-foreground'}`}
                 onClick={() => setProvider(item.id)}
               >
                 {item.name}

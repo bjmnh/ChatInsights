@@ -203,11 +203,11 @@ const PremiumReportOverview: React.FC<{
       title: 'Digital Behavioral Analysis',
       description: 'A comprehensive behavioral profile with psychological insights and operational assessment.',
       icon: Brain,
-      gradient: 'from-amber-500 via-orange-500 to-red-500',
-      iconBg: 'bg-gradient-to-br from-amber-400 to-orange-600',
-      textColor: 'text-amber-100',
-      borderColor: 'border-amber-500/30',
-      hoverBorder: 'hover:border-amber-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-border',
       available: !!reportData.fbiReport,
       codename: reportData.fbiReport?.subjectCodename?.name
     },
@@ -216,11 +216,11 @@ const PremiumReportOverview: React.FC<{
       title: 'Linguistic Fingerprint',
       description: 'Advanced analysis of your language patterns, vocabulary, and communication style.',
       icon: FileText,
-      gradient: 'from-blue-500 via-cyan-500 to-teal-500',
-      iconBg: 'bg-gradient-to-br from-blue-400 to-cyan-600',
-      textColor: 'text-blue-100',
-      borderColor: 'border-blue-500/30',
-      hoverBorder: 'hover:border-blue-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-primary',
       available: !!reportData.linguisticFingerprint
     },
     {
@@ -228,11 +228,11 @@ const PremiumReportOverview: React.FC<{
       title: 'Most Fascinating Conversations',
       description: 'Your 5 most intellectually unique and engaging conversation topics.',
       icon: Users,
-      gradient: 'from-purple-500 via-violet-500 to-indigo-500',
-      iconBg: 'bg-gradient-to-br from-purple-400 to-indigo-600',
-      textColor: 'text-purple-100',
-      borderColor: 'border-purple-500/30',
-      hoverBorder: 'hover:border-purple-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-border',
       available: !!reportData.topInterestingConversations
     },
     {
@@ -240,11 +240,11 @@ const PremiumReportOverview: React.FC<{
       title: 'Reality TV Persona',
       description: 'Your personality archetype and how you\'d appear on reality television.',
       icon: Tv,
-      gradient: 'from-pink-500 via-rose-500 to-red-500',
-      iconBg: 'bg-gradient-to-br from-pink-400 to-rose-600',
-      textColor: 'text-pink-100',
-      borderColor: 'border-pink-500/30',
-      hoverBorder: 'hover:border-pink-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-border',
       available: !!reportData.realityTVPersona
     },
     {
@@ -252,11 +252,11 @@ const PremiumReportOverview: React.FC<{
       title: 'The Unfiltered Mirror',
       description: 'A profound, unvarnished observation about your inner patterns and motivations.',
       icon: Eye,
-      gradient: 'from-gray-700 via-slate-600 to-gray-800',
-      iconBg: 'bg-gradient-to-br from-gray-600 to-slate-800',
-      textColor: 'text-gray-100',
-      borderColor: 'border-gray-500/30',
-      hoverBorder: 'hover:border-gray-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-border',
       available: !!reportData.unfilteredMirror
     },
     {
@@ -264,11 +264,11 @@ const PremiumReportOverview: React.FC<{
       title: 'PII Safety Compass',
       description: 'Analysis of your information sharing patterns and privacy security recommendations.',
       icon: Shield,
-      gradient: 'from-green-500 via-emerald-500 to-teal-500',
-      iconBg: 'bg-gradient-to-br from-green-400 to-emerald-600',
-      textColor: 'text-green-100',
-      borderColor: 'border-green-500/30',
-      hoverBorder: 'hover:border-green-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-border',
       available: !!reportData.piiSafetyCompass
     },
     {
@@ -276,22 +276,22 @@ const PremiumReportOverview: React.FC<{
       title: 'Digital Doppelgänger',
       description: 'Your hypothetical social media profile based on your communication patterns.',
       icon: Globe,
-      gradient: 'from-indigo-500 via-blue-500 to-cyan-500',
-      iconBg: 'bg-gradient-to-br from-indigo-400 to-blue-600',
-      textColor: 'text-indigo-100',
-      borderColor: 'border-indigo-500/30',
-      hoverBorder: 'hover:border-indigo-400',
+      gradient: 'from-paper via-surface to-paper',
+      iconBg: 'bg-inset',
+      textColor: 'text-foreground',
+      borderColor: 'border-border',
+      hoverBorder: 'hover:border-border',
       available: !!reportData.digitalDoppelganger
     }
   ].filter(insight => insight.available);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-gray-900 to-slate-950">
+    <div className="min-h-screen bg-gradient-to-br from-paper via-surface to-paper">
       <div className="container mx-auto px-4 py-8">
         <Button 
           variant="secondary"
           onClick={onBack}
-          className="mb-8 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow hover:shadow-lg transition-all"
+          className="mb-8"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           {isSample ? 'Back to Home' : 'Back to Dashboard'}
@@ -302,23 +302,23 @@ const PremiumReportOverview: React.FC<{
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          <h1 className="font-display text-5xl text-white md:text-7xl">
+          <h1 className="font-display text-5xl text-foreground md:text-7xl">
             {isSample ? 'Sample cards' : 'Your cards'}
           </h1>
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             {isSample 
               ? 'Explore this sample analysis to see the depth of insights available with premium reports'
               : 'Explore deep AI-powered analysis of your conversation patterns and digital personality'
             }
           </p>
-          <div className="w-32 h-1 bg-gradient-to-r from-blue-400 to-purple-600 mx-auto mt-6 rounded-full" />
+          <div className="w-32 h-1 bg-gradient-to-r from-primary to-oxblood-hover mx-auto mt-6 rounded-full" />
         </motion.div>
 
         {availableInsights.length === 0 ? (
           <div className="text-center py-16">
-            <AlertTriangle className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">No Insights Available</h2>
-            <p className="text-gray-400">No premium insights were generated for this analysis.</p>
+            <AlertTriangle className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-foreground mb-2">No Insights Available</h2>
+            <p className="text-muted-foreground">No premium insights were generated for this analysis.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -332,31 +332,31 @@ const PremiumReportOverview: React.FC<{
                 className="group cursor-pointer"
                 onClick={() => onCardSelect(index)}
               >
-                <Card className={`h-full bg-gradient-to-br from-slate-800/50 to-slate-900/50 border ${insight.borderColor} ${insight.hoverBorder} transition-all duration-300 backdrop-blur-sm hover:shadow-2xl hover:shadow-white/10`}>
+                <Card className={`h-full bg-gradient-to-br from-surface to-card border ${insight.borderColor} ${insight.hoverBorder} transition-all duration-300 backdrop-blur-sm hover:shadow-2xl hover:shadow-none`}>
                   <CardHeader className="pb-4">
-                    <div className={`w-20 h-20 rounded-2xl ${insight.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+                    <div className={`w-20 h-20 rounded ${insight.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
                       <insight.icon className={`h-10 w-10 ${insight.textColor}`} />
                     </div>
-                    <CardTitle className="text-white text-2xl mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300 transition-all duration-300">
+                    <CardTitle className="text-foreground text-2xl mb-4">
                       {insight.title}
                     </CardTitle>
                     {insight.codename && (
                       <div className="mb-4">
-                        <Badge variant="outline" className="bg-amber-500/20 text-amber-300 border-amber-500/30">
+                        <Badge variant="outline" className="bg-highlight/70 text-primary border-border">
                           Codename: {insight.codename}
                         </Badge>
                       </div>
                     )}
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-300 text-base leading-relaxed mb-6">
+                    <p className="text-muted-foreground text-base leading-relaxed mb-6">
                       {insight.description}
                     </p>
                     <div className="flex items-center justify-between">
-                      <div className={`flex items-center text-sm font-medium bg-gradient-to-r ${insight.gradient} bg-clip-text text-transparent group-hover:scale-105 transition-transform duration-300`}>
+                      <div className="flex items-center text-sm font-medium text-primary group-hover:scale-105 transition-transform duration-300">
                         Explore Insight
                       </div>
-                      <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
+                      <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all duration-300" />
                     </div>
                   </CardContent>
                 </Card>
@@ -372,7 +372,7 @@ const PremiumReportOverview: React.FC<{
             transition={{ delay: 0.8 }}
             className="text-center mt-12"
           >
-            <p className="text-gray-400 text-sm">
+            <p className="text-muted-foreground text-sm">
               Click on any insight card to explore it in detail. Use the navigation arrows to move between insights.
             </p>
           </motion.div>
@@ -389,59 +389,59 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
       icon: MessageSquare,
       label: 'Total Conversations',
       value: report.totalConversations,
-      color: 'from-blue-500 to-cyan-500',
-      iconBg: 'bg-blue-500/20',
-      iconColor: 'text-blue-400'
+      color: 'from-surface to-surface',
+      iconBg: 'bg-inset',
+      iconColor: 'text-primary'
     },
     {
       icon: BarChart3,
       label: 'Total Messages',
       value: report.totalMessages,
-      color: 'from-purple-500 to-pink-500',
-      iconBg: 'bg-purple-500/20',
-      iconColor: 'text-purple-400'
+      color: 'from-surface to-surface',
+      iconBg: 'bg-inset',
+      iconColor: 'text-primary'
     },
     {
       icon: Users,
       label: 'Your Messages',
       value: report.userMessagesCount,
-      color: 'from-green-500 to-emerald-500',
-      iconBg: 'bg-green-500/20',
-      iconColor: 'text-green-400'
+      color: 'from-surface to-surface',
+      iconBg: 'bg-inset',
+      iconColor: 'text-primary'
     },
     {
       icon: FileText,
       label: 'Avg Message Length',
       value: `${report.averageUserMessageLength} chars`,
-      color: 'from-orange-500 to-red-500',
-      iconBg: 'bg-orange-500/20',
-      iconColor: 'text-orange-400'
+      color: 'from-surface to-surface',
+      iconBg: 'bg-inset',
+      iconColor: 'text-primary'
     },
     {
       icon: Hash,
       label: 'Vocabulary Size',
       value: `${report.userVocabularySizeEstimate} words`,
-      color: 'from-teal-500 to-blue-500',
-      iconBg: 'bg-teal-500/20',
-      iconColor: 'text-teal-400'
+      color: 'from-surface to-surface',
+      iconBg: 'bg-inset',
+      iconColor: 'text-primary'
     },
     {
       icon: Calendar,
       label: 'Conversation Span',
       value: `${report.conversationDaysSpan || 0} days`,
-      color: 'from-indigo-500 to-purple-500',
-      iconBg: 'bg-indigo-500/20',
-      iconColor: 'text-indigo-400'
+      color: 'from-surface to-surface',
+      iconBg: 'bg-inset',
+      iconColor: 'text-primary'
     }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-gray-900 to-slate-950">
+    <div className="min-h-screen bg-gradient-to-br from-paper via-surface to-paper">
       <div className="container mx-auto px-4 py-8">
         <Button 
           variant="ghost" 
           onClick={onBack} 
-          className="mb-8 text-white hover:text-gray-300"
+          className="mb-8 text-foreground hover:text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           {isSample ? 'Back to Home' : 'Back to Dashboard'}
@@ -452,13 +452,13 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          <h1 className="font-display text-5xl text-white md:text-7xl">
+          <h1 className="font-display text-5xl text-foreground md:text-7xl">
             {isSample ? 'Sample counts' : 'The counts'}
           </h1>
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Essential insights into your communication patterns and conversation data
           </p>
-          <div className="w-32 h-1 bg-gradient-to-r from-blue-400 to-purple-600 mx-auto mt-6 rounded-full" />
+          <div className="w-32 h-1 bg-gradient-to-r from-primary to-oxblood-hover mx-auto mt-6 rounded-full" />
         </motion.div>
 
         {/* Stats Grid */}
@@ -471,17 +471,17 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
               transition={{ delay: index * 0.1, duration: 0.6 }}
               whileHover={{ scale: 1.02, y: -4 }}
             >
-              <Card className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 hover:border-slate-600/50 transition-all duration-300 backdrop-blur-sm hover:shadow-xl hover:shadow-white/5">
+              <Card className="bg-gradient-to-br from-surface to-card border border-border hover:border-border/50 transition-all duration-300 backdrop-blur-sm hover:shadow-xl hover:shadow-none">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-xl ${stat.iconBg} flex items-center justify-center`}>
+                    <div className={`w-12 h-12 rounded ${stat.iconBg} flex items-center justify-center`}>
                       <stat.icon className={`h-6 w-6 ${stat.iconColor}`} />
                     </div>
-                    <div className={`text-2xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
+                    <div className="text-2xl font-bold text-foreground">
                       {stat.value}
                     </div>
                   </div>
-                  <h3 className="text-white font-medium text-lg">{stat.label}</h3>
+                  <h3 className="text-foreground font-medium text-lg">{stat.label}</h3>
                 </CardContent>
               </Card>
             </motion.div>
@@ -491,34 +491,34 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
         {(report.activityByHourOfDay || report.activityByDayOfWeek) && (
           <div className="mb-12 grid gap-6 lg:grid-cols-2">
             {report.activityByHourOfDay && (
-              <Card className="border-white/10 bg-white/5">
+              <Card className="border-border bg-inset">
                 <CardHeader>
-                  <CardTitle className="text-white">Hour of day</CardTitle>
+                  <CardTitle className="text-foreground">Hour of day</CardTitle>
                 </CardHeader>
                 <CardContent className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={report.activityByHourOfDay}>
                       <XAxis dataKey="hour" hide />
                       <YAxis hide />
-                      <Tooltip contentStyle={{ background: '#111', border: 'none', borderRadius: 12 }} />
-                      <Bar dataKey="messageCount" fill="#d6ff3f" radius={4} />
+                      <Tooltip contentStyle={{ background: '#FFFDF8', border: '1px solid #DCD3C2', borderRadius: 2, color: '#1E1A16' }} />
+                      <Bar dataKey="messageCount" fill="#8A2B2B" radius={2} />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
             )}
             {report.activityByDayOfWeek && (
-              <Card className="border-white/10 bg-white/5">
+              <Card className="border-border bg-inset">
                 <CardHeader>
-                  <CardTitle className="text-white">Day of week</CardTitle>
+                  <CardTitle className="text-foreground">Day of week</CardTitle>
                 </CardHeader>
                 <CardContent className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={report.activityByDayOfWeek}>
-                      <XAxis dataKey="day" tick={{ fill: '#d8d2c4', fontSize: 11 }} tickFormatter={(value) => String(value).slice(0, 3)} />
+                      <XAxis dataKey="day" tick={{ fill: '#6B6258', fontSize: 11 }} tickFormatter={(value) => String(value).slice(0, 3)} />
                       <YAxis hide />
-                      <Tooltip contentStyle={{ background: '#111', border: 'none', borderRadius: 12 }} />
-                      <Bar dataKey="messageCount" fill="#ff3d8a" radius={4} />
+                      <Tooltip contentStyle={{ background: '#FFFDF8', border: '1px solid #DCD3C2', borderRadius: 2, color: '#1E1A16' }} />
+                      <Bar dataKey="messageCount" fill="#8A2B2B" radius={2} />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -535,10 +535,10 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
             transition={{ delay: 0.8 }}
             className="mb-12"
           >
-            <Card className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 backdrop-blur-sm">
+            <Card className="bg-gradient-to-br from-surface to-card border border-border backdrop-blur-sm">
               <CardHeader>
-                <CardTitle className="text-white text-2xl flex items-center">
-                  <TrendingUp className="h-6 w-6 mr-3 text-blue-400" />
+                <CardTitle className="text-foreground text-2xl flex items-center">
+                  <TrendingUp className="h-6 w-6 mr-3 text-primary" />
                   Most Frequently Used Words
                 </CardTitle>
               </CardHeader>
@@ -554,7 +554,7 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
                     >
                       <Badge 
                         variant="secondary" 
-                        className="bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-white border border-blue-500/30 hover:border-blue-400/50 transition-colors text-sm py-2 px-4"
+                        className="bg-gradient-to-r from-inset to-inset text-foreground border border-border hover:border-primary/50 transition-colors text-sm py-2 px-4"
                       >
                         {word.word} ({word.count})
                       </Badge>
@@ -574,29 +574,29 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 1.2 }}
           >
-            <Card className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 backdrop-blur-sm h-full">
+            <Card className="bg-gradient-to-br from-surface to-card border border-border backdrop-blur-sm h-full">
               <CardHeader>
-                <CardTitle className="text-white text-xl flex items-center">
-                  <Clock className="h-5 w-5 mr-3 text-green-400" />
+                <CardTitle className="text-foreground text-xl flex items-center">
+                  <Clock className="h-5 w-5 mr-3 text-primary" />
                   Activity Patterns
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 {report.mostActiveHour && (
-                  <div className="flex items-center justify-between p-4 bg-green-500/10 rounded-lg border border-green-500/20">
-                    <span className="text-gray-300">Most Active Hour</span>
-                    <span className="text-green-400 font-semibold">{report.mostActiveHour}</span>
+                  <div className="flex items-center justify-between p-4 bg-primary/10 rounded-lg border border-border">
+                    <span className="text-muted-foreground">Most Active Hour</span>
+                    <span className="text-primary font-semibold">{report.mostActiveHour}</span>
                   </div>
                 )}
                 {report.mostActiveDay && (
-                  <div className="flex items-center justify-between p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
-                    <span className="text-gray-300">Most Active Day</span>
-                    <span className="text-blue-400 font-semibold">{report.mostActiveDay}</span>
+                  <div className="flex items-center justify-between p-4 bg-primary/10 rounded-lg border border-border">
+                    <span className="text-muted-foreground">Most Active Day</span>
+                    <span className="text-primary font-semibold">{report.mostActiveDay}</span>
                   </div>
                 )}
-                <div className="flex items-center justify-between p-4 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                  <span className="text-gray-300">Avg Words per Sentence</span>
-                  <span className="text-purple-400 font-semibold">{report.averageWordsPerUserSentence}</span>
+                <div className="flex items-center justify-between p-4 bg-oxblood-hover/10 rounded-lg border border-border">
+                  <span className="text-muted-foreground">Avg Words per Sentence</span>
+                  <span className="text-primary font-semibold">{report.averageWordsPerUserSentence}</span>
                 </div>
               </CardContent>
             </Card>
@@ -608,25 +608,25 @@ const BasicReportView: React.FC<{ report: BasicReportData; onBack: () => void; i
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 1.2 }}
           >
-            <Card className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 backdrop-blur-sm h-full">
+            <Card className="bg-gradient-to-br from-surface to-card border border-border backdrop-blur-sm h-full">
               <CardHeader>
-                <CardTitle className="text-white text-xl flex items-center">
-                  <Target className="h-5 w-5 mr-3 text-orange-400" />
+                <CardTitle className="text-foreground text-xl flex items-center">
+                  <Target className="h-5 w-5 mr-3 text-primary" />
                   Communication Style
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="flex items-center justify-between p-4 bg-orange-500/10 rounded-lg border border-orange-500/20">
-                  <span className="text-gray-300">Question Marks Used</span>
-                  <span className="text-orange-400 font-semibold">{report.questionMarksUsedByUser || 0}</span>
+                <div className="flex items-center justify-between p-4 bg-primary/10 rounded-lg border border-border">
+                  <span className="text-muted-foreground">Question Marks Used</span>
+                  <span className="text-primary font-semibold">{report.questionMarksUsedByUser || 0}</span>
                 </div>
-                <div className="flex items-center justify-between p-4 bg-red-500/10 rounded-lg border border-red-500/20">
-                  <span className="text-gray-300">Exclamation Marks Used</span>
-                  <span className="text-red-400 font-semibold">{report.exclamationMarksUsedByUser || 0}</span>
+                <div className="flex items-center justify-between p-4 bg-primary/10 rounded-lg border border-border">
+                  <span className="text-muted-foreground">Exclamation Marks Used</span>
+                  <span className="text-primary font-semibold">{report.exclamationMarksUsedByUser || 0}</span>
                 </div>
-                <div className="flex items-center justify-between p-4 bg-cyan-500/10 rounded-lg border border-cyan-500/20">
-                  <span className="text-gray-300">User to AI Ratio</span>
-                  <span className="text-cyan-400 font-semibold">{report.userToAiMessageRatio?.toFixed(2) || 'N/A'}</span>
+                <div className="flex items-center justify-between p-4 bg-inset rounded-lg border border-border">
+                  <span className="text-muted-foreground">User to AI Ratio</span>
+                  <span className="text-primary font-semibold">{report.userToAiMessageRatio?.toFixed(2) || 'N/A'}</span>
                 </div>
               </CardContent>
             </Card>

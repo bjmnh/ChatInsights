@@ -871,11 +871,11 @@ const ReadPage: React.FC = () => {
           <h1 className="font-display text-4xl sm:text-5xl">Drop one export, or several</h1>
           <p className="mt-3 text-muted-foreground">Parsing runs in your browser. The raw export is never uploaded.</p>
           {interrupted && (
-            <p className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" data-testid="read-interrupted">
+            <p className="mt-4 rounded border border-primary/40 bg-highlight/50 px-4 py-3 text-sm text-foreground" data-testid="read-interrupted">
               The last read was interrupted before it finished. Start again when you are ready. A closed tab does not keep a half-finished read.
             </p>
           )}
-          <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm" data-testid="local-read-notice">
+          <div className="mt-6 rounded border border-border bg-inset p-4 text-sm" data-testid="local-read-notice">
             <p>{LOCAL_READ_NOTICE}</p>
           </div>
           <div className="mt-8">
@@ -947,14 +947,14 @@ const ReadPage: React.FC = () => {
               }}
             />
           </label>
-          {addError && <p className="mt-3 text-sm text-amber-100" data-testid="add-export-error">{addError}</p>}
+          {addError && <p className="mt-3 text-sm text-foreground" data-testid="add-export-error">{addError}</p>}
           {updateOffer && (
-            <div className="mt-6 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm" data-testid="update-offer">
+            <div className="mt-6 rounded border border-primary/40 bg-highlight/50 px-4 py-3 text-sm" data-testid="update-offer">
               <p>This matches {updateOffer.filename}. {updateOffer.added.length} new, {updateOffer.changed.length} changed, {updateOffer.unchanged.length} unchanged, {updateOffer.dropped.length} dropped.</p>
               <p className="mt-2">This update sends only the new and changed chats: about {formatCost(estimate.cost)} and {(estimate.inputTokens + estimate.outputTokens).toLocaleString()} tokens.</p>
               <button
                 type="button"
-                className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                className="mt-3 rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
                 onClick={() => {
                   setResumeIds(updateOffer.unchangedRead);
                   setStep('setup');
@@ -968,10 +968,10 @@ const ReadPage: React.FC = () => {
             About {local.style.wordsPerMessage} words per message you sent. Question share {Math.round(local.style.questionShare * 100)}%.
           </p>
           <div className="mt-8 flex gap-3">
-            <button type="button" className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground" onClick={() => setStep('setup')}>
+            <button type="button" className="rounded-sm bg-primary px-5 py-2 text-sm font-medium text-primary-foreground" onClick={() => setStep('setup')}>
               Choose a model
             </button>
-            <button type="button" className="rounded-full border border-white/15 px-5 py-2 text-sm" onClick={() => {
+            <button type="button" className="rounded-sm border border-border px-5 py-2 text-sm" onClick={() => {
               const cleared = noticesAfter('start-over', EMPTY_READ_NOTICES);
               setRetryNote(cleared.retryNote);
               setRunError(cleared.runError);

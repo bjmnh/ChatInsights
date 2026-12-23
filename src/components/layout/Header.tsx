@@ -25,11 +25,11 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-[100] border-b border-white/10 bg-[#07080d]/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+    <header className="sticky top-0 z-[100] border-b border-border bg-paper/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">Ci</span>
-          <span className="font-display text-xl tracking-tight">Chat Insights</span>
+          <span className="grid h-8 w-8 place-items-center rounded-sm bg-primary text-sm font-bold text-primary-foreground">Ci</span>
+          <span className="whitespace-nowrap font-display text-lg tracking-tight sm:text-xl">Chat Insights</span>
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
@@ -41,7 +41,7 @@ const Header: React.FC = () => {
 
         <button
           type="button"
-          className="ml-auto mr-2 rounded-full border border-white/15 p-2 md:hidden"
+          className="ml-auto mr-2 rounded-sm border border-border p-2 md:hidden"
           aria-expanded={menuOpen}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setMenuOpen((open) => !open)}
@@ -87,7 +87,7 @@ const Header: React.FC = () => {
               <Button asChild variant="ghost">
                 <Link to="/auth">Sign in</Link>
               </Button>
-              <Button onClick={() => navigate('/read')} className="rounded-full px-4">
+              <Button onClick={() => navigate('/read')} className="hidden rounded-sm px-4 sm:inline-flex">
                 Read an export
               </Button>
             </>
@@ -95,7 +95,7 @@ const Header: React.FC = () => {
         </div>
       </div>
       {menuOpen && (
-        <nav className="space-y-3 border-t border-white/10 px-4 py-4 text-sm md:hidden" data-testid="mobile-menu">
+        <nav className="space-y-3 border-t border-border px-4 py-4 text-sm md:hidden" data-testid="mobile-menu">
           <Link to="/read" className="block" onClick={() => setMenuOpen(false)}>Read</Link>
           <a href="/#how" className="block" onClick={() => setMenuOpen(false)}>How it works</a>
           <Link to="/privacy" className="block" onClick={() => setMenuOpen(false)}>Privacy</Link>

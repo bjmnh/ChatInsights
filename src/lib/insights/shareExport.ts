@@ -43,14 +43,14 @@ export function shareCardHtml(file: CaseFile): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>${escapeHtml(card.codename)}</title></head>
-<body style="font-family: Georgia, serif; background:#14110d; color:#f6e7c1; margin:0; padding:48px;">
-  <article style="max-width:520px; margin:0 auto; border:1px solid #8a6a32; padding:32px;">
-    <p style="letter-spacing:.18em; text-transform:uppercase; font-size:12px;">Chat Insights</p>
-    <h1 style="font-weight:normal; font-size:40px;">Subject: ${escapeHtml(card.codename)}</h1>
+<body style="font-family: 'Source Sans 3', system-ui, sans-serif; background:#F7F3EA; color:#1E1A16; margin:0; padding:48px;">
+  <article style="max-width:520px; margin:0 auto; border:1px solid #DCD3C2; background:#FFFDF8; padding:32px;">
+    <p style="letter-spacing:.18em; text-transform:uppercase; font-size:12px; font-family:'IBM Plex Mono', ui-monospace, monospace; color:#8A2B2B;">Chat Insights</p>
+    <h1 style="font-family: Newsreader, Georgia, serif; font-weight:560; letter-spacing:-0.015em; font-size:40px;">Subject: ${escapeHtml(card.codename)}</h1>
     <p>${escapeHtml(card.depth)} · ${card.read} of ${card.conversations} conversations</p>
     <p>About ${card.wordsPerMessage} words per message. Question share ${question}.</p>
     <p>${card.months} active month${card.months === 1 ? '' : 's'} · ${card.providers} source${card.providers === 1 ? '' : 's'}</p>
-    <p style="font-size:13px;">This card uses the codename and counts only. It has no names, quotes, or identifiers.</p>
+    <p style="font-size:13px; color:#6B6258;">This card uses the codename and counts only. It has no names, quotes, or identifiers.</p>
   </article>
 </body>
 </html>`;

@@ -6,14 +6,13 @@ export interface DropzoneGuard {
   noKeyboard: boolean;
 }
 
-export function dropzoneGuard(acknowledged: boolean, busy: boolean): DropzoneGuard {
-  const locked = !acknowledged || busy;
+export function dropzoneGuard(busy: boolean): DropzoneGuard {
   return {
-    locked,
-    disabled: locked,
-    noClick: !acknowledged,
-    noDrag: !acknowledged,
-    noKeyboard: !acknowledged,
+    locked: busy,
+    disabled: busy,
+    noClick: busy,
+    noDrag: busy,
+    noKeyboard: busy,
   };
 }
 

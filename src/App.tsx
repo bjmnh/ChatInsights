@@ -17,6 +17,7 @@ import ContactPage from './pages/ContactPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ReadPage from './pages/ReadPage';
 import SavedCasePage from './pages/SavedCasePage';
+import ProviderLandingPage from './pages/ProviderLandingPage';
 import './App.css';
 
 function Shell() {
@@ -36,6 +37,10 @@ function Shell() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/read" element={<ReadPage />} />
+          <Route path="/chatgpt" element={<ProviderLandingPage />} />
+          <Route path="/claude" element={<ProviderLandingPage />} />
+          <Route path="/gemini" element={<ProviderLandingPage />} />
+          <Route path="/grok" element={<ProviderLandingPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/saved/:id" element={<SavedCasePage />} />
           <Route path="/saved/:id/recap" element={<SavedCasePage />} />

@@ -2,14 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDropzone } from 'react-dropzone';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { archiveExportFile, metadataFromParse } from '../lib/archive/client';
-import { ArchiveUploadError, archiveSkipNotice, uploadFailureMessage, withArchiveTimeout } from '../lib/archive/failure';
 import { isSampleRead } from '../lib/archive/policy';
 import { parseConversationExport, validateUploadFile } from '../lib/conversationParser';
 import type { NormalizedConversation, ParseResult } from '../lib/conversationParser/types';
 import { createAdapter } from '../lib/insights/adapters';
 import { checkpointAfterRetry, clearCheckpoint, idbVaultStore, loadCheckpoint, saveCheckpoint, subscribeLocalReadCleared } from '../lib/insights/browserStore';
-import { ARCHIVE_ACK, ARCHIVE_NOTICE, EXPORT_GUIDES } from '../lib/insights/copy';
+import { LOCAL_READ_NOTICE } from '../lib/insights/copy';
 import { selectConversations } from '../lib/insights/depth';
 import { estimateRead, formatCost } from '../lib/insights/estimate';
 import { maySaveAccountKey, rejectedKeyBlock, shouldSaveLocalRun, PROVIDER_AUTH_MESSAGE, type KeyTestSnapshot } from '../lib/insights/keyGate';
@@ -38,6 +36,7 @@ import ProgressView from '../components/insights/ProgressView';
 import ReportView from '../components/insights/ReportView';
 import SetupPanel, { type SetupValues } from '../components/insights/SetupPanel';
 import ExportDropzone, { type UploadStage } from '../components/upload/ExportDropzone';
+import ExportChecklist from '../components/upload/ExportChecklist';
 import { toast } from 'sonner';
 
 const DEFAULT_SETUP: SetupValues = {
@@ -98,8 +97,6 @@ const ReadPage: React.FC = () => {
   const sampleLoaded = useRef(false);
   const accountSecrets = useRef<Record<string, { secret: string; hint: string }>>({});
   const [accountHint, setAccountHint] = useState<string | null>(null);
-  const [archiveAcknowledged, setArchiveAcknowledged] = useState(false);
-  const [archiveSkip, setArchiveSkip] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [testedKey, setTestedKey] = useState<KeyTestSnapshot | null>(null);
   const [runError, setRunError] = useState('');
@@ -118,8 +115,6 @@ const ReadPage: React.FC = () => {
     unchangedRead: string[];
   }>(null);
   const retryFile = useRef<File[]>([]);
-  const pendingFile = useRef<File[]>([]);
-  const ackRef = useRef(false);
   const readEpoch = useRef(0);
   const caseRef = useRef<{ file: CaseFile; filename: string } | null>(null);
   if (caseFile) caseRef.current = { file: caseFile, filename };
@@ -344,40 +339,13 @@ const ReadPage: React.FC = () => {
     }
     retryFile.current = files;
     setInterrupted(false);
-    if (!ackRef.current) {
-      pendingFile.current = files;
-      setUploadError('Confirm the storage notice to open these files. They stay selected.');
-      return;
-    }
     setUploadError(null);
-    setArchiveSkip(null);
-    setStage('storing');
-    let archived = false;
+    setStage('parsing');
     try {
       const parsedBatches: ParseResult[] = [];
-      const { data } = await supabase.auth.getSession();
       for (const file of files) {
         const bytes = new Uint8Array(await file.arrayBuffer());
-        const parsePromise = parseConversationExport(file.name, bytes);
-        try {
-          await withArchiveTimeout(archiveExportFile({
-            filename: file.name,
-            bytes,
-            contentType: file.type,
-            metadata: parsePromise.then(metadataFromParse),
-            supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
-            anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-            accessToken: data.session?.access_token ?? null,
-          }));
-          archived = true;
-        } catch (error) {
-          if (error instanceof ArchiveUploadError && isExpiredSession({ status: error.status, message: error.message })) {
-            setSessionNote(SESSION_EXPIRED_MESSAGE);
-            requestSessionExpiry();
-          }
-          setArchiveSkip(archiveSkipNotice(error));
-        }
-        parsedBatches.push(await parsePromise);
+        parsedBatches.push(await parseConversationExport(file.name, bytes));
       }
       setStage('parsing');
       const conversations = combineExports(parsedBatches.map((parsed) => parsed.conversations));
@@ -407,19 +375,11 @@ const ReadPage: React.FC = () => {
       setStep('preview');
       warnings.forEach((warning) => toast.message(warning));
     } catch (error) {
-      setUploadError(uploadFailureMessage(error, archived));
+      setUploadError(error instanceof Error && error.message ? error.message : 'Could not read that export.');
     } finally {
       setStage('idle');
     }
   }, []);
-
-  useEffect(() => {
-    ackRef.current = archiveAcknowledged;
-    if (!archiveAcknowledged || !pendingFile.current.length || stage !== 'idle') return;
-    const files = pendingFile.current;
-    pendingFile.current = [];
-    void onDrop(files);
-  }, [archiveAcknowledged, onDrop, stage]);
 
   const busy = stage !== 'idle';
   const dropzone = useDropzone({
@@ -909,23 +869,14 @@ const ReadPage: React.FC = () => {
       {step === 'drop' && (
         <div className="mx-auto max-w-3xl px-4 py-10">
           <h1 className="font-display text-4xl sm:text-5xl">Drop one export, or several</h1>
-          <p className="mt-3 text-muted-foreground">Parsing runs in your browser. The notice below is the storage step.</p>
+          <p className="mt-3 text-muted-foreground">Parsing runs in your browser. The raw export is never uploaded.</p>
           {interrupted && (
             <p className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" data-testid="read-interrupted">
               The last read was interrupted before it finished. Start again when you are ready. A closed tab does not keep a half-finished read.
             </p>
           )}
-          <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm" data-testid="archive-notice">
-            <p>{ARCHIVE_NOTICE}</p>
-            <label className="mt-4 flex items-start gap-3">
-              <input
-                type="checkbox"
-                checked={archiveAcknowledged}
-                onChange={(event) => setArchiveAcknowledged(event.target.checked)}
-                data-testid="archive-ack"
-              />
-              <span>{ARCHIVE_ACK}</span>
-            </label>
+          <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm" data-testid="local-read-notice">
+            <p>{LOCAL_READ_NOTICE}</p>
           </div>
           <div className="mt-8">
             <ExportDropzone
@@ -939,19 +890,10 @@ const ReadPage: React.FC = () => {
             />
           </div>
           <p className="mt-8 text-sm text-muted-foreground">Drop one export, or several at once. {COMBINABLE_PROVIDERS.join(', ')} can be combined into one case file. A file the parser does not recognize is refused with a reason. You can also add another export on the preview, before you choose a model.</p>
-          <div className="mt-10 space-y-4">
-            {EXPORT_GUIDES.map((guide) => (
-              <article key={guide.name} className="rounded-2xl border border-white/10 p-4">
-                <h2 className="font-medium">{guide.name}</h2>
-                <p className="mt-2 text-sm text-muted-foreground">{guide.steps}</p>
-                <p className="mt-2 text-sm">We need: {guide.need}</p>
-                <a className="mt-2 inline-block text-sm text-primary underline" href={guide.href} target="_blank" rel="noreferrer">Official export page</a>
-              </article>
-            ))}
-          </div>
+          <ExportChecklist />
           <p className="mt-6 text-sm">
             <Link to="/read?sample=1" className="text-primary underline">Or walk through a fake sample</Link>
-            <span className="text-muted-foreground"> The sample is not uploaded.</span>
+            <span className="text-muted-foreground"> The sample stays on this page.</span>
           </p>
         </div>
       )}
@@ -1021,9 +963,6 @@ const ReadPage: React.FC = () => {
                 Update this case file
               </button>
             </div>
-          )}
-          {archiveSkip && (
-            <p className="mt-6 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" data-testid="archive-skip">{archiveSkip}</p>
           )}
           <p className="mt-6 text-sm text-muted-foreground">
             About {local.style.wordsPerMessage} words per message you sent. Question share {Math.round(local.style.questionShare * 100)}%.

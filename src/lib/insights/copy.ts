@@ -25,9 +25,7 @@ export const EXPORT_GUIDES = [
   },
 ] as const;
 
-export const ARCHIVE_NOTICE = 'A copy of the file you upload is stored on Chat Insights’ servers (Supabase) for security review. Parsing still runs in your browser. The sample is not uploaded. Questions: bhanson8@asu.edu.';
-
-export const ARCHIVE_ACK = 'I understand a copy of this file will be stored on Chat Insights’ servers for security review.';
+export const LOCAL_READ_NOTICE = 'Raw chat exports stay in your browser and are never uploaded to our servers. No account is required. If you sign in and save a provider key, that key is stored encrypted. If you save a report, the case file JSON is stored on your account. Questions: bhanson8@asu.edu.';
 
 export const ACCOUNT_KEY_HELP = 'If you check this, the key is stored encrypted on the server and tied to your account. The page shows only the last four characters. Unchecking this does not delete a saved key. Remember on this device is separate and stays in this browser.';
 

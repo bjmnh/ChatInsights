@@ -1536,6 +1536,9 @@ describe('content security policy', () => {
     const headers = readFileSync(new URL('../../../public/_headers', import.meta.url), 'utf8');
     expect(headers).toContain(CONTENT_SECURITY_POLICY);
     expect(CONTENT_SECURITY_POLICY).not.toMatch(/script-src[^;]*unsafe-inline/);
+    expect(CONTENT_SECURITY_POLICY).toContain("script-src 'self' 'wasm-unsafe-eval' blob:");
+    expect(CONTENT_SECURITY_POLICY).toContain("worker-src 'self' blob:");
+    expect(CONTENT_SECURITY_POLICY).toContain('https://*.aws.cdn.hf.co');
     expect(CONTENT_SECURITY_POLICY).toContain('https://api.openai.com');
     expect(CONTENT_SECURITY_POLICY).toContain('https://api.anthropic.com');
     expect(donationHref('https://ko-fi.com/example')).toBe('https://ko-fi.com/example');

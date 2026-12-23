@@ -25,6 +25,7 @@ import { renderShareCardPng, shareCardFileName, shareOrDownloadCard, downloadBlo
 import { decisionText, displayBadge, plainPartialDetail, reportStatus, retryActionLabel, unreadCount, type CaseFile, type Cited } from '../../lib/insights/merge';
 import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapters';
 import AskPanel from './AskPanel';
+import ChatSearchPanel from './ChatSearchPanel';
 import type { AskKeyChoice } from '../../lib/insights/askKey';
 import MonthlyRecap from './MonthlyRecap';
 import TopicMap from './TopicMap';
@@ -360,6 +361,7 @@ const ReportView: React.FC<{
         )}
         {saveMessage && <p className="mb-6 text-sm text-gray-400">{saveMessage}</p>}
 
+        <ChatSearchPanel caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
         <AskPanel
           caseFile={caseFile}
           conversations={conversations}

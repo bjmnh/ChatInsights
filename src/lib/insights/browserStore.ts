@@ -5,14 +5,14 @@ import { LOCAL_READ_CLEARED_EVENT } from './localRead.ts';
 import type { CaseFile } from './merge.ts';
 
 const DB_NAME = 'chat-insights';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
-      for (const name of ['meta', 'keys', 'checkpoints']) {
+      for (const name of ['meta', 'keys', 'checkpoints', 'embeddings']) {
         if (!db.objectStoreNames.contains(name)) db.createObjectStore(name);
       }
     };

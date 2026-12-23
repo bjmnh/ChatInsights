@@ -160,7 +160,9 @@ export async function askCaseFile(input: {
   complete: (request: CompleteRequest) => Promise<CompleteResult>;
 }): Promise<{ turn: AskTurn; ledger: CostLedger | undefined; blocked: string | null; called: boolean }> {
   const facts = compactFacts(input.file);
-  const chats = input.searchChats ? retrieveChats(input.conversations ?? [], input.question) : '';
+  const chats = input.searchChats
+    ? await (await import('./semanticSearch.ts')).retrieveChatsForAsk(input.conversations ?? [], input.question)
+    : '';
   const payload = askUserPayload(facts, input.question, chats);
   const estimate = askEstimate(payload, input.prices);
   const spent = { tokens: input.file.ledger?.spentTokens ?? 0, dollars: input.file.ledger?.spentDollars ?? 0 };

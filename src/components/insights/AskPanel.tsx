@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import { askCaseFile, askEstimate, askUserPayload, compactFacts, NOT_IN_CASE_FILE, rememberQuestions, retrieveChats, type AskTurn } from '../../lib/insights/askCase';
+import { retrieveChatsForAsk, semanticIndexReady } from '../../lib/insights/semanticSearch';
 import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapters';
 import { formatCost } from '../../lib/insights/estimate';
 import type { CaseFile } from '../../lib/insights/merge';
@@ -46,11 +47,31 @@ const AskPanel: React.FC<{
   useEffect(() => {
     setHistory(loadHistory(caseFile));
   }, [caseFile]);
+  const [chatExcerpt, setChatExcerpt] = useState('');
+  useEffect(() => {
+    if (!searchChats) {
+      setChatExcerpt('');
+      return;
+    }
+    const questionText = question || 'placeholder';
+    if (!semanticIndexReady()) {
+      setChatExcerpt(retrieveChats(conversations, questionText));
+      return;
+    }
+    let cancelled = false;
+    retrieveChatsForAsk(conversations, questionText).then((excerpt) => {
+      if (!cancelled) setChatExcerpt(excerpt);
+    }).catch(() => {
+      if (!cancelled) setChatExcerpt(retrieveChats(conversations, questionText));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [conversations, question, searchChats]);
   const preview = useMemo(() => {
     const facts = compactFacts(caseFile);
-    const chats = searchChats ? retrieveChats(conversations, question || 'placeholder') : '';
-    return askEstimate(askUserPayload(facts, question || 'What does this file say?', chats), prices);
-  }, [caseFile, conversations, question, searchChats, prices]);
+    return askEstimate(askUserPayload(facts, question || 'What does this file say?', chatExcerpt), prices);
+  }, [caseFile, question, chatExcerpt, prices]);
   const ask = async () => {
     if (!complete || !question.trim()) return;
     setBusy(true);

@@ -4,7 +4,7 @@ import { FileArchive, FileJson, Upload } from 'lucide-react';
 import { clearFileInput } from './gate';
 
 const stages = [
-  { id: 'storing', label: 'Storing a copy for security review' },
+  { id: 'storing', label: 'Opening the file' },
   { id: 'reading', label: 'Opening the file' },
   { id: 'parsing', label: 'Reading the export' },
   { id: 'counting', label: 'Counting conversations' },

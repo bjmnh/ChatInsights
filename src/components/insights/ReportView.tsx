@@ -20,7 +20,8 @@ import { cardPreviews, EMPTY_IN_CHATS, EMPTY_RECORD, emptyCardCopy, filedStamp, 
 import { journalEntries } from '../../lib/insights/journal';
 import { savedCostLabel } from '../../lib/insights/ledger';
 import { providerLabel } from '../../lib/insights/providerPortrait';
-import { caseMarkdown, shareCardHtml, type FootnoteSource } from '../../lib/insights/shareExport';
+import { caseMarkdown, type FootnoteSource } from '../../lib/insights/shareExport';
+import { renderShareCardPng, shareCardFileName, shareOrDownloadCard, downloadBlob } from '../../lib/insights/shareCardPng';
 import { decisionText, displayBadge, plainPartialDetail, reportStatus, retryActionLabel, unreadCount, type CaseFile, type Cited } from '../../lib/insights/merge';
 import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapters';
 import AskPanel from './AskPanel';
@@ -291,7 +292,10 @@ const ReportView: React.FC<{
             )}
             <Button onClick={onDownload} className="bg-blue-600 hover:bg-blue-700 text-white">Download JSON</Button>
             <Button variant="outline" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="border-white/20 text-white hover:bg-white/10">Download Markdown</Button>
-            <Button variant="outline" onClick={() => downloadText(`${publicSubjectName(caseFile)}-share.html`, 'text/html', shareCardHtml(caseFile))} className="border-white/20 text-white hover:bg-white/10">Download share card</Button>
+            <Button variant="outline" onClick={() => {
+              renderShareCardPng(caseFile).then((blob) => downloadBlob(shareCardFileName(caseFile), blob)).catch(() => undefined);
+            }} className="border-white/20 text-white hover:bg-white/10">Download share card</Button>
+            <Button variant="outline" onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="border-white/20 text-white hover:bg-white/10">Share card</Button>
             {onSave && !demo && (
               <Button variant="outline" onClick={() => {
                 Promise.resolve(onSave()).then(() => {

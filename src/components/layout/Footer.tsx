@@ -13,6 +13,10 @@ const Footer: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <Link to="/chatgpt" className="hover:text-foreground">ChatGPT</Link>
+          <Link to="/claude" className="hover:text-foreground">Claude</Link>
+          <Link to="/gemini" className="hover:text-foreground">Gemini</Link>
+          <Link to="/grok" className="hover:text-foreground">Grok</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/contact" className="hover:text-foreground">Contact</Link>

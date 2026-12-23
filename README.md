@@ -57,7 +57,7 @@ Exports are normalized into conversations of messages with a role, text, and a t
 | CSV | `role` and `content` columns, with optional timestamp, conversation id, and title |
 | ZIP | An archive containing any of the above |
 
-Copilot, Perplexity, Mistral, DeepSeek, Cursor, and similar tools work when the file is one of those shapes. Files must be under 200MB. A real upload stores a copy of the original file in the private `upload-archive` bucket for security review. `/read?sample=1` does not upload.
+Copilot, Perplexity, Mistral, DeepSeek, Cursor, and similar tools work when the file is one of those shapes. Files must be under 200MB. A real export is parsed in the browser and is never uploaded to our servers. `/read?sample=1` stays on the page.
 
 ## Scripts
 

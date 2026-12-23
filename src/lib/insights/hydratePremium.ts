@@ -533,7 +533,7 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
       detailedBreakdown: [
         {
           category: 'Emails and phones',
-          advice: 'These were masked before any model call. They still sit in the export, including the copy stored for security review.',
+          advice: 'These were masked before any model call. They still sit in the export on this device.',
           riskLevel: file.exposure.emails.length || file.exposure.phones.length ? 'medium' : 'low',
           examples: [...file.exposure.emails, ...file.exposure.phones].slice(0, 6),
         },
@@ -557,7 +557,7 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
         : awarenessScore === 'Medium Risk'
           ? 'Medium risk. An identifier or a money note showed up.'
           : 'Low risk. No identifier turned up in the local pass.',
-      recommendedActions: ['Download the case file if you want a copy of the report. The uploaded export is stored separately for security review.'],
+      recommendedActions: ['Download the case file if you want a copy of the report. The raw export stays in this browser.'],
       disclaimer: 'This is not a security audit.',
     };
   }

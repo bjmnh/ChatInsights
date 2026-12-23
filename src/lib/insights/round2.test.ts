@@ -6,7 +6,7 @@ import { caseDiff, conversationDelta, matchSavedCase, stampsFrom, stripChangedFa
 import type { CaseFile } from './merge.ts';
 import { combineExports, providerPortraits } from './providerPortrait.ts';
 import { runLocalPass } from './localPass.ts';
-import { caseMarkdown, shareCardHtml } from './shareExport.ts';
+import { caseMarkdown, shareCard, shareCardHtml } from './shareExport.ts';
 import { readStoredCaseFile } from './storedCase.ts';
 
 function chat(id: string, text: string, source: NormalizedConversation['sourceFormat'] = 'chatgpt', at = '2025-06-01T00:00:00.000Z'): NormalizedConversation {
@@ -151,6 +151,7 @@ describe('redacted share and markdown', () => {
     expect(html).not.toContain('Dana');
     expect(html).not.toContain('dana@example.com');
     expect(html).not.toContain('my sister Dana');
+    expect(JSON.stringify(shareCard(base))).not.toContain('Dana');
     const markdown = caseMarkdown(base, new Map([['c1', { title: 'Family trip', date: '2025-02-02T00:00:00.000Z' }]]));
     expect(markdown).toContain('[^1]');
     expect(markdown).toContain('Family trip');

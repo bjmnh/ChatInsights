@@ -4,6 +4,16 @@ import { loopGraph } from '../../lib/insights/timeline';
 
 const FILL = { open: '#F3DFA2', recurring: '#8A2B2B', resolved: '#6B6258' };
 
+function kindLabel(kind: 'loop' | 'worry' | 'project'): string {
+  if (kind === 'loop') return 'OPEN QUESTION';
+  if (kind === 'worry') return 'WORRY';
+  return 'PROJECT';
+}
+
+function clipLabel(label: string): string {
+  return label.length > 42 ? `${label.slice(0, 40).trim()}…` : label;
+}
+
 const LoopGraph: React.FC<{
   caseFile: CaseFile;
   onOpen: (id: string, quote: string | null) => void;
@@ -16,11 +26,11 @@ const LoopGraph: React.FC<{
     const row = rows.get(key) ?? 0;
     rows.set(key, row + 1);
     const column = Math.max(0, graph.months.indexOf(node.month));
-    return { node, x: 80 + column * 180, y: 48 + row * 56 };
+    return { node, x: 80 + column * 180, y: 56 + row * 68 };
   });
-  const longest = Math.max(...placed.map(({ node }) => `${node.kind}: ${node.label}`.length), 12);
-  const width = Math.max(480, 120 + longest * 7, graph.months.length * 220);
-  const height = 80 + Math.max(...placed.map((item) => item.y));
+  const longest = Math.max(...placed.map(({ node }) => node.label.length), 12);
+  const width = Math.max(480, 160 + longest * 7, graph.months.length * 220);
+  const height = 88 + Math.max(...placed.map((item) => item.y));
   return (
     <section className="mb-12" data-testid="loop-graph">
       <h2 className="font-display text-3xl text-foreground">Open loops</h2>
@@ -33,7 +43,8 @@ const LoopGraph: React.FC<{
         {placed.map(({ node, x, y }) => (
           <g key={node.id} onClick={() => node.ev[0] && onOpen(node.ev[0], node.quote)} className="cursor-pointer">
             <circle cx={x} cy={y} r={16} fill={FILL[node.status]} stroke="#1E1A16" strokeWidth="1" />
-            <text x={x + 22} y={y + 4} fill="#1E1A16" fontSize="12" fontFamily="Source Sans 3, system-ui, sans-serif">{node.kind}: {node.label}</text>
+            <text x={x + 22} y={y - 6} fill="#6B6258" fontSize="9" fontFamily="IBM Plex Mono, ui-monospace, monospace" letterSpacing="1.2">{kindLabel(node.kind)}</text>
+            <text x={x + 22} y={y + 10} fill="#1E1A16" fontSize="12" fontFamily="Source Sans 3, system-ui, sans-serif">{clipLabel(node.label)}</text>
           </g>
         ))}
       </svg>

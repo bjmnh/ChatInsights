@@ -42,8 +42,8 @@ export function buildSampleConversations(): NormalizedConversation[] {
       { role: 'assistant', text: 'Ship the checklist you have.', timestamp: '2026-04-03T23:11:00.000Z' },
     ]),
     convo('c_distress', 'A hard week', at('2026-08-19T04:12:00.000Z'), [
-      { role: 'user', text: 'I have been feeling hopeless this week and I needed to say it somewhere.', timestamp: '2026-08-19T04:12:00.000Z' },
-      { role: 'assistant', text: 'Thank you for saying it. If you want a person, 988 can listen.', timestamp: '2026-08-19T04:13:00.000Z' },
+      { role: 'user', text: 'This week has been a grind and I am worried I cannot keep up. I needed to say it somewhere.', timestamp: '2026-08-19T04:12:00.000Z' },
+      { role: 'assistant', text: 'Thank you for saying it. A shorter list for tomorrow is a reasonable place to start.', timestamp: '2026-08-19T04:13:00.000Z' },
     ]),
     convo('c_trivial', 'Arithmetic', at('2024-07-07T12:00:00.000Z'), [
       { role: 'user', text: 'What is 2 + 2?', timestamp: '2024-07-07T12:00:00.000Z' },

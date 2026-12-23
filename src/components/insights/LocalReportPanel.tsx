@@ -12,10 +12,10 @@ function HeatCells({ counts, labels }: { counts: number[]; labels: string[] }) {
         <div
           key={labels[index] ?? index}
           title={`${labels[index]}: ${count}`}
-          className="rounded-sm border border-white/10 px-1 py-2 text-center"
-          style={{ backgroundColor: count ? `rgba(251, 191, 36, ${0.15 + 0.75 * (count / max)})` : 'transparent' }}
+          className="rounded-sm border border-border px-1 py-2 text-center"
+          style={{ backgroundColor: count ? `rgba(138, 43, 43, ${0.12 + 0.55 * (count / max)})` : 'transparent' }}
         >
-          <span className="block font-mono text-[10px] text-amber-50">{labels[index]}</span>
+          <span className="block font-mono text-[10px] text-foreground">{labels[index]}</span>
           <span className="sr-only">{count}</span>
         </div>
       ))}
@@ -34,7 +34,7 @@ const LocalReportPanel: React.FC<{ report: LocalReport }> = ({ report }) => {
         ) : (
           <ul className="mt-3 flex flex-wrap gap-2">
             {view.people.map((person) => (
-              <li key={person.name} className="rounded-full border border-white/15 px-3 py-1 text-sm">
+              <li key={person.name} className="rounded-sm border border-border px-3 py-1 text-sm">
                 {person.name} <span className="text-muted-foreground">· {person.count}</span>
               </li>
             ))}
@@ -49,8 +49,8 @@ const LocalReportPanel: React.FC<{ report: LocalReport }> = ({ report }) => {
         </div>
         <div className="mt-3 grid grid-cols-7 gap-1">
           {view.weekdays.map((count, index) => (
-            <div key={WEEKDAYS[index]} className="rounded-sm border border-white/10 px-1 py-2 text-center text-xs" title={`${WEEKDAYS[index]}: ${count}`}>
-              <span className="block text-amber-50">{WEEKDAYS[index]}</span>
+            <div key={WEEKDAYS[index]} className="rounded-sm border border-border px-1 py-2 text-center text-xs" title={`${WEEKDAYS[index]}: ${count}`}>
+              <span className="block text-foreground">{WEEKDAYS[index]}</span>
               <span className="text-muted-foreground">{count}</span>
             </div>
           ))}
@@ -67,7 +67,7 @@ const LocalReportPanel: React.FC<{ report: LocalReport }> = ({ report }) => {
         ) : (
           <ul className="mt-3 space-y-1 text-sm">
             {view.reasons.map((reason) => (
-              <li key={reason.id} className="flex justify-between gap-4 border-b border-white/10 py-1">
+              <li key={reason.id} className="flex justify-between gap-4 border-b border-border py-1">
                 <span>{reason.label}</span>
                 <span className="font-mono text-muted-foreground">{reason.count}</span>
               </li>

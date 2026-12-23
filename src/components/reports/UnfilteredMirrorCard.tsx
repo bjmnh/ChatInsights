@@ -53,7 +53,7 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 2 }}
-      className="min-h-screen bg-black relative overflow-hidden flex items-center justify-center"
+      className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center"
     >
       {/* Navigation Controls */}
       {showNavigation && onNavigate && (
@@ -62,7 +62,7 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-white/10 hover:bg-white/20 text-white border border-white/20"
+            className="absolute top-8 left-8 z-50 bg-inset hover:bg-hairline text-foreground border border-border"
           >
             ← Previous
           </Button>
@@ -70,7 +70,7 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-white/10 hover:bg-white/20 text-white border border-white/20"
+            className="absolute top-8 right-8 z-50 bg-inset hover:bg-hairline text-foreground border border-border"
           >
             Next →
           </Button>
@@ -85,7 +85,7 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
         {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-white rounded-full"
+            className="absolute w-1 h-1 bg-highlight rounded-full"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -114,13 +114,13 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
           className="mb-16"
         >
           <div className="mb-4 px-4 pt-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-red-200">The Unfiltered Mirror</p>
-            <h1 className="mt-2 font-display text-3xl text-white sm:text-5xl">Psychological Assessment</h1>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">The Unfiltered Mirror</p>
+            <h1 className="mt-2 font-display text-3xl text-foreground sm:text-5xl">Psychological Assessment</h1>
             {data.reportTitle && data.reportTitle !== 'The unfiltered mirror' && (
-              <p className="mt-2 font-mono text-xs text-white/60">{data.reportTitle}</p>
+              <p className="mt-2 font-mono text-xs text-foreground/60">{data.reportTitle}</p>
             )}
           </div>
-          <div className="w-32 h-px bg-white/30 mx-auto" />
+          <div className="w-32 h-px bg-surface/30 mx-auto" />
         </motion.div>
 
         {/* Main Observation */}
@@ -132,16 +132,16 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
         >
           <div className="relative">
             {/* Glow Effect */}
-            <div className="absolute inset-0 bg-white/5 blur-3xl rounded-full" />
+            <div className="absolute inset-0 bg-inset blur-3xl rounded-full" />
             
-            <p className="relative text-2xl sm:text-4xl lg:text-5xl font-light text-white leading-relaxed tracking-wide text-balance">
+            <p className="relative text-2xl sm:text-4xl lg:text-5xl font-light text-foreground leading-relaxed tracking-wide text-balance">
               <span className="relative">
                 {currentText}
                 {textVisible && currentText.length < fullText.length && (
                   <motion.span
                     animate={{ opacity: [1, 0] }}
                     transition={{ duration: 0.8, repeat: Infinity }}
-                    className="inline-block w-1 h-8 bg-white ml-1"
+                    className="inline-block w-1 h-8 bg-primary ml-1"
                   />
                 )}
               </span>
@@ -159,11 +159,11 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
           >
             <div className="max-w-2xl mx-auto">
               <div className="flex items-center justify-center mb-4">
-                <Sparkles className="h-5 w-5 text-white/40 mr-2" />
-                <span className="text-white/60 text-sm tracking-wider uppercase">Deeper Reflection</span>
-                <Sparkles className="h-5 w-5 text-white/40 ml-2" />
+                <Sparkles className="h-5 w-5 text-foreground/40 mr-2" />
+                <span className="text-foreground/60 text-sm tracking-wider uppercase">Deeper Reflection</span>
+                <Sparkles className="h-5 w-5 text-foreground/40 ml-2" />
               </div>
-              <p className="text-lg text-white/80 leading-relaxed font-light">
+              <p className="text-lg text-muted-foreground leading-relaxed font-light">
                 {data.deeperInsight}
               </p>
             </div>
@@ -179,10 +179,10 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
             className="mb-12"
           >
             <div className="max-w-2xl mx-auto">
-              <div className="text-white/50 text-sm tracking-wider uppercase mb-4">
+              <div className="text-foreground/50 text-sm tracking-wider uppercase mb-4">
                 Psychological Implications
               </div>
-              <p className="text-base text-white/70 leading-relaxed font-light">
+              <p className="text-base text-foreground/70 leading-relaxed font-light">
                 {data.psychologicalImplications}
               </p>
             </div>
@@ -197,7 +197,7 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
           transition={{ delay: 5, duration: 1 }}
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
         >
-          <p className="text-white/40 text-xs max-w-md text-center leading-relaxed">
+          <p className="text-foreground/40 text-xs max-w-md text-center leading-relaxed">
             {data.disclaimer}
           </p>
         </motion.div>

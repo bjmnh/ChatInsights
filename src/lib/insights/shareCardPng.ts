@@ -54,42 +54,47 @@ type DrawContext = {
 };
 
 export function paintShareCard(ctx: DrawContext, copy: ShareCardCopy, width = SHARE_CARD_WIDTH, height = SHARE_CARD_HEIGHT): void {
-  ctx.fillStyle = '#14110d';
+  ctx.fillStyle = '#F7F3EA';
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#f3ead7';
+  ctx.fillStyle = '#FFFDF8';
   ctx.fillRect(48, 40, width - 96, height - 80);
-  ctx.strokeStyle = '#8a6a32';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#DCD3C2';
+  ctx.lineWidth = 1;
   ctx.strokeRect(64, 56, width - 128, height - 112);
 
-  ctx.fillStyle = '#6b5424';
-  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = '#8A2B2B';
+  ctx.fillRect(64, 56, 6, height - 112);
+
+  ctx.fillStyle = '#8A2B2B';
+  ctx.font = '500 20px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = 'left';
   ctx.fillText(copy.kicker.toUpperCase(), 96, 120);
 
-  ctx.fillStyle = '#1c140c';
-  ctx.font = '520 64px Fraunces, Georgia, serif';
+  ctx.fillStyle = '#1E1A16';
+  ctx.font = '560 64px Newsreader, Georgia, serif';
   ctx.fillText(copy.codename, 96, 210);
 
-  ctx.font = '480 28px Outfit, sans-serif';
+  ctx.font = '500 28px "Source Sans 3", system-ui, sans-serif';
   ctx.fillText(copy.coverage, 96, 270);
 
+  ctx.strokeStyle = '#DCD3C2';
   ctx.beginPath();
   ctx.moveTo(96, 300);
   ctx.lineTo(width - 96, 300);
   ctx.stroke();
 
+  ctx.fillStyle = '#1E1A16';
   copy.stats.forEach((stat, index) => {
     const col = index % 2;
     const row = Math.floor(index / 2);
     ctx.fillText(stat, 96 + col * 480, 360 + row * 52);
   });
 
-  ctx.font = '360 20px Outfit, sans-serif';
-  ctx.fillStyle = '#5c4a32';
+  ctx.font = '400 20px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillStyle = '#6B6258';
   ctx.fillText(copy.privacy, 96, 500);
-  ctx.fillStyle = '#1c140c';
-  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillStyle = '#1E1A16';
+  ctx.font = '600 22px "Source Sans 3", system-ui, sans-serif';
   ctx.fillText(copy.footer, 96, 545);
 }
 
@@ -100,6 +105,9 @@ export async function renderShareCardPng(file: CaseFile, scale = 2): Promise<Blo
   canvas.height = SHARE_CARD_HEIGHT * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('This browser could not draw the share card.');
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await document.fonts.ready;
+  }
   ctx.scale(scale, scale);
   paintShareCard(ctx, copy);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));

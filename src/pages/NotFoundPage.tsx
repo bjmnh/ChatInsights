@@ -5,7 +5,7 @@ const NotFoundPage = () => (
     <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground">404</p>
     <h1 className="mt-3 font-display text-5xl">Page not found</h1>
     <p className="mt-4 text-muted-foreground">That address is not a page on Chat Insights.</p>
-    <Link to="/" className="mt-8 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Back home</Link>
+    <Link to="/" className="mt-8 rounded-sm bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Back home</Link>
   </div>
 );
 

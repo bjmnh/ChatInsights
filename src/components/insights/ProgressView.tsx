@@ -42,21 +42,21 @@ const ProgressView: React.FC<{
       </p>
       <p className="mt-2 text-sm text-muted-foreground" data-testid="elapsed">Elapsed {formatElapsed(elapsed)}.</p>
       {stillWaiting && progress.phase !== 'done' && (
-        <p className="mt-2 text-sm text-amber-100" data-testid="still-waiting">Still waiting on the provider.</p>
+        <p className="mt-2 text-sm text-foreground" data-testid="still-waiting">Still waiting on the provider.</p>
       )}
       <p className="mt-2 text-sm text-muted-foreground" data-testid="route-note">
         {progress.routeLine}
       </p>
       {progress.viaProxy && (
-        <p className="mt-4 rounded-2xl border border-white/15 px-4 py-3 text-sm" data-testid="proxy-notice">
+        <p className="mt-4 rounded border border-border px-4 py-3 text-sm" data-testid="proxy-notice">
           This batch is passing through Chat Insights’ server because the browser could not call the provider directly. It goes to an allowlisted host, in memory only, and is not stored.
         </p>
       )}
       <div className="mt-6">
         {paused ? (
-          <button type="button" onClick={onResume} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Resume</button>
+          <button type="button" onClick={onResume} className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Resume</button>
         ) : (
-          <button type="button" onClick={onPause} className="rounded-full border border-white/15 px-4 py-2 text-sm" disabled={progress.phase === 'done'}>Pause</button>
+          <button type="button" onClick={onPause} className="rounded-sm border border-border px-4 py-2 text-sm" disabled={progress.phase === 'done'}>Pause</button>
         )}
       </div>
     </div>

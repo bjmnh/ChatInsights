@@ -8,10 +8,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <NextThemeProvider
       attribute="class"
-      defaultTheme="dark"
+      defaultTheme="light"
       enableSystem={false}
       disableTransitionOnChange
-      forcedTheme="dark"
+      forcedTheme="light"
     >
       {children}
     </NextThemeProvider>

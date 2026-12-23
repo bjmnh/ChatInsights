@@ -4,7 +4,7 @@ import DonateLink from '../insights/DonateLink';
 
 const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-white/10">
+    <footer className="border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link to="/" className="font-display text-2xl">Chat Insights</Link>

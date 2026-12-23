@@ -87,8 +87,8 @@ const EmailConfirmationPage: React.FC = () => {
           <CardHeader>
             <CardTitle className="flex items-center justify-center">
               {status === 'loading' && <Loader2 className="h-6 w-6 animate-spin mr-2" />}
-              {status === 'success' && <CheckCircle className="h-6 w-6 text-green-500 mr-2" />}
-              {status === 'error' && <XCircle className="h-6 w-6 text-red-500 mr-2" />}
+              {status === 'success' && <CheckCircle className="h-6 w-6 text-primary mr-2" />}
+              {status === 'error' && <XCircle className="h-6 w-6 text-primary mr-2" />}
               {status === 'loading' && 'Confirming Email...'}
               {status === 'success' && 'Email Confirmed!'}
               {status === 'error' && 'Confirmation Failed'}
@@ -100,7 +100,7 @@ const EmailConfirmationPage: React.FC = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Alert className={`mb-4 ${status === 'success' ? 'border-green-200 bg-green-50' : status === 'error' ? 'border-red-200 bg-red-50' : ''}`}>
+            <Alert className={`mb-4 ${status === 'success' ? 'border-border bg-inset' : status === 'error' ? 'border-primary/40 bg-highlight/50' : ''}`}>
               <AlertDescription>
                 {message}
               </AlertDescription>

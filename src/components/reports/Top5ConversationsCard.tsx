@@ -43,7 +43,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 1 }}
-      className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-purple-950 relative overflow-hidden"
+      className="min-h-screen bg-paper relative overflow-hidden"
     >
       {/* Card Navigation Controls */}
       {showNavigation && onNavigate && (
@@ -52,7 +52,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('prev')}
-            className="absolute top-8 left-8 z-50 bg-purple-900/80 hover:bg-purple-800/80 text-purple-300 border border-purple-400/30"
+            className="absolute top-8 left-8 z-50 bg-inset hover:bg-inset text-primary border border-border"
           >
             ← Previous Card
           </Button>
@@ -60,7 +60,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onNavigate('next')}
-            className="absolute top-8 right-8 z-50 bg-purple-900/80 hover:bg-purple-800/80 text-purple-300 border border-purple-400/30"
+            className="absolute top-8 right-8 z-50 bg-inset hover:bg-inset text-primary border border-border"
           >
             Next Card →
           </Button>
@@ -85,7 +85,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
           size="sm"
           onClick={prevSlide}
           aria-label="Previous conversation"
-          className="text-white hover:text-yellow-400 bg-black/20 hover:bg-black/40 focus-visible:ring-2 focus-visible:ring-yellow-300"
+          className="text-foreground hover:text-primary bg-transparent hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring"
           disabled={currentSlide === 0}
         >
           <ChevronLeft className="h-6 w-6" />
@@ -98,7 +98,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
           size="sm"
           onClick={nextSlide}
           aria-label="Next conversation"
-          className="text-white hover:text-yellow-400 bg-black/20 hover:bg-black/40 focus-visible:ring-2 focus-visible:ring-yellow-300"
+          className="text-foreground hover:text-primary bg-transparent hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring"
           disabled={currentSlide === data.length - 1}
         >
           <ChevronRight className="h-6 w-6" />
@@ -112,8 +112,8 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
             key={index}
             onClick={() => goToSlide(index)}
             aria-label={`Conversation ${index + 1}`}
-            className={`h-3 w-3 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${
-              index === currentSlide ? 'bg-yellow-400' : 'bg-white/50'
+            className={`h-3 w-3 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              index === currentSlide ? 'bg-highlight' : 'bg-inset'
             }`}
           />
         ))}
@@ -121,11 +121,11 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
 
       {/* Header */}
       <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-20 text-center">
-        <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-yellow-200">Priority Threads</p>
-        <h1 className="text-2xl font-serif font-bold text-white mb-1" style={{ fontFamily: 'Playfair Display, serif' }}>
+        <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground">Priority Threads</p>
+        <h1 className="font-display text-2xl text-foreground mb-1">
           Your Most Fascinating Conversations
         </h1>
-        <div className="w-24 h-px bg-yellow-400 mx-auto" />
+        <div className="w-24 h-px bg-highlight mx-auto" />
       </div>
 
       {/* Slides */}
@@ -144,7 +144,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="absolute top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-9xl font-bold text-yellow-400/20 pointer-events-none"
+              className="absolute top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-9xl font-bold text-primary/20 pointer-events-none"
             >
               {currentSlide + 1}
             </motion.div>
@@ -156,7 +156,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
               transition={{ delay: 0.2, duration: 0.6 }}
               className="mb-6"
             >
-              <Star className="h-12 w-12 text-yellow-400 mx-auto fill-current" />
+              <Star className="h-12 w-12 text-primary mx-auto fill-current" />
             </motion.div>
 
             {/* Conversation Title */}
@@ -164,8 +164,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.4, duration: 0.8 }}
-              className="text-3xl sm:text-5xl md:text-6xl font-serif font-bold text-white mb-8 leading-tight text-balance break-words"
-              style={{ fontFamily: 'Playfair Display, serif' }}
+              className="font-display text-3xl sm:text-5xl md:text-6xl text-foreground mb-8 leading-tight text-balance break-words"
             >
               {data[currentSlide]?.title ? sentenceCase(data[currentSlide].title) : `Conversation ${currentSlide + 1}`}
             </motion.h2>
@@ -177,14 +176,14 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
               transition={{ delay: 0.6, duration: 0.8 }}
               className="max-w-2xl mx-auto"
             >
-              <div className="text-yellow-400 text-sm font-medium mb-4 tracking-wider uppercase">
+              <div className="text-primary text-sm font-medium mb-4 tracking-wider uppercase">
                 Curator's Note
               </div>
-              <p className="text-white/90 text-lg leading-relaxed font-light">
+              <p className="text-foreground/90 text-lg leading-relaxed font-light">
                 {data[currentSlide]?.justification ? sentenceCase(data[currentSlide].justification) : ''}
               </p>
               {data[currentSlide]?.significance && !/model read this chat|not model-read/i.test(data[currentSlide].significance) && (
-                <p className="text-yellow-400/80 text-sm mt-4 italic">
+                <p className="text-primary/80 text-sm mt-4 italic">
                   {data[currentSlide].significance}
                 </p>
               )}
@@ -198,7 +197,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
                 transition={{ delay: 0.8, duration: 0.8 }}
                 className="mt-12"
               >
-                <div className="text-yellow-400/80 text-sm font-medium mb-4 tracking-wider uppercase">
+                <div className="text-primary/80 text-sm font-medium mb-4 tracking-wider uppercase">
                   Key Insights
                 </div>
                 <div className="flex flex-wrap justify-center gap-3">
@@ -208,7 +207,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 1 + index * 0.1 }}
-                      className="px-4 py-2 bg-white/10 text-white/80 rounded-full text-sm border border-white/20 hover:bg-white/20 transition-colors"
+                      className="px-4 py-2 bg-inset text-muted-foreground rounded-full text-sm border border-border hover:bg-hairline transition-colors"
                     >
                       {insight}
                     </motion.span>
@@ -222,9 +221,9 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
       </AnimatePresence>
 
       {/* Progress Bar */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-64 h-1 bg-white/20 rounded-full overflow-hidden">
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-64 h-1 bg-hairline rounded-full overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-yellow-400 to-yellow-600"
+          className="h-full bg-primary"
           initial={{ width: 0 }}
           animate={{ width: `${((currentSlide + 1) / data.length) * 100}%` }}
           transition={{ duration: 0.5 }}
@@ -232,7 +231,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
       </div>
 
       {/* Slide Counter */}
-      <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 text-white/60 text-sm">
+      <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 text-foreground/60 text-sm">
         {currentSlide + 1} of {data.length}
       </div>
     </motion.div>

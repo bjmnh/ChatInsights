@@ -1541,6 +1541,15 @@ describe('content security policy', () => {
     expect(CONTENT_SECURITY_POLICY).toContain('https://*.aws.cdn.hf.co');
     expect(CONTENT_SECURITY_POLICY).toContain('https://api.openai.com');
     expect(CONTENT_SECURITY_POLICY).toContain('https://api.anthropic.com');
+    expect(CONTENT_SECURITY_POLICY).toContain('https://fonts.googleapis.com');
+    expect(CONTENT_SECURITY_POLICY).toContain('https://fonts.gstatic.com');
+    expect(CONTENT_SECURITY_POLICY).toContain('https://huggingface.co');
+    expect(CONTENT_SECURITY_POLICY).toContain('https://*.hf.co');
+    const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('Newsreader');
+    expect(html).toContain('Source+Sans+3');
+    expect(html).toContain('IBM+Plex+Mono');
+    expect(html).not.toContain('class="dark"');
     expect(donationHref('https://ko-fi.com/example')).toBe('https://ko-fi.com/example');
     expect(donationHref('javascript:alert(1)')).toBeNull();
     expect(donationHref('')).toBeNull();

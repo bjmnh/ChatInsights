@@ -118,5 +118,5 @@ export function recapHtml(file: CaseFile, recap: MonthlyRecap): string {
     .split('\n')
     .map((line) => `<p>${escapeHtml(line)}</p>`)
     .join('\n');
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(publicSubjectName(file))} ${escapeHtml(recap.month)}</title></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(publicSubjectName(file))} ${escapeHtml(recap.month)}</title></head><body style="font-family:'Source Sans 3',system-ui,sans-serif;background:#F7F3EA;color:#1E1A16;line-height:1.62;padding:32px;">${body}</body></html>`;
 }

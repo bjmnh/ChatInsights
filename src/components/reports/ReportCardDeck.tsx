@@ -99,10 +99,10 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
 
   if (availableCards.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-white mb-4">No Reports Available</h2>
-          <p className="text-slate-400 mb-6">No premium insights were generated for this analysis.</p>
+          <h2 className="text-2xl font-bold text-foreground mb-4">No Reports Available</h2>
+          <p className="text-primary mb-6">No premium insights were generated for this analysis.</p>
           <Button onClick={onBack} variant="outline">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Overview
@@ -114,7 +114,7 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
 
   return (
     <div className="relative min-h-screen">
-      <div className="pointer-events-none fixed right-4 top-12 z-50 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-white/80 backdrop-blur">
+      <div className="pointer-events-none fixed right-4 top-12 z-50 rounded-sm border border-border bg-surface px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
         Chat Insights
       </div>
       {/* Navigation Controls */}
@@ -122,7 +122,7 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
         <Button
           variant="ghost"
           onClick={onBack}
-          className="bg-black/50 text-white hover:bg-black/70 border border-white/20 focus-visible:ring-2 focus-visible:ring-white"
+          className="border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Overview
@@ -136,7 +136,7 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
             variant="ghost"
             onClick={prevCard}
             aria-label="Previous card"
-            className="fixed top-1/2 left-4 transform -translate-y-1/2 z-50 bg-black/50 text-white hover:bg-black/70 border border-white/20 focus-visible:ring-2 focus-visible:ring-white"
+            className="fixed top-1/2 left-4 z-50 -translate-y-1/2 transform border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronLeft className="h-6 w-6" />
           </Button>
@@ -145,7 +145,7 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
             variant="ghost"
             onClick={nextCard}
             aria-label="Next card"
-            className="fixed top-1/2 right-4 transform -translate-y-1/2 z-50 bg-black/50 text-white hover:bg-black/70 border border-white/20 focus-visible:ring-2 focus-visible:ring-white"
+            className="fixed top-1/2 right-4 z-50 -translate-y-1/2 transform border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight className="h-6 w-6" />
           </Button>
@@ -161,8 +161,8 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
               type="button"
               aria-label={`Card ${index + 1}`}
               onClick={() => goToCard(index)}
-              className={`h-3 w-3 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                index === currentCardIndex ? 'bg-white' : 'bg-white/50'
+              className={`h-3 w-3 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                index === currentCardIndex ? 'bg-surface' : 'bg-inset'
               }`}
             />
           ))}
@@ -171,7 +171,7 @@ export const ReportCardDeck: React.FC<ReportCardDeckProps> = ({
 
       {/* Card Counter */}
       {availableCards.length > 1 && (
-        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 font-mono text-xs tracking-widest text-white/70">
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 font-mono text-xs tracking-widest text-foreground/70">
           {currentCardIndex + 1} of {availableCards.length}
         </div>
       )}

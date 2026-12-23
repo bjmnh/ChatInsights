@@ -56,7 +56,7 @@ function Shell() {
         </Routes>
       </main>
       {!immersive && <Footer />}
-      <Toaster theme="dark" />
+      <Toaster theme="light" />
     </div>
   );
 }

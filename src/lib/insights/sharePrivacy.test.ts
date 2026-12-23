@@ -63,6 +63,51 @@ describe('png share card', () => {
     expect(shareCardFileName(file())).toBe('Second-Draft-share.png');
   });
 
+  it('paints the editorial paper palette and serif headline', () => {
+    const fills: string[] = [];
+    const fonts: string[] = [];
+    paintShareCard({
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      font: '',
+      textAlign: 'left',
+      fillRect() { fills.push(String(this.fillStyle)); },
+      strokeRect: () => undefined,
+      fillText: () => undefined,
+      beginPath: () => undefined,
+      moveTo: () => undefined,
+      lineTo: () => undefined,
+      stroke: () => undefined,
+    }, shareCardCopy(file()));
+    expect(fills).toContain('#F7F3EA');
+    expect(fills).toContain('#FFFDF8');
+    expect(fills).toContain('#8A2B2B');
+    const fontCtx = {
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      font: '',
+      textAlign: 'left' as const,
+      fillRect: () => undefined,
+      strokeRect: () => undefined,
+      fillText: () => undefined,
+      beginPath: () => undefined,
+      moveTo: () => undefined,
+      lineTo: () => undefined,
+      stroke: () => undefined,
+    };
+    const original = Object.getOwnPropertyDescriptor(fontCtx, 'font');
+    Object.defineProperty(fontCtx, 'font', {
+      configurable: true,
+      get: () => original?.value ?? '',
+      set: (value: string) => { fonts.push(value); if (original) original.value = value; },
+    });
+    paintShareCard(fontCtx, shareCardCopy(file()));
+    expect(fonts.some((font) => font.includes('Newsreader'))).toBe(true);
+    expect(fonts.some((font) => font.includes('Source Sans 3'))).toBe(true);
+  });
+
   it('shares a png when the browser can, and downloads otherwise', async () => {
     const blob = new Blob(['png'], { type: 'image/png' });
     const shared: string[] = [];

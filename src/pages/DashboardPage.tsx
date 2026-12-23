@@ -53,7 +53,7 @@ const DashboardPage: React.FC = () => {
           <h1 className="font-display text-4xl">Saved reports</h1>
           <p className="mt-2 text-muted-foreground">Case files you chose to keep. The API key is not in the case file. The raw export stays in your browser.</p>
         </div>
-        <Link to="/read" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Read an export</Link>
+        <Link to="/read" className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Read an export</Link>
       </div>
       {user && checkpoint?.caseFile && canShowCheckpoint(checkpoint, user.id) && (
         <p className="mt-6 text-sm text-muted-foreground">
@@ -71,8 +71,8 @@ const DashboardPage: React.FC = () => {
       )}
       <ul className="mt-6 space-y-3">
         {rows.map((row) => (
-          <li key={row.id} className="rounded-2xl border border-white/10 px-4 py-3">
-            <Link to={`/saved/${row.id}`} className="block hover:text-white">
+          <li key={row.id} className="rounded border border-border px-4 py-3">
+            <Link to={`/saved/${row.id}`} className="block hover:text-foreground">
               <span className="font-medium">{row.filename || 'Export'}</span>
               <span className="mt-1 block text-sm text-muted-foreground">
                 {(row.case_file ? displayBadge(row.case_file) : (row.partial ? 'Partial report' : 'Complete report'))}

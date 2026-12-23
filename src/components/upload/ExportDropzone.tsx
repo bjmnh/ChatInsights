@@ -47,12 +47,12 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
     <div
       {...rootProps}
       data-testid="export-dropzone"
-      className={`relative overflow-hidden rounded-[28px] border px-5 py-10 text-center transition sm:px-10 sm:py-14 ${
+      className={`relative overflow-hidden rounded border px-5 py-10 text-center transition sm:px-10 sm:py-14 ${
         locked ? 'opacity-60' : ''
       } ${
         isDragActive
           ? 'border-primary bg-primary/10'
-          : 'border-white/15 bg-[radial-gradient(circle_at_top,_rgba(214,255,63,0.16),_transparent_55%)]'
+          : 'border-border bg-surface'
       } ${busy ? 'cursor-progress' : locked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <input
@@ -66,17 +66,17 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
         data-testid="export-file-input"
       />
       <div className="mx-auto grid max-w-xl gap-6">
-        <div className="relative mx-auto h-36 w-28 rounded-2xl border border-white/15 bg-[#101218] shadow-2xl">
+        <div className="relative mx-auto h-36 w-28 rounded border border-border bg-inset shadow-2xl">
           <div className="space-y-2 p-3 pt-5">
-            <div className="h-2 w-16 rounded-full bg-white/20" />
-            <div className="h-2 w-full rounded-full bg-white/10" />
-            <div className="h-2 w-5/6 rounded-full bg-white/10" />
-            <div className="h-2 w-full rounded-full bg-white/10" />
-            <div className="h-2 w-2/3 rounded-full bg-primary/70" />
-            <div className="h-2 w-full rounded-full bg-white/10" />
+            <div className="h-2 w-16 rounded-full bg-hairline" />
+            <div className="h-2 w-full rounded-full bg-inset" />
+            <div className="h-2 w-5/6 rounded-full bg-inset" />
+            <div className="h-2 w-full rounded-full bg-inset" />
+            <div className="h-2 w-2/3 rounded-sm bg-primary/70" />
+            <div className="h-2 w-full rounded-full bg-inset" />
           </div>
           {busy && <div className="animate-scan absolute left-2 right-2 h-8 bg-gradient-to-b from-transparent via-primary/70 to-transparent" />}
-          <div className="absolute -right-3 -top-3 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
+          <div className="absolute -right-3 -top-3 grid h-8 w-8 place-items-center rounded-sm bg-primary text-primary-foreground">
             <Upload className="h-4 w-4" />
           </div>
         </div>
@@ -87,7 +87,7 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
             <ul className="mx-auto mt-4 max-w-xs space-y-2 text-left text-sm">
               {stages.map((item, index) => (
                 <li key={item.id} className={index <= activeIndex ? 'text-foreground' : 'text-muted-foreground'}>
-                  <span className={`mr-2 inline-block h-2 w-2 rounded-full ${index <= activeIndex ? 'bg-primary' : 'bg-white/20'}`} />
+                  <span className={`mr-2 inline-block h-2 w-2 rounded-full ${index <= activeIndex ? 'bg-primary' : 'bg-hairline'}`} />
                   {item.label}
                 </li>
               ))}
@@ -102,25 +102,25 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
               Your LLM conversations. JSON, JSONL, Markdown, text, CSV, HTML, or a ZIP from Gemini, Claude, Grok, or ChatGPT. You can pick more than one file.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1">
+              <span className="inline-flex items-center gap-1 rounded-sm border border-border px-3 py-1">
                 <FileJson className="h-3.5 w-3.5" /> JSON
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1">
+              <span className="inline-flex items-center gap-1 rounded-sm border border-border px-3 py-1">
                 <FileArchive className="h-3.5 w-3.5" /> ZIP
               </span>
-              <span className="rounded-full border border-white/15 px-3 py-1">MD · CSV · HTML</span>
-              <span className="rounded-full border border-white/15 px-3 py-1">Up to 200MB</span>
+              <span className="rounded-sm border border-border px-3 py-1">MD · CSV · HTML</span>
+              <span className="rounded-sm border border-border px-3 py-1">Up to 200MB</span>
             </div>
           </div>
         )}
         {error && (
-          <div role="alert" data-testid="upload-error" className="rounded-2xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-left text-sm text-red-100">
+          <div role="alert" data-testid="upload-error" className="rounded border border-primary/40 bg-primary/10 px-4 py-3 text-left text-sm text-primary">
             <p>{error}</p>
             {onRetry && !busy && (
               <button
                 type="button"
                 data-testid="upload-retry"
-                className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                className="mt-3 rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();

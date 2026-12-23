@@ -31,12 +31,12 @@ function FactList({
   if (!rows.length) return null;
   return (
     <div className="mt-5">
-      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-amber-200">{title}</h3>
+      <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>
       <ul className="mt-2 space-y-3">
         {rows.map((row) => (
-          <li key={`${title}-${row.label}`} className="text-sm text-amber-50">
+          <li key={`${title}-${row.label}`} className="text-sm text-foreground">
             {row.label}{row.detail ? ` · ${row.detail}` : ''}
-            <span className="text-amber-200">
+            <span className="text-muted-foreground">
               <EvidenceChips sources={sourceChips(row.ev, titles, order)} onOpen={(id) => onOpen(id, row.quote)} />
             </span>
           </li>
@@ -63,24 +63,24 @@ const MonthlyRecap: React.FC<{
   const chosen = months.includes(month) ? month : months[months.length - 1];
   const recap = monthlyRecap(caseFile, chosen);
   return (
-    <section className="mb-12 rounded-xl border border-amber-500/30 bg-slate-900/50 p-5" data-testid="monthly-recap">
-      <h2 className="font-display text-3xl text-white">Monthly recap</h2>
-      <p className="mt-2 text-sm text-gray-300">Built from this case file. No extra model call.</p>
-      <label className="mt-4 block text-sm text-gray-200">
+    <section className="mb-12 rounded border border-border bg-card p-5" data-testid="monthly-recap">
+      <h2 className="font-display text-3xl text-foreground">Monthly recap</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Built from this case file. No extra model call.</p>
+      <label className="mt-4 block text-sm text-foreground">
         Month
-        <select className="mt-1 block rounded-md border border-white/20 bg-black/40 px-2 py-1 text-white" value={chosen} onChange={(event) => setMonth(event.target.value)}>
+        <select className="mt-1 block rounded-md border border-border bg-surface px-2 py-1 text-foreground" value={chosen} onChange={(event) => setMonth(event.target.value)}>
           {months.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
-      <p className="mt-3 text-sm text-gray-200">{recapVolumeLine(recap.conversations, recap.messages)}</p>
+      <p className="mt-3 text-sm text-foreground">{recapVolumeLine(recap.conversations, recap.messages)}</p>
       <FactList title="Topics" rows={recap.topics} titles={titles} order={order} onOpen={onOpen} />
       <FactList title="People" rows={recap.people} titles={titles} order={order} onOpen={onOpen} />
       <FactList title="Projects" rows={recap.projects} titles={titles} order={order} onOpen={onOpen} />
       <FactList title="Decisions" rows={recap.decisions} titles={titles} order={order} onOpen={onOpen} />
       <FactList title="Worries" rows={recap.worries} titles={titles} order={order} onOpen={onOpen} />
       <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white" onClick={() => download(`${chosen}-recap.md`, 'text/markdown', recapMarkdown(caseFile, recap))}>Download monthly recap</button>
-        <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white" onClick={() => download(`${chosen}-recap.html`, 'text/html', recapHtml(caseFile, recap))}>Download HTML</button>
+        <button type="button" className="rounded-sm border border-border px-4 py-2 text-sm text-foreground" onClick={() => download(`${chosen}-recap.md`, 'text/markdown', recapMarkdown(caseFile, recap))}>Download monthly recap</button>
+        <button type="button" className="rounded-sm border border-border px-4 py-2 text-sm text-foreground" onClick={() => download(`${chosen}-recap.html`, 'text/html', recapHtml(caseFile, recap))}>Download HTML</button>
       </div>
     </section>
   );

@@ -22,15 +22,21 @@ const CaseTimeline: React.FC<{
       <label className="mt-4 block text-sm text-foreground">
         Show
         <select
-          className="mt-1 block rounded-md border border-border bg-surface px-2 py-1 text-foreground"
+          className="mt-1 block max-w-full rounded-md border border-border bg-surface px-2 py-1 text-foreground"
           value={choice ? `${choice.kind}:${choice.label}` : ''}
           onChange={(event) => setSelected(event.target.value)}
         >
           {choices.map((item) => (
-            <option key={`${item.kind}:${item.label}`} value={`${item.kind}:${item.label}`}>{item.kind}: {item.label}</option>
+            <option key={`${item.kind}:${item.label}`} value={`${item.kind}:${item.label}`}>{kindLabel(item.kind)} · {item.label}</option>
           ))}
         </select>
       </label>
+      {choice && (
+        <p className="mt-3 flex flex-wrap items-baseline gap-2">
+          <span className="rounded-sm border border-border bg-inset px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{kindLabel(choice.kind)}</span>
+          <span className="font-display text-xl text-foreground">{choice.label}</span>
+        </p>
+      )}
       {months.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">These notes don’t have months yet.</p>
       ) : (
@@ -57,6 +63,12 @@ const CaseTimeline: React.FC<{
     </section>
   );
 };
+
+function kindLabel(kind: SpineKind): string {
+  if (kind === 'person') return 'Person';
+  if (kind === 'project') return 'Project';
+  return 'Worry';
+}
 
 export type { SpineKind };
 export default CaseTimeline;

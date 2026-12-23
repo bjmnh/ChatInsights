@@ -54,9 +54,6 @@ const Header: React.FC = () => {
             <div className="h-10 w-24" aria-hidden="true" data-testid="header-auth-pending" />
           ) : user ? (
             <>
-              <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => navigate('/read')}>
-                Read
-              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0">

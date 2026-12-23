@@ -50,4 +50,12 @@ describe('header auth', () => {
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
     expect(screen.getByText('A')).toBeTruthy();
   });
+
+  it('keeps a single Read link in the header', () => {
+    auth.user = { id: 'user-1', email: 'ada@example.com', user_metadata: { name: 'Ada' } };
+    auth.loading = false;
+    draw();
+    expect(screen.getAllByRole('link', { name: 'Read' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Read' })).toBeNull();
+  });
 });

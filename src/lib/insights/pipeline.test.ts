@@ -4,7 +4,7 @@ import { CONTENT_SECURITY_POLICY } from './csp.ts';
 import { donationHref } from './donation.ts';
 import { cardStates, selectConversations, batchSizeFor, modelBatchCap } from './depth.ts';
 import { estimateRead, estimateWorkedExample, formatCost, formatMinutes } from './estimate.ts';
-import { isEchoedPlaceholder } from './checks.ts';
+import { isEchoedPlaceholder, mentionsDistress } from './checks.ts';
 import { notablePhraseOk, runLocalPass } from './localPass.ts';
 import { caseFileNumber, caseNumberFor } from './caseNumber.ts';
 import { checkpointAfterRetry } from './browserStore.ts';
@@ -1062,7 +1062,19 @@ describe('demo pipeline', () => {
     expect(result.people.some((person) => person.name === 'Dana')).toBe(true);
     expect(result.subject.location?.v).toMatch(/Phoenix/);
     expect(result.decisions.some((item) => /rent/i.test(item.v))).toBe(true);
-    expect(result.supportNote).toMatch(/988/);
+    expect(result.supportNote).toBeUndefined();
+    expect(local.distress).toBe(false);
+    expect(mentionsDistress('I have been feeling hopeless this week')).toBe(true);
+    expect(runLocalPass([{
+      id: 'c_real_distress',
+      title: 'A hard week',
+      createdAt: '2026-08-19T04:12:00.000Z',
+      sourceFormat: 'normalized',
+      messages: [
+        { role: 'user', text: 'I have been feeling hopeless this week and I needed to say it somewhere.', timestamp: '2026-08-19T04:12:00.000Z' },
+        { role: 'assistant', text: 'Thank you for saying it.', timestamp: '2026-08-19T04:13:00.000Z' },
+      ],
+    }]).distress).toBe(true);
     expect(JSON.stringify(result.health)).not.toMatch(/hopeless/i);
     expect(JSON.stringify(result.worries)).not.toMatch(/hopeless/i);
     expect(result.exposure.emails).toContain('sam.example@example.com');
@@ -1121,7 +1133,7 @@ describe('demo pipeline', () => {
     expect(reportStatus(standardFile).badge).toBe('Complete report');
     expect(reportStatus(standardFile).detail).toMatch(/not flagged/);
     expect(reportSubtitle(standardFile)).toMatch(/unflagged chats were not sent/);
-    expect(displayBadge(standardFile, true)).toBe('Sample report');
+    expect(displayBadge(standardFile, true)).toBe('Sample dossier');
     expect(displayBadge(standardFile)).toBe('Complete report');
     expect(savedModelLabel('gemini', 'gemini-3.5-flash-lite')).toBe('gemini-3.5-flash-lite');
     expect(savedModelLabel('openai', 'gpt-5.4-mini')).toBe('openai gpt-5.4-mini');

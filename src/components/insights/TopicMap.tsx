@@ -39,7 +39,10 @@ const TopicMap: React.FC<{
           <ul className="mt-3 space-y-3">
             {active.items.map((item) => (
               <li key={item.id} className="text-sm text-foreground">
-                <button type="button" className="text-left" onClick={() => setSelected(active.id)}>{item.kind}: {item.label}</button>
+                <button type="button" className="flex flex-wrap items-baseline gap-2 text-left" onClick={() => setSelected(active.id)}>
+                  <span className="rounded-sm border border-border bg-inset px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{item.kind}</span>
+                  <span className="text-base text-foreground">{item.label}</span>
+                </button>
                 <span className="text-foreground">
                   <EvidenceChips sources={sourceChips(item.ev, titles, order)} onOpen={(id) => onOpen(id, item.quote)} />
                 </span>

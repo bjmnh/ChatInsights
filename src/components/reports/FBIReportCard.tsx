@@ -127,7 +127,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             }}
           >
             <span className="font-mono text-sm font-bold text-ink tracking-wider">
-              SUBJECT FILE • CLASSIFIED
+              Behavioral Profile
             </span>
           </motion.div>
         </div>
@@ -150,45 +150,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
             `
           }}
         >
-          {/* Confidential Stamps */}
-          <motion.div 
-            initial={{ scale: 0, rotate: -45 }}
-            animate={{ scale: 1, rotate: 12 }}
-            transition={{ delay: 1, duration: 0.6 }}
-            className="absolute right-3 top-3 z-20 max-sm:scale-75 max-sm:origin-top-right sm:right-6 sm:top-6"
-          >
-            <div 
-              className="bg-primary text-primary-foreground px-3 py-1.5 font-black text-xs tracking-widest border-4 border-primary shadow-lg transform rotate-12 sm:px-6 sm:py-3 sm:text-lg"
-              style={{
-                fontFamily: 'Impact, Arial Black, sans-serif',
-                textShadow: '2px 2px 0px rgba(0,0,0,0.3)',
-                background: 'linear-gradient(45deg, #dc2626 0%, #b91c1c 100%)',
-                boxShadow: '0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)'
-              }}
-            >
-              CONFIDENTIAL
-            </div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ scale: 0, rotate: 45 }}
-            animate={{ scale: 1, rotate: -8 }}
-            transition={{ delay: 1.2, duration: 0.6 }}
-            className="absolute right-4 top-20 z-20 max-sm:scale-75 max-sm:origin-top-right sm:right-12 sm:top-32"
-          >
-            <div 
-              className="bg-primary text-primary-foreground px-4 py-2 font-black text-sm tracking-widest border-3 border-primary shadow-lg transform -rotate-8"
-              style={{
-                fontFamily: 'Impact, Arial Black, sans-serif',
-                textShadow: '1px 1px 0px rgba(0,0,0,0.3)',
-                background: 'linear-gradient(45deg, #dc2626 0%, #b91c1c 100%)'
-              }}
-            >
-              EYES ONLY
-            </div>
-          </motion.div>
-
-          <div className="relative z-10 p-6 pt-16 sm:p-12 sm:pt-12">
+          <div className="relative z-10 p-6 pt-10 sm:p-12">
             {/* Header */}
             <motion.div 
               initial={{ opacity: 0, y: -20 }}
@@ -197,70 +159,25 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               className="text-center mb-10 border-b-4 border-border pb-8"
             >
               <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">Behavioral Profile</p>
-              <h1 
-                className="font-mono text-2xl sm:text-3xl font-bold text-ink mb-2 tracking-wide text-balance"
-                style={{
-                  fontFamily: 'Courier Prime, Courier New, monospace',
-                  textShadow: '1px 1px 0px rgba(139, 69, 19, 0.2)'
-                }}
-              >
+              <h1 className="mb-2 font-display text-3xl text-ink sm:text-4xl text-balance">
                 {data.reportTitle}
               </h1>
               <p className="font-mono text-xs tracking-wide text-ink">Digital Behavioral Analysis</p>
-              <div className="font-mono text-xs text-muted-foreground tracking-widest">
-                CLASSIFICATION: CONFIDENTIAL • DISTRIBUTION: RESTRICTED • EYES ONLY
-              </div>
-              <div className="font-mono text-xs text-muted-foreground mt-2">
-                DOCUMENT ID: {documentId} • DATE: {filedLabel}
+              <div className="mt-2 font-mono text-xs text-muted-foreground tracking-widest">
+                Case file {documentId} · {filedLabel}
               </div>
             </motion.div>
 
             {/* Subject Codename - The Centerpiece */}
-            <motion.div 
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: -2 }}
-              transition={{ delay: 1.4, duration: 0.8, type: "spring" }}
-              className="text-center mb-12"
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+              className="mb-12 text-center"
             >
-              <div className="inline-block relative">
-                {/* Stamp Shadow */}
-                <div className="absolute inset-0 bg-primary transform translate-x-2 translate-y-2 rounded-lg opacity-30" />
-                
-                {/* Main Stamp */}
-                <div 
-                  className="relative bg-primary text-primary-foreground p-8 shadow-2xl border-4 border-primary transform -rotate-2"
-                  style={{
-                    background: `
-                      linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%),
-                      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 0%, transparent 50%)
-                    `,
-                    boxShadow: `
-                      0 8px 16px rgba(0,0,0,0.4),
-                      inset 0 1px 0 rgba(255,255,255,0.2),
-                      inset 0 -1px 0 rgba(0,0,0,0.2)
-                    `,
-                    textShadow: '2px 2px 0px rgba(0,0,0,0.5)'
-                  }}
-                >
-                  <div className="font-mono text-xs mb-3 tracking-widest opacity-90">
-                    SUBJECT CODENAME:
-                  </div>
-                  <div 
-                    className="text-3xl sm:text-5xl font-black tracking-wide break-words"
-                    style={{
-                      fontFamily: 'Impact, Arial Black, sans-serif',
-                      letterSpacing: '0.1em'
-                    }}
-                  >
-                    {data.subjectCodename.name}
-                  </div>
-                  
-                  {/* Stamp Border Details */}
-                  <div className="absolute top-2 left-2 w-4 h-4 border-2 border-border rounded-full" />
-                  <div className="absolute top-2 right-2 w-4 h-4 border-2 border-border rounded-full" />
-                  <div className="absolute bottom-2 left-2 w-4 h-4 border-2 border-border rounded-full" />
-                  <div className="absolute bottom-2 right-2 w-4 h-4 border-2 border-border rounded-full" />
-                </div>
+              <div className="inline-block rounded-sm border border-border bg-surface px-8 py-6">
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">Subject</p>
+                <p className="mt-2 font-display text-4xl text-foreground sm:text-5xl">{data.subjectCodename.name}</p>
               </div>
               
               <motion.div 
@@ -270,11 +187,11 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 className="mt-6 max-w-2xl mx-auto"
               >
                 <p className="font-mono text-sm text-ink italic leading-relaxed bg-highlight/50 p-4 border-l-4 border-border">
-                  <strong>Operational Justification:</strong> "{data.subjectCodename.justification}"
+                  <strong>Why this name:</strong> "{data.subjectCodename.justification}"
                 </p>
                 {data.subjectCodename.operationalSignificance && (
                   <p className="font-mono text-xs text-muted-foreground mt-3 bg-surface p-3 border border-border">
-                    <strong>Operational Significance:</strong> {data.subjectCodename.operationalSignificance}
+                    <strong>From the chats:</strong> {data.subjectCodename.operationalSignificance}
                   </p>
                 )}
               </motion.div>
@@ -452,7 +369,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                             }}
                           >
                             <span className="font-mono text-xs text-foreground/20 tracking-widest">
-                              [CLASSIFIED]
+                              Hidden
                             </span>
                           </motion.div>
                         )}
@@ -566,14 +483,14 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                 className="text-center font-mono text-xs text-muted-foreground leading-relaxed bg-surface p-4 border border-border"
                 style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
               >
-                <div className="mb-2 font-bold tracking-wider">CLASSIFICATION NOTICE</div>
+                <div className="mb-2 font-bold tracking-wider">Note</div>
                 {data.disclaimer}
               </div>
               <div 
                 className="text-center font-mono text-xs text-muted-foreground mt-4"
                 style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
               >
-                DOCUMENT GENERATED: {filedLabel} • CLASSIFICATION: CONFIDENTIAL • DISTRIBUTION: RESTRICTED
+                Filed {filedLabel}
               </div>
             </motion.div> : null}
           </div>

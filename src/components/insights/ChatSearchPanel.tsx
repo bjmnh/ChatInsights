@@ -32,7 +32,7 @@ const ChatSearchPanel: React.FC<{
   };
 
   return (
-    <section className="mb-12 rounded border border-border bg-card p-5" data-testid="chat-search">
+    <section id="search" className="mb-12 rounded border border-border bg-card p-5" data-testid="chat-search">
       <h2 className="font-display text-3xl text-foreground">Search your chats</h2>
       <p className="mt-2 text-sm text-muted-foreground">Keyword search runs immediately on this device. Search by meaning stays optional and downloads a small model only if you turn it on.</p>
       {!conversations.length && (

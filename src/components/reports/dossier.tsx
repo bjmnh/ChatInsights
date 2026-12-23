@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import React, { createContext, useState } from 'react';
 
 export interface DossierMeta {
   caseNo: string;
@@ -11,50 +10,8 @@ const DossierContext = createContext<DossierMeta | null>(null);
 export function DossierFrame({ meta, children }: { meta: DossierMeta; children: React.ReactNode }) {
   return (
     <DossierContext.Provider value={meta}>
-      <ClassificationBar />
       {children}
     </DossierContext.Provider>
-  );
-}
-
-function useTypewriter(text: string): string {
-  const reduce = useReducedMotion();
-  const [count, setCount] = useState(reduce ? text.length : 0);
-  useEffect(() => {
-    if (reduce) {
-      setCount(text.length);
-      return undefined;
-    }
-    setCount(0);
-    const timer = window.setInterval(() => {
-      setCount((current) => {
-        if (current >= text.length) {
-          window.clearInterval(timer);
-          return current;
-        }
-        return current + 1;
-      });
-    }, 28);
-    return () => window.clearInterval(timer);
-  }, [reduce, text]);
-  return text.slice(0, count);
-}
-
-export function ClassificationBar() {
-  const meta = useContext(DossierContext);
-  const line = useTypewriter('CONFIDENTIAL // EYES ONLY');
-  if (!meta) return null;
-  return (
-    <>
-      <div className="pointer-events-none fixed inset-x-0 top-16 z-[80] flex h-9 items-center justify-between gap-2 border-b border-primary/40 bg-primary px-2 font-mono text-[10px] tracking-[0.08em] text-primary-foreground sm:gap-3 sm:px-4 sm:text-[11px] sm:tracking-[0.16em]">
-        <span className="min-w-0 truncate">{line || 'CONFIDENTIAL'}</span>
-        <span className="shrink-0">No. {meta.caseNo}</span>
-        <span className="hidden min-w-0 shrink truncate sm:inline">SUBJECT: {meta.subject}</span>
-      </div>
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[80] flex h-7 items-center justify-center border-t border-primary/40 bg-primary font-mono text-[10px] tracking-[0.22em] text-primary-foreground">
-        CONFIDENTIAL // EYES ONLY
-      </div>
-    </>
   );
 }
 

@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Brain,
   Calendar,
+  ChevronDown,
   Eye,
   FileText,
   Globe,
@@ -46,6 +47,12 @@ import { ConfidenceMeter, EvidenceChips } from '../reports/reportPolish';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 
 type OriginalId = 'fbi' | 'linguistic' | 'top5' | 'reality' | 'mirror' | 'pii' | 'doppelganger';
 
@@ -223,6 +230,7 @@ const ReportView: React.FC<{
   const status = reportStatus(caseFile);
   const badge = displayBadge(caseFile, Boolean(demo));
   const detailRef = useRef<HTMLDivElement>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
   const codename = publicSubjectName(caseFile);
   useEffect(() => {
     setSavedLabel('Save to account');
@@ -262,7 +270,7 @@ const ReportView: React.FC<{
   if (viewerIndex != null) {
     const index = Math.min(viewerIndex, slides.length - 1);
     return frame(
-      <div ref={detailRef} className="fixed inset-x-0 bottom-0 top-28 z-[70] overflow-y-auto bg-background pb-16">
+      <div ref={detailRef} className="fixed inset-x-0 bottom-0 top-16 z-[70] overflow-y-auto bg-background pb-8">
         <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 bg-background/95 px-4 py-3">
           <Button variant="outline" onClick={() => setViewerIndex(null)} className="border border-border bg-surface text-foreground hover:bg-inset focus-visible:ring-2 focus-visible:ring-ring">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -283,62 +291,100 @@ const ReportView: React.FC<{
     );
   }
 
-  return frame(
-    <div data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-16 pt-14">
-      <div className="container relative mx-auto px-4 py-8">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {onClose && (
-              <Button variant="outline" onClick={onClose} className="border-border text-foreground hover:bg-inset">Close</Button>
-            )}
-            <Button onClick={onDownload}>Download JSON</Button>
-            <Button variant="outline" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="border-border text-foreground hover:bg-inset">Download Markdown</Button>
-            <Button variant="outline" onClick={() => {
-              renderShareCardPng(caseFile).then((blob) => downloadBlob(shareCardFileName(caseFile), blob)).catch(() => undefined);
-            }} className="border-border text-foreground hover:bg-inset">Download share card</Button>
-            <Button variant="outline" onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="border-border text-foreground hover:bg-inset">Share card</Button>
-            {onSave && !demo && (
-              <Button variant="outline" onClick={() => {
-                Promise.resolve(onSave()).then(() => {
-                  setSavedLabel(caseFile.coverage.partial ? 'Update saved copy' : 'Saved');
-                }).catch(() => undefined);
-              }} className="border-border text-foreground hover:bg-inset">{savedLabel}</Button>
-            )}
-            {(() => {
-              const retryLabel = retryActionLabel(caseFile);
-              const retryClick = retryLabel === 'Clear cap and continue'
-                ? onContinue
-                : retryLabel === 'Retry unread conversations'
-                  ? onRetryUnread
-                  : onRetryWriteUp;
-              if (!retryLabel || !retryClick) return null;
-              return (
-                <Button variant="outline" onClick={retryClick} className="border-border text-foreground hover:bg-inset">{retryLabel}</Button>
-              );
-            })()}
-          </div>
-          <Badge variant="outline" className={badge === 'Partial report' ? 'border-primary/40 bg-highlight/70 text-muted-foreground' : badge.startsWith('Quick scan') ? 'border-border bg-inset text-foreground' : badge === 'Sample report' ? 'border-border bg-inset text-foreground' : 'border-border bg-inset text-foreground'} data-testid={badge === 'Partial report' ? 'partial-banner' : 'complete-banner'}>
-            {badge}
-          </Badge>
-        </div>
+  const downloadSharePng = () => {
+    renderShareCardPng(caseFile).then((blob) => downloadBlob(shareCardFileName(caseFile), blob)).catch(() => undefined);
+  };
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">Case file No. {caseNo}</p>
-          <h1 className="mt-2 font-display text-5xl text-foreground md:text-7xl">Subject: {codename}</h1>
-          <p className="mt-2 font-mono text-sm uppercase tracking-[0.16em] text-muted-foreground">Your cards</p>
-          <p className="mx-auto mt-3 max-w-2xl text-xl text-muted-foreground">
-            {reportSubtitle(caseFile)}
-          </p>
-          <p className="mx-auto mt-3 max-w-2xl font-mono text-xs text-muted-foreground" data-testid="cost-ledger">{savedCostLabel(caseFile)}</p>
-          <p className="mt-3 font-mono text-xs uppercase tracking-[0.16em] text-primary">{filedStamp(caseFile)}</p>
-          {demo && (
-            <p className="mx-auto mt-4 max-w-xl rounded border border-border bg-inset px-4 py-3 text-sm text-foreground" data-testid="sample-banner">
-              Sample report. These chats are fake and were not uploaded. Nothing here is saved to an account.
-            </p>
+  const jumpTo = (id: string) => {
+    reportRef.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return frame(
+    <div ref={reportRef} data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-10 pt-4">
+      <div className="relative mx-auto max-w-6xl px-4 py-6">
+        <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-8 border-y border-border py-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
+                Case file No. {caseNo} · {filedStamp(caseFile)}
+              </p>
+              <h1 className="mt-2 font-display text-4xl text-foreground md:text-5xl">Subject: {codename}</h1>
+              <p className="mt-2 max-w-2xl text-base text-muted-foreground">{reportSubtitle(caseFile)}</p>
+            </div>
+            <Badge
+              variant="outline"
+              className={badge === 'Partial report' ? 'border-primary/40 bg-highlight/70 text-foreground' : 'border-border bg-inset text-foreground'}
+              data-testid={demo ? 'sample-banner' : badge === 'Partial report' ? 'partial-banner' : 'complete-banner'}
+            >
+              {badge}
+            </Badge>
+          </div>
+          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Case file sections">
+            {[
+              ['#cards', 'Cards'],
+              ['#decisions', 'Decisions'],
+              ['#timelines', 'Timelines'],
+              ['#search', 'Search'],
+              ['#ask', 'Ask'],
+            ].map(([href, label]) => (
+              <button
+                key={href}
+                type="button"
+                onClick={() => jumpTo(href.slice(1))}
+                className="rounded-sm border border-border bg-surface px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:border-primary hover:text-foreground"
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </motion.header>
+
+        <div className="mb-8 flex flex-wrap items-center gap-2">
+          {onClose && (
+            <Button variant="outline" onClick={onClose} className="border-border text-foreground hover:bg-inset">Close</Button>
           )}
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">{status.detail}</p>
-          <div className="mx-auto mt-6 h-1 w-32 rounded-full bg-gradient-to-r from-primary to-oxblood-hover" />
-        </motion.div>
+          <div className="inline-flex">
+            <Button onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="rounded-r-none">
+              Share card
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button aria-label="Share card options" className="rounded-l-none border-l border-primary-foreground/30 px-2">
+                  <ChevronDown className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }}>
+                  Share card
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={downloadSharePng}>
+                  Download PNG
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onDownload} className="text-muted-foreground hover:text-foreground">JSON</Button>
+          <Button variant="ghost" size="sm" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="text-muted-foreground hover:text-foreground">Markdown</Button>
+          {onSave && !demo && (
+            <Button variant="outline" onClick={() => {
+              Promise.resolve(onSave()).then(() => {
+                setSavedLabel(caseFile.coverage.partial ? 'Update saved copy' : 'Saved');
+              }).catch(() => undefined);
+            }} className="border-border text-foreground hover:bg-inset">{savedLabel}</Button>
+          )}
+          {(() => {
+            const retryLabel = retryActionLabel(caseFile);
+            const retryClick = retryLabel === 'Clear cap and continue'
+              ? onContinue
+              : retryLabel === 'Retry unread conversations'
+                ? onRetryUnread
+                : onRetryWriteUp;
+            if (!retryLabel || !retryClick) return null;
+            return (
+              <Button variant="outline" onClick={retryClick} className="border-border text-foreground hover:bg-inset">{retryLabel}</Button>
+            );
+          })()}
+        </div>
 
         {retryNote && (
           <div className="mb-8 rounded border border-border bg-inset px-4 py-3 text-foreground" data-testid="retry-note">{retryNote}</div>
@@ -353,38 +399,12 @@ const ReportView: React.FC<{
             {plainPartialDetail(caseFile)}
           </div>
         )}
-        {caseFile.coverage.viaProxy && (
-          <p className="mb-6 text-sm text-muted-foreground">At least one batch passed through Chat Insights’ server because the browser could not call the provider. It was not stored.</p>
-        )}
-        {caseFile.supportNote && (
-          <p className="mb-8 rounded border border-border bg-inset px-4 py-3 text-sm text-foreground" data-testid="support-note">{caseFile.supportNote}</p>
+        {caseFile.supportNote && !demo && (
+          <p className="mb-8 rounded border border-border bg-highlight/40 px-4 py-3 text-sm text-foreground" data-testid="support-note">{caseFile.supportNote}</p>
         )}
         {saveMessage && <p className="mb-6 text-sm text-muted-foreground">{saveMessage}</p>}
 
-        <ChatSearchPanel caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
-        <AskPanel
-          caseFile={caseFile}
-          conversations={conversations}
-          titles={titles}
-          order={order}
-          prices={ask?.prices ?? { input: catalogModel(caseFile.model.provider, caseFile.model.id)?.input ?? 0, output: catalogModel(caseFile.model.provider, caseFile.model.id)?.output ?? 0 }}
-          budget={ask?.budget}
-          complete={ask?.complete}
-          keyNote={ask?.keyNote}
-          keyChoices={ask?.keyChoices}
-          onPickKey={ask?.onPickKey}
-          onCaseFile={onCaseFile ?? (() => undefined)}
-          onOpen={openReceipt}
-        />
-        <CaseTimeline caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
-        <LoopGraph caseFile={caseFile} onOpen={openReceipt} />
-        <MonthlyRecap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
-        <TopicMap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
-        <DecisionJournal file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
-        <ChangesSince file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
-        <ProviderComparison file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
-
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div id="cards" className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {ORIGINAL.map((insight, index) => {
             const state = caseFile.cardStatus[insight.card];
             const quiet = state === 'not-searched' || !hydrated[insight.key];
@@ -408,6 +428,17 @@ const ReportView: React.FC<{
               />
             );
           })}
+        </div>
+
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          Click a card to open it. Cards this depth did not search stay on the grid and say so.
+        </p>
+
+        <div id="decisions" className="mt-12">
+          <DecisionJournal file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {EXTRA.map((insight, index) => {
             const state = caseFile.cardStatus[insight.id];
             const quiet = state === 'not-searched';
@@ -432,9 +463,39 @@ const ReportView: React.FC<{
           })}
         </div>
 
-        <p className="mt-12 text-center text-sm text-muted-foreground">
-          Click a card to open it. The seven original cards use the same layouts as before. Cards this depth did not search stay on the grid and say so.
-        </p>
+        <div className="mt-12">
+          <ChangesSince file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
+          <ProviderComparison file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
+          <div id="timelines">
+            <CaseTimeline caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
+            <LoopGraph caseFile={caseFile} onOpen={openReceipt} />
+          </div>
+          <MonthlyRecap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
+          <TopicMap caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
+          <ChatSearchPanel caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
+          <AskPanel
+            caseFile={caseFile}
+            conversations={conversations}
+            titles={titles}
+            order={order}
+            prices={ask?.prices ?? { input: catalogModel(caseFile.model.provider, caseFile.model.id)?.input ?? 0, output: catalogModel(caseFile.model.provider, caseFile.model.id)?.output ?? 0 }}
+            budget={ask?.budget}
+            complete={ask?.complete}
+            keyNote={ask?.keyNote}
+            keyChoices={ask?.keyChoices}
+            onPickKey={ask?.onPickKey}
+            onCaseFile={onCaseFile ?? (() => undefined)}
+            onOpen={openReceipt}
+          />
+        </div>
+
+        <footer className="mt-4 border-t border-border pt-6">
+          <p className="font-mono text-xs text-muted-foreground" data-testid="cost-ledger">{savedCostLabel(caseFile)}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{status.detail}</p>
+          {caseFile.coverage.viaProxy && (
+            <p className="mt-2 text-sm text-muted-foreground">At least one batch passed through Chat Insights’ server because the browser could not call the provider. It was not stored.</p>
+          )}
+        </footer>
       </div>
     </div>,
   );
@@ -663,8 +724,8 @@ function Tile({
           <div className={`mb-6 flex h-20 w-20 items-center justify-center rounded shadow-lg ${iconBg} ${quiet ? '' : 'transition-transform duration-300 group-hover:scale-110'}`}>
             <Icon className={`h-10 w-10 ${textColor}`} />
           </div>
-          <CardTitle className="mb-1 font-mono text-lg uppercase tracking-[0.12em] text-foreground">{title}</CardTitle>
-          <p className="mb-4 text-sm text-muted-foreground">{subtitle}</p>
+          <CardTitle className="mb-1 font-display text-2xl tracking-tight text-foreground">{title}</CardTitle>
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{subtitle}</p>
           {badge && (
             <Badge variant="outline" className={`mb-4 w-fit ${badgeClass}`}>{badge}</Badge>
           )}

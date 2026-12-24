@@ -7,6 +7,7 @@ import { formatCost } from '../../lib/insights/estimate';
 import type { CaseFile } from '../../lib/insights/merge';
 import { sourceChips } from '../../lib/insights/hydratePremium';
 import type { AskKeyChoice } from '../../lib/insights/askKey';
+import { ASK_PLACEHOLDER, askDisabledReason } from '../../lib/insights/askPanelState';
 import { providerPreset } from '../../lib/insights/prices';
 import { EvidenceChips } from '../reports/reportPolish';
 
@@ -37,8 +38,9 @@ const AskPanel: React.FC<{
   keyChoices?: AskKeyChoice[];
   onPickKey?: (choice: AskKeyChoice) => void;
   onCaseFile: (file: CaseFile) => void;
-  onOpen: (id: string, quote: string | null) => void;
-}> = ({ caseFile, conversations, titles, order, prices, budget, complete, keyNote, keyChoices, onPickKey, onCaseFile, onOpen }) => {
+  onOpen: (id: string, quote: string | null, label?: string | null) => void;
+  sample?: boolean;
+}> = ({ caseFile, conversations, titles, order, prices, budget, complete, keyNote, keyChoices, onPickKey, onCaseFile, onOpen, sample }) => {
   const [question, setQuestion] = useState('');
   const [searchChats, setSearchChats] = useState(false);
   const [history, setHistory] = useState<AskTurn[]>([]);
@@ -72,8 +74,10 @@ const AskPanel: React.FC<{
     const facts = compactFacts(caseFile);
     return askEstimate(askUserPayload(facts, question || 'What does this file say?', chatExcerpt), prices);
   }, [caseFile, question, chatExcerpt, prices]);
+  const canAsk = Boolean(complete) && !sample;
+  const disabledReason = askDisabledReason({ sample, canAsk, question, busy });
   const ask = async () => {
-    if (!complete || !question.trim()) return;
+    if (!canAsk || !complete || !question.trim()) return;
     setBusy(true);
     setError('');
     try {
@@ -98,20 +102,26 @@ const AskPanel: React.FC<{
     }
   };
   return (
-    <section id="ask" className="mb-12 scroll-mt-24 rounded border border-border bg-card p-5" data-testid="ask-panel">
+    <section id="ask" className="mb-12 scroll-mt-28 rounded border border-border bg-card p-5" data-testid="ask-panel">
       <h2 className="font-display text-3xl text-foreground">Ask the case file</h2>
       <p className="mt-2 text-sm text-muted-foreground">Answers use the facts in this file. A question that the file cannot support comes back as “{NOT_IN_CASE_FILE}”.</p>
       <label className="mt-4 block text-sm text-foreground">
         Question
-        <textarea value={question} onChange={(event) => setQuestion(event.target.value)} rows={3} className="mt-1 w-full rounded-md border border-border bg-surface p-2 text-foreground" />
+        <textarea
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          rows={3}
+          placeholder={ASK_PLACEHOLDER}
+          className="mt-1 w-full rounded-md border border-border bg-surface p-2 text-foreground"
+        />
       </label>
       <label className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
         <input type="checkbox" checked={searchChats} disabled={!conversations.length} onChange={(event) => setSearchChats(event.target.checked)} data-testid="search-chats" />
         <span>Also search the original chats on this device. This sends short excerpts of the closest chats, not the whole export.</span>
       </label>
       <p className="mt-3 font-mono text-xs text-muted-foreground" data-testid="ask-estimate">About {formatCost(preview.dollars)} and {preview.tokens.toLocaleString()} tokens for this question.</p>
-      {keyNote && <p className="mt-2 text-sm text-muted-foreground" data-testid="ask-key-note">{keyNote}</p>}
-      {!complete && (keyChoices?.length ?? 0) > 1 && onPickKey && (
+      {keyNote && !sample && <p className="mt-2 text-sm text-muted-foreground" data-testid="ask-key-note">{keyNote}</p>}
+      {!canAsk && !sample && (keyChoices?.length ?? 0) > 1 && onPickKey && (
         <label className="mt-3 block text-sm text-foreground">
           Key for this question
           <select
@@ -132,10 +142,14 @@ const AskPanel: React.FC<{
           </select>
         </label>
       )}
-      {!complete && (keyChoices?.length ?? 0) <= 1 && <p className="mt-2 text-sm text-foreground">Save a provider key on this device, or sign in with a key saved on your account, to ask. The key is not stored in the case file or in the question history.</p>}
-      <button type="button" disabled={!complete || busy || !question.trim()} onClick={() => { ask().catch(() => undefined); }} className="mt-3 rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
-        {busy ? 'Asking…' : 'Ask'}
-      </button>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" disabled={!canAsk || busy || !question.trim()} onClick={() => { ask().catch(() => undefined); }} className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
+          {busy ? 'Asking…' : 'Ask'}
+        </button>
+        {disabledReason && (
+          <p className="text-sm text-muted-foreground" data-testid="ask-disabled-reason">{disabledReason}</p>
+        )}
+      </div>
       {error && <p className="mt-3 text-sm text-foreground">{error}</p>}
       <ul className="mt-6 space-y-4">
         {history.map((turn) => (

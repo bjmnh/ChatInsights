@@ -39,6 +39,56 @@ function spanInOriginal(text: string, squashedNeedle: string): { start: number; 
   return { start, end: map[endIndex] + 1 };
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Case-insensitive whole-word or whole-phrase match, used when a citation has no verbatim quote. */
+export function locatePhrase(messages: { text: string }[], phrase: string | null | undefined): QuoteHit | null {
+  const needle = (phrase ?? '').replace(/\s+/g, ' ').trim();
+  if (needle.length < 2) return null;
+  const pattern = new RegExp(`\\b${escapeRegExp(needle)}\\b`, 'i');
+  for (let index = 0; index < messages.length; index += 1) {
+    const match = pattern.exec(messages[index].text);
+    if (match && match.index != null) {
+      return { messageIndex: index, start: match.index, end: match.index + match[0].length };
+    }
+  }
+  return locateQuote(messages, needle);
+}
+
+export function citationFallbacks(...values: Array<string | null | undefined>): string[] {
+  const seen = new Set<string>();
+  const labels: string[] = [];
+  for (const value of values) {
+    const raw = (value ?? '').replace(/\s+/g, ' ').trim();
+    if (!raw) continue;
+    const parts = [raw, raw.split('·')[0]?.trim() ?? '', raw.replace(/[“”"]/g, '').trim()];
+    for (const part of parts) {
+      const key = part.toLowerCase();
+      if (part.length < 2 || seen.has(key)) continue;
+      seen.add(key);
+      labels.push(part);
+    }
+  }
+  return labels;
+}
+
+/** Prefer a verbatim quote; if it is missing or does not match, highlight the cited label. */
+export function locateCitation(
+  messages: { text: string }[],
+  quote: string | null | undefined,
+  fallbacks: Array<string | null | undefined> = [],
+): QuoteHit | null {
+  const quoted = locateQuote(messages, quote);
+  if (quoted) return quoted;
+  for (const fallback of citationFallbacks(quote, ...fallbacks)) {
+    const hit = locatePhrase(messages, fallback);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 export function locateQuote(messages: { text: string }[], quote: string | null | undefined): QuoteHit | null {
   const needle = (quote ?? '').replace(/\s+/g, ' ').trim();
   if (needle.length < 2) return null;

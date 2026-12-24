@@ -1,11 +1,17 @@
 /**
  * @vitest-environment jsdom
  */
+import type { ReactElement } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import { describe, expect, it, vi } from 'vitest';
 import ExportDropzone from './ExportDropzone';
 import { dropzoneGuard } from './gate';
+
+function renderDropzone(node: ReactElement) {
+  return render(<MemoryRouter>{node}</MemoryRouter>);
+}
 
 function Harness({ onDrop }: { onDrop: (names: string[]) => void }) {
   const guard = dropzoneGuard(false);
@@ -42,7 +48,7 @@ function fileList(file: File): FileList {
 describe('browser-only export picker', () => {
   it('accepts a file without a storage acknowledgment', async () => {
     const seen: string[][] = [];
-    render(<Harness onDrop={(names) => seen.push(names)} />);
+    renderDropzone(<Harness onDrop={(names) => seen.push(names)} />);
     const input = screen.getByTestId('export-file-input') as HTMLInputElement;
     expect(input.disabled).toBe(false);
     const file = new File(['{"messages":[]}'], 'chat.json', { type: 'application/json' });
@@ -53,7 +59,7 @@ describe('browser-only export picker', () => {
 
   it('keeps a failed read on the page and retries from the button', () => {
     const retry = vi.fn();
-    render(
+    renderDropzone(
       <ExportDropzone
         isDragActive={false}
         stage="idle"

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { isSampleRead } from '../lib/archive/policy';
 import { parseConversationExport, validateUploadFile } from '../lib/conversationParser';
@@ -20,7 +20,7 @@ import { runLocalPass, type LocalReport } from '../lib/insights/localPass';
 import { caseDownloadName } from '../lib/insights/hydratePremium';
 import { caseDiff, conversationDelta, matchSavedCase, stampsFrom, stampsFromCase, stripChangedFacts } from '../lib/insights/livingCase';
 import { mergeCaseFiles, type CaseFile } from '../lib/insights/merge';
-import { combineExports, COMBINABLE_PROVIDERS, providerPortraits } from '../lib/insights/providerPortrait';
+import { combineExports, providerPortraits } from '../lib/insights/providerPortrait';
 import { parseExtraAllowlist } from '../lib/insights/proxyPolicy';
 import { catalogModel, defaultModel, providerPreset } from '../lib/insights/prices';
 import type { RunProgress } from '../lib/insights/runner';
@@ -867,18 +867,15 @@ const ReadPage: React.FC = () => {
   return (
     <div>
       {step === 'drop' && (
-        <div className="mx-auto max-w-3xl px-4 py-10">
-          <h1 className="font-display text-4xl sm:text-5xl">Drop one export, or several</h1>
-          <p className="mt-3 text-muted-foreground">Parsing runs in your browser. The raw export is never uploaded.</p>
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+          <h1 className="font-display text-4xl sm:text-5xl">Read your export</h1>
+          <p className="mt-2 text-muted-foreground">Runs in your browser. Raw chats are never uploaded and no account is required.</p>
           {interrupted && (
             <p className="mt-4 rounded border border-primary/40 bg-highlight/50 px-4 py-3 text-sm text-foreground" data-testid="read-interrupted">
               The last read was interrupted before it finished. Start again when you are ready. A closed tab does not keep a half-finished read.
             </p>
           )}
-          <div className="mt-6 rounded border border-border bg-inset p-4 text-sm" data-testid="local-read-notice">
-            <p>{LOCAL_READ_NOTICE}</p>
-          </div>
-          <div className="mt-8">
+          <div className="mt-5">
             <ExportDropzone
               isDragActive={dropzone.isDragActive}
               stage={stage}
@@ -889,12 +886,8 @@ const ReadPage: React.FC = () => {
               inputProps={dropzone.getInputProps()}
             />
           </div>
-          <p className="mt-8 text-sm text-muted-foreground">Drop one export, or several at once. {COMBINABLE_PROVIDERS.join(', ')} can be combined into one case file. A file the parser does not recognize is refused with a reason. You can also add another export on the preview, before you choose a model.</p>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground" data-testid="local-read-notice">{LOCAL_READ_NOTICE}</p>
           <ExportChecklist />
-          <p className="mt-6 text-sm">
-            <Link to="/read?sample=1" className="text-primary underline">Or walk through a fake sample</Link>
-            <span className="text-muted-foreground"> The sample stays on this page.</span>
-          </p>
         </div>
       )}
 
@@ -1037,16 +1030,16 @@ const ReadPage: React.FC = () => {
           ask={{
             prices: { input: Number(setup.inputPrice) || catalogModel(setup.providerId, setup.modelId)?.input || 0, output: Number(setup.outputPrice) || catalogModel(setup.providerId, setup.modelId)?.output || 0 },
             budget: retryBudget(),
-            complete: (resolveSecret() || setup.providerId === 'demo') ? (request) => {
+            complete: new URLSearchParams(window.location.search).get('sample') === '1'
+              ? undefined
+              : resolveSecret() ? (request) => {
               const secret = resolveSecret();
-              const adapter = setup.providerId === 'demo'
-                ? createDemoAdapter({ latencyMs: 0 })
-                : createAdapter(setup.providerId, {
-                  apiKey: secret,
-                  model: setup.modelId,
-                  baseUrl: setup.baseUrl || preset.baseUrl,
-                  extraAllowlist: parseExtraAllowlist(import.meta.env.VITE_PROXY_ALLOWLIST),
-                });
+              const adapter = createAdapter(setup.providerId, {
+                apiKey: secret,
+                model: setup.modelId,
+                baseUrl: setup.baseUrl || preset.baseUrl,
+                extraAllowlist: parseExtraAllowlist(import.meta.env.VITE_PROXY_ALLOWLIST),
+              });
               return adapter.complete(request);
             } : undefined,
           }}

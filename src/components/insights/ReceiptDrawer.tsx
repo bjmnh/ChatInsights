@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import { formatFiledDate } from '../../lib/insights/hydratePremium';
-import { ATTACH_MISMATCH, locateQuote, RECEIPT_CHAT_MISSING, RECEIPT_MISSING } from '../../lib/insights/receipts';
+import { ATTACH_MISMATCH, locateCitation, RECEIPT_CHAT_MISSING, RECEIPT_MISSING } from '../../lib/insights/receipts';
 
 function Marked({ text, start, end }: { text: string; start?: number; end?: number }) {
   if (start == null || end == null || end <= start) return <>{text}</>;
@@ -18,16 +18,17 @@ function Marked({ text, start, end }: { text: string; start?: number; end?: numb
 const ReceiptDrawer: React.FC<{
   conversationId: string | null;
   quote: string | null;
+  label?: string | null;
   conversations: NormalizedConversation[];
   onClose: () => void;
   onAttach?: (file: File) => void;
   attachError?: string;
-}> = ({ conversationId, quote, conversations, onClose, onAttach, attachError }) => {
+}> = ({ conversationId, quote, label, conversations, onClose, onAttach, attachError }) => {
   const hitRef = useRef<HTMLDivElement>(null);
   const conversation = conversations.find((item) => item.id === conversationId) ?? null;
-  const hit = conversation ? locateQuote(conversation.messages, quote) : null;
+  const hit = conversation ? locateCitation(conversation.messages, quote, [label]) : null;
   useEffect(() => {
-    hitRef.current?.scrollIntoView({ block: 'center' });
+    hitRef.current?.scrollIntoView?.({ block: 'center' });
   }, [conversationId, hit?.messageIndex]);
   useEffect(() => {
     if (!conversationId) return;
@@ -91,7 +92,7 @@ const ReceiptDrawer: React.FC<{
                 </div>
               );
             })}
-            {quote && !hit && (
+            {(quote || label) && !hit && (
               <p className="text-sm text-muted-foreground">The supporting quote was not found word for word in this chat.</p>
             )}
           </div>

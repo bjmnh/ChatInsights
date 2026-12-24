@@ -6,7 +6,7 @@ import { caseChatDates, defaultSpineChoice, monthSpine, spineChoices, type Spine
 const CaseTimeline: React.FC<{
   caseFile: CaseFile;
   conversations: NormalizedConversation[];
-  onOpen: (id: string, quote: string | null) => void;
+  onOpen: (id: string, quote: string | null, label?: string | null) => void;
 }> = ({ caseFile, conversations, onOpen }) => {
   const choices = useMemo(() => spineChoices(caseFile), [caseFile]);
   const dates = useMemo(() => caseChatDates(caseFile, conversations), [caseFile, conversations]);
@@ -50,7 +50,7 @@ const CaseTimeline: React.FC<{
                     key={`${month}-${dot.label}`}
                     type="button"
                     className="rounded-sm border border-border px-3 py-1 text-left text-xs text-foreground"
-                    onClick={() => dot.ev[0] && onOpen(dot.ev[0], dot.quote)}
+                    onClick={() => dot.ev[0] && onOpen(dot.ev[0], dot.quote, dot.label)}
                   >
                     {dot.label}
                   </button>

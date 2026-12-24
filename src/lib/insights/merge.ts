@@ -172,24 +172,23 @@ export function reportStatus(file: CaseFile): { badge: string; detail: string } 
   const read = file.coverage.read;
   const total = file.coverage.conversations;
   const unread = Math.max(0, total - read);
-  const counts = `Read ${read} of ${total} conversation${total === 1 ? '' : 's'}.`;
+  const reviewed = `${read} of ${total} conversation${total === 1 ? '' : 's'} reviewed`;
   if (!isComplete(file)) {
-    return { badge: 'Partial report', detail: `${counts} ${plainPartialDetail(file)}` };
+    return { badge: 'Partial report', detail: `${reviewed} · ${plainPartialDetail(file)}` };
   }
   if (unread > 0 && file.model.depth === 'standard') {
-    const noun = unread === 1 ? '1 conversation was not flagged' : `${unread} conversations were not flagged`;
-    return { badge: 'Complete report', detail: `${counts} ${noun}, so Standard left ${unread === 1 ? 'it' : 'them'} unread. The chats this depth did send were read.` };
+    return { badge: 'Complete report', detail: `${reviewed} · ${unread} skipped in Standard mode` };
   }
   if (unread > 0 && file.model.depth === 'quick') {
     return {
       badge: `Quick scan, ${read} of ${total}`,
-      detail: `${counts} Quick scan only sent a sample, so the rest were not read.`,
+      detail: `${reviewed} · ${unread} skipped in Quick scan`,
     };
   }
   if (unread > 0) {
-    return { badge: 'Complete report', detail: `${counts} The rest were not read.` };
+    return { badge: 'Complete report', detail: `${reviewed} · ${unread} not read` };
   }
-  return { badge: 'Complete report', detail: counts };
+  return { badge: 'Complete report', detail: reviewed };
 }
 
 /** The badge on screen. A fake sample is never labeled like a finished personal read. */
@@ -422,15 +421,31 @@ function groupByValue(facts: Fact[]): Fact[][] {
   return [...map.values()];
 }
 
-function localCited(value: string, ev: string[], newest: string | null): Cited {
+function quoteInConversations(conversations: NormalizedConversation[], ev: string[], label: string): string | null {
+  const needle = label.trim();
+  if (needle.length < 2) return null;
+  const byId = new Map(conversations.map((conversation) => [conversation.id, conversation]));
+  const pattern = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+  for (const id of ev) {
+    const conversation = byId.get(id);
+    if (!conversation) continue;
+    for (const message of conversation.messages) {
+      const match = pattern.exec(message.text);
+      if (match?.[0]) return match[0];
+    }
+  }
+  return null;
+}
+
+function localCited(value: string, ev: string[], newest: string | null, quote: string | null = null): Cited {
   return {
     v: value,
-    conf: computeConfidence({ support: Math.max(1, ev.length), corroborated: true, recent: recentEnough(newest, newest), hasQuote: false }),
+    conf: computeConfidence({ support: Math.max(1, ev.length), corroborated: true, recent: recentEnough(newest, newest), hasQuote: Boolean(quote) }),
     ev,
     src: 'local',
     first: null,
     last: null,
-    quote: null,
+    quote,
   };
 }
 
@@ -512,8 +527,9 @@ export function buildCaseFile(input: {
     if (aiNames.has(name)) continue;
     localIndex += 1;
     const display = input.local.conversations.flatMap((item) => item.people).find((person) => norm(person) === name) ?? name;
+    const localEv = [...new Set(ev)];
     peopleLocalOnly.push({
-      ...localCited(display, [...new Set(ev)], input.local.lastAt),
+      ...localCited(display, localEv, input.local.lastAt, quoteInConversations(input.conversations, localEv, display)),
       id: `p${localIndex}`,
       name: display,
       relationship: null,

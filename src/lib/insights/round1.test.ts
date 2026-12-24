@@ -6,7 +6,7 @@ import { combineLedgers, ledgerLine, ledgerStoresSecret } from './ledger.ts';
 import { localReportView } from './localReport.ts';
 import { runLocalPass } from './localPass.ts';
 import { mergeCaseFiles } from './merge.ts';
-import { attachResult, locateQuote } from './receipts.ts';
+import { attachResult, locateCitation, locateQuote } from './receipts.ts';
 import { exportFingerprint } from './saveReport.ts';
 import { runRead } from './runner.ts';
 
@@ -38,6 +38,18 @@ describe('click-through receipts', () => {
     );
     expect(fuzzy?.messageIndex).toBe(1);
     expect(locateQuote(messages, 'no such sentence exists here at all')).toBeNull();
+  });
+
+  it('falls back to a whole-word entity label when the quote is missing or does not match', () => {
+    const messages = [
+      { text: 'Help me plan a weekend. My sister Dana turns 30 in May and I want to take her to Flagstaff.' },
+      { text: 'Flagstaff in May is a good window.' },
+    ];
+    expect(locateCitation(messages, null, ['Dana'])).toMatchObject({ messageIndex: 0 });
+    expect(locateCitation(messages, 'this quote is not in the chat', ['Dana · sister'])).toMatchObject({ messageIndex: 0 });
+    const hit = locateCitation(messages, null, ['Dana']);
+    expect(messages[0].text.slice(hit!.start, hit!.end)).toBe('Dana');
+    expect(locateCitation(messages, null, ['Nobody'])).toBeNull();
   });
 
   it('matches a re-attached export by fingerprint and keeps the conversation id on the chip', async () => {

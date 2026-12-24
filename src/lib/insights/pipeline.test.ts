@@ -912,7 +912,7 @@ describe('budget cap and partial reports', () => {
     expect(needsWriteUpRetry(succeeded)).toBe(false);
     expect(reportStatus(succeeded).badge).toBe(`Quick scan, ${succeeded.coverage.read} of ${succeeded.coverage.conversations}`);
     expect(reportStatus(succeeded).badge).not.toBe('Partial report');
-    expect(reportStatus(succeeded).detail).toMatch(/sample/);
+    expect(reportStatus(succeeded).detail).toMatch(/skipped in Quick scan/);
     expect(persistenceFields(succeeded).partial).toBe(false);
     const failed = await runRead({
       conversations,
@@ -1060,6 +1060,7 @@ describe('demo pipeline', () => {
     expect(standard.chosenIds).toEqual(expect.arrayContaining(['c_sister', 'c_work', 'c_money', 'c_health', 'c_pii', 'c_worry', 'c_distress']));
     expect(standard.chosenIds).not.toContain('c_trivial');
     expect(result.people.some((person) => person.name === 'Dana')).toBe(true);
+    expect(result.people.find((person) => person.name === 'Dana')?.quote).toMatch(/Dana/);
     expect(result.subject.location?.v).toMatch(/Phoenix/);
     expect(result.decisions.some((item) => /rent/i.test(item.v))).toBe(true);
     expect(result.supportNote).toBeUndefined();
@@ -1133,7 +1134,8 @@ describe('demo pipeline', () => {
       sleep: async () => undefined,
     });
     expect(reportStatus(standardFile).badge).toBe('Complete report');
-    expect(reportStatus(standardFile).detail).toMatch(/not flagged/);
+    expect(reportStatus(standardFile).detail).toMatch(/skipped in Standard mode/);
+    expect(reportStatus(standardFile).detail).toMatch(/conversations reviewed/);
     expect(reportSubtitle(standardFile)).toBe(`Standard read · ${standardFile.coverage.read} of ${standardFile.coverage.conversations} conversations reviewed · Sample analysis`);
     expect(reportSubtitle(standardFile)).not.toMatch(/unflagged chats were not sent|Demo extractor/);
     expect(cardCitationCount(standardFile, 'people')).toBeGreaterThan(0);
@@ -1181,7 +1183,7 @@ describe('demo pipeline', () => {
     expect(reportStatus(quickFile).badge).toBe(`Quick scan, ${quickFile.coverage.read} of ${quickFile.coverage.conversations}`);
     expect(reportStatus(quickFile).badge).not.toBe('Partial report');
     expect(reportStatus(quickFile).badge).not.toBe('Complete report');
-    expect(reportStatus(quickFile).detail).toMatch(/sample/);
+    expect(reportStatus(quickFile).detail).toMatch(/skipped in Quick scan/);
     expect(persistenceFields(quickFile).partial).toBe(false);
     expect(reportStatus(quickFile).badge).not.toBe(reportStatus(result).badge);
     expect(standardFile.cardStatus.stranger).toBe('ready');

@@ -3,6 +3,13 @@ import { Link } from 'react-router-dom';
 import DonateLink from '../components/insights/DonateLink';
 import { Button } from '../components/ui/button';
 
+const EXPORT_GUIDES = [
+  ['/chatgpt', 'ChatGPT'],
+  ['/claude', 'Claude'],
+  ['/gemini', 'Gemini'],
+  ['/grok', 'Grok'],
+] as const;
+
 const HomePage: React.FC = () => {
   return (
     <div data-testid="landing">
@@ -24,14 +31,33 @@ const HomePage: React.FC = () => {
             </Button>
           </div>
           <p className="mt-4 max-w-xl text-sm text-muted-foreground">
-            On a cheap model, a standard pass over a typical history is often well under a dollar, billed by your provider.
+            Local stats and search are free with no key. Optional AI passes use your own key—usually well under $1 on a fast model.
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Export guides:{' '}
+            {EXPORT_GUIDES.map(([href, label], index) => (
+              <React.Fragment key={href}>
+                {index > 0 ? ' · ' : null}
+                <Link to={href} className="text-foreground underline">{label}</Link>
+              </React.Fragment>
+            ))}
           </p>
         </div>
         <aside className="rounded-sm border border-border bg-surface p-6 text-ink sm:p-8">
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Sample excerpt</p>
           <p className="mt-6 font-display text-3xl leading-tight">You mention Dana in 41 conversations, and you call her your sister twice.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {['Conversation 14 · Birthday trip', 'Conversation 31 · Holiday plans'].map((label) => (
+              <span
+                key={label}
+                className="rounded-sm border border-border bg-inset px-2 py-1 font-mono text-[11px] tracking-[0.04em] text-muted-foreground"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
           <p className="mt-4 text-sm leading-relaxed">
-            Every claim in a real report points at the conversations it came from. If a depth did not search a card, the card says so.
+            Every claim links straight back to the exact chat it came from.
           </p>
         </aside>
       </section>
@@ -41,7 +67,7 @@ const HomePage: React.FC = () => {
           {[
             ['1. Drop the export', 'The file stays in your browser. Parsing and a local pass show writing stats before any model call.'],
             ['2. Read the free local report', 'Local stats and search run free, with no API key. Bring a key when you want the deeper AI cards. You still see tokens, approximate cost, and time before anything is sent.'],
-            ['3. Read the case file', 'Cards fill from a fixed schema. Share the card, download the JSON, or save it to an account if you want. The key is not saved with it.'],
+            ['3. Read the case file', 'Every finding cites the exact chats it came from. Share a redacted card, export Markdown or JSON, or save it to an account.'],
           ].map(([title, body]) => (
             <div key={title}>
               <h2 className="font-display text-3xl">{title}</h2>

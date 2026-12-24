@@ -98,7 +98,7 @@ const AskPanel: React.FC<{
     }
   };
   return (
-    <section id="ask" className="mb-12 rounded border border-border bg-card p-5" data-testid="ask-panel">
+    <section id="ask" className="mb-12 scroll-mt-24 rounded border border-border bg-card p-5" data-testid="ask-panel">
       <h2 className="font-display text-3xl text-foreground">Ask the case file</h2>
       <p className="mt-2 text-sm text-muted-foreground">Answers use the facts in this file. A question that the file cannot support comes back as “{NOT_IN_CASE_FILE}”.</p>
       <label className="mt-4 block text-sm text-foreground">

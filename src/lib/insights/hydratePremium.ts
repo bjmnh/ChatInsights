@@ -243,11 +243,8 @@ export function reportSubtitle(file: CaseFile): string {
       : file.model.depth === 'forensic'
         ? 'Forensic read'
         : 'Standard read';
-  const model = file.model.id === 'demo-extractor' ? 'Demo extractor' : file.model.id;
-  const unread = Math.max(0, file.coverage.conversations - file.coverage.read);
-  const scope = file.model.depth === 'standard' && unread > 0
-    ? `${file.coverage.read} of ${file.coverage.conversations} conversations (unflagged chats were not sent)`
-    : `${file.coverage.read} of ${file.coverage.conversations} conversations`;
+  const model = file.model.id === 'demo-extractor' ? 'Sample analysis' : file.model.id;
+  const scope = `${file.coverage.read} of ${file.coverage.conversations} conversations reviewed`;
   return `${depth} · ${scope} · ${model}`;
 }
 
@@ -266,9 +263,9 @@ export function caseDownloadName(filename: string | null | undefined): string {
 }
 
 export function filedStamp(file: CaseFile): string {
-  const analyst = file.model.id === 'demo-extractor' ? 'Demo extractor' : file.model.id;
   const filed = formatFiledDate(file.filedAt) || 'undated';
-  return `Filed: ${filed} · Analyst: ${analyst}`;
+  if (file.model.id === 'demo-extractor') return `Filed: ${filed} · Sample analysis`;
+  return `Filed: ${filed} · Analyst: ${file.model.id}`;
 }
 
 const REASON_LINE: Record<string, string> = {
@@ -339,6 +336,54 @@ export function cardPreviews(file: CaseFile, hydrated: PremiumReportShape): Reco
       ? gap('mind')
       : pick(file.worries[0]?.v, file.beliefs[0]?.v) || gap('mind'),
   };
+}
+
+function uniqueCitationCount(ids: Array<string | null | undefined>): number {
+  return new Set(ids.filter((id): id is string => Boolean(id?.trim()))).size;
+}
+
+function citedIds(items: Array<{ ev?: string[] } | undefined>): string[] {
+  return items.flatMap((item) => item?.ev ?? []);
+}
+
+export function cardCitationCount(file: CaseFile, id: string): number {
+  switch (id) {
+    case 'fbi':
+      return uniqueCitationCount([
+        ...file.narrative.ev,
+        ...citedIds(file.interests),
+        ...citedIds(file.people),
+        ...citedIds([file.subject.nameGuess, file.subject.location, file.subject.occupation, file.subject.languages]),
+      ]);
+    case 'linguistic':
+      return uniqueCitationCount(citedIds(file.interests));
+    case 'top5':
+      return uniqueCitationCount(file.notable.map((item) => item.id));
+    case 'reality':
+    case 'mirror':
+      return uniqueCitationCount(file.narrative.ev);
+    case 'pii':
+      return uniqueCitationCount(file.exposure.ev);
+    case 'doppelganger':
+      return uniqueCitationCount([...file.narrative.ev, ...citedIds(file.interests)]);
+    case 'people':
+      return uniqueCitationCount(citedIds(file.people));
+    case 'places':
+      return uniqueCitationCount([...citedIds(file.places), ...citedIds(file.orgs)]);
+    case 'timeline':
+      return uniqueCitationCount([...citedIds(file.timeline), ...citedIds(file.projects)]);
+    case 'decisions':
+      return uniqueCitationCount([
+        ...citedIds(file.decisions),
+        ...file.decisions.flatMap((item) => item.reversed?.ev ?? []),
+      ]);
+    case 'loops':
+      return uniqueCitationCount(citedIds(file.open_loops));
+    case 'mind':
+      return uniqueCitationCount([...citedIds(file.worries), ...citedIds(file.beliefs)]);
+    default:
+      return 0;
+  }
 }
 
 function prose(value: string | undefined): string | undefined {

@@ -17,7 +17,7 @@ import {
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import { cardStateLabel } from '../../lib/insights/depth';
 import type { CardId } from '../../lib/insights/depth';
-import { cardPreviews, EMPTY_IN_CHATS, EMPTY_RECORD, emptyCardCopy, filedStamp, hydratePremiumReport, publicSubjectName, reportSubtitle, sentenceCase, sourceChips, type PremiumReportShape } from '../../lib/insights/hydratePremium';
+import { cardCitationCount, cardPreviews, EMPTY_IN_CHATS, EMPTY_RECORD, emptyCardCopy, filedStamp, hydratePremiumReport, publicSubjectName, reportSubtitle, sentenceCase, sourceChips, type PremiumReportShape } from '../../lib/insights/hydratePremium';
 import { journalEntries } from '../../lib/insights/journal';
 import { savedCostLabel } from '../../lib/insights/ledger';
 import { providerLabel } from '../../lib/insights/providerPortrait';
@@ -68,15 +68,16 @@ const ORIGINAL: Array<{
   hoverBorder: string;
   badgeClass: string;
   dossier: string;
+  openLabel: string;
   key: keyof PremiumReportShape;
 }> = [
-  { id: 'fbi', card: 'file', title: 'Digital Behavioral Analysis', dossier: 'Behavioral Profile', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border', key: 'fbiReport' },
-  { id: 'linguistic', card: 'style', title: 'Linguistic Fingerprint', dossier: 'Language Trace', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-primary border-border', key: 'linguisticFingerprint' },
-  { id: 'top5', card: 'notable', title: 'Most Fascinating Conversations', dossier: 'Priority Threads', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'topInterestingConversations' },
-  { id: 'reality', card: 'stranger', title: 'Reality TV Persona', dossier: 'Subject Archetype', icon: Tv, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-primary/20 text-primary border-border', key: 'realityTVPersona' },
-  { id: 'mirror', card: 'stranger', title: 'The Unfiltered Mirror', dossier: 'Psychological Assessment', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-foreground border-border', key: 'unfilteredMirror' },
-  { id: 'pii', card: 'sensitive', title: 'PII Safety Compass', dossier: 'Sensitive Holdings', icon: Shield, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'piiSafetyCompass' },
-  { id: 'doppelganger', card: 'usage', title: 'Digital Doppelgänger', dossier: 'Cover Identity', icon: Globe, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'digitalDoppelganger' },
+  { id: 'fbi', card: 'file', title: 'Digital Behavioral Analysis', dossier: 'Behavioral Profile', openLabel: 'Read profile', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border', key: 'fbiReport' },
+  { id: 'linguistic', card: 'style', title: 'Linguistic Fingerprint', dossier: 'Language Trace', openLabel: 'Read trace', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-primary border-border', key: 'linguisticFingerprint' },
+  { id: 'top5', card: 'notable', title: 'Most Fascinating Conversations', dossier: 'Priority Threads', openLabel: 'View threads', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'topInterestingConversations' },
+  { id: 'reality', card: 'stranger', title: 'Reality TV Persona', dossier: 'Subject Archetype', openLabel: 'Read archetype', icon: Tv, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-primary/20 text-primary border-border', key: 'realityTVPersona' },
+  { id: 'mirror', card: 'stranger', title: 'The Unfiltered Mirror', dossier: 'Psychological Assessment', openLabel: 'Read assessment', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-foreground border-border', key: 'unfilteredMirror' },
+  { id: 'pii', card: 'sensitive', title: 'PII Safety Compass', dossier: 'Sensitive Holdings', openLabel: 'Check exposure', icon: Shield, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'piiSafetyCompass' },
+  { id: 'doppelganger', card: 'usage', title: 'Digital Doppelgänger', dossier: 'Cover Identity', openLabel: 'Open card', icon: Globe, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'digitalDoppelganger' },
 ];
 
 const EXTRA: Array<{
@@ -90,13 +91,14 @@ const EXTRA: Array<{
   hoverBorder: string;
   badgeClass: string;
   dossier: string;
+  openLabel: string;
 }> = [
-  { id: 'people', title: 'People in your chats', dossier: 'Known Associates', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border' },
-  { id: 'places', title: 'Places and organizations', dossier: 'Known Locations', icon: MapPin, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
-  { id: 'timeline', title: 'Your timeline', dossier: 'Chronology', icon: Calendar, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-muted-foreground border-border' },
-  { id: 'decisions', title: 'Decisions and changes of mind', dossier: 'Decisions on File', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-muted-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-highlight/50 text-primary border-border' },
-  { id: 'loops', title: 'Questions you haven’t settled', dossier: 'Open Inquiries', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
-  { id: 'mind', title: 'What’s been on your mind', dossier: 'Psychological Notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-foreground border-border' },
+  { id: 'people', title: 'People in your chats', dossier: 'Known Associates', openLabel: 'View people', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border' },
+  { id: 'places', title: 'Places and organizations', dossier: 'Known Locations', openLabel: 'View places', icon: MapPin, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
+  { id: 'timeline', title: 'Your timeline', dossier: 'Chronology', openLabel: 'View timeline', icon: Calendar, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-muted-foreground border-border' },
+  { id: 'decisions', title: 'Decisions and changes of mind', dossier: 'Decisions on File', openLabel: 'View decisions', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-muted-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-highlight/50 text-primary border-border' },
+  { id: 'loops', title: 'Questions you haven’t settled', dossier: 'Open Inquiries', openLabel: 'View questions', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
+  { id: 'mind', title: 'What’s been on your mind', dossier: 'Psychological Notes', openLabel: 'Read notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-foreground border-border' },
 ];
 
 function FactBlock({ item, titles, order, onOpen }: { item: Cited; titles: Map<string, string>; order: Map<string, number>; onOpen?: (id: string, quote: string | null) => void }) {
@@ -225,6 +227,7 @@ const ReportView: React.FC<{
   const hydrated = useMemo(() => hydratePremiumReport(caseFile, titles), [caseFile, titles]);
   const previews = useMemo(() => cardPreviews(caseFile, hydrated), [caseFile, hydrated]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [activeSection, setActiveSection] = useState('cards');
   const [receipt, setReceipt] = useState<{ id: string; quote: string | null } | null>(null);
   const openReceipt = (id: string, quote: string | null) => setReceipt({ id, quote });
   const status = reportStatus(caseFile);
@@ -259,6 +262,35 @@ const ReportView: React.FC<{
     detailRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [viewerIndex]);
+
+  useEffect(() => {
+    if (viewerIndex != null) return;
+    const root = reportRef.current;
+    if (!root) return;
+    const sectionIds = ['cards', 'decisions', 'timelines', 'search', 'ask'];
+    const updateActive = () => {
+      const rootTop = root.getBoundingClientRect().top;
+      const atBottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 32;
+      if (atBottom) {
+        const lastVisible = [...sectionIds].reverse().find((id) => root.querySelector(`#${id}`));
+        if (lastVisible) {
+          setActiveSection(lastVisible);
+          return;
+        }
+      }
+      const marker = Math.min(180, Math.round(root.clientHeight * 0.28));
+      let current = sectionIds[0];
+      for (const id of sectionIds) {
+        const node = root.querySelector(`#${id}`);
+        if (!(node instanceof HTMLElement)) continue;
+        if (node.getBoundingClientRect().top - rootTop <= marker) current = id;
+      }
+      setActiveSection(current);
+    };
+    updateActive();
+    root.addEventListener('scroll', updateActive, { passive: true });
+    return () => root.removeEventListener('scroll', updateActive);
+  }, [viewerIndex, caseFile]);
 
   const moveViewer = (delta: number) => {
     setViewerIndex((current) => {
@@ -296,13 +328,14 @@ const ReportView: React.FC<{
   };
 
   const jumpTo = (id: string) => {
+    setActiveSection(id);
     reportRef.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return frame(
-    <div ref={reportRef} data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-10 pt-4">
+    <div ref={reportRef} data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-10">
       <div className="relative mx-auto max-w-6xl px-4 py-6">
-        <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-8 border-y border-border py-5">
+        <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="border-y border-border py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
@@ -319,71 +352,81 @@ const ReportView: React.FC<{
               {badge}
             </Badge>
           </div>
-          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Case file sections">
-            {[
-              ['#cards', 'Cards'],
-              ['#decisions', 'Decisions'],
-              ['#timelines', 'Timelines'],
-              ['#search', 'Search'],
-              ['#ask', 'Ask'],
-            ].map(([href, label]) => (
+        </motion.header>
+        <nav className="sticky top-0 z-30 -mx-4 mb-8 flex flex-wrap gap-2 border-b border-border bg-background px-4 py-3" aria-label="Case file sections">
+          {[
+            ['cards', 'Cards'],
+            ['decisions', 'Decisions'],
+            ['timelines', 'Timelines'],
+            ['search', 'Search'],
+            ['ask', 'Ask'],
+          ].map(([id, label]) => {
+            const active = activeSection === id;
+            return (
               <button
-                key={href}
+                key={id}
                 type="button"
-                onClick={() => jumpTo(href.slice(1))}
-                className="rounded-sm border border-border bg-surface px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:border-primary hover:text-foreground"
+                aria-current={active ? 'true' : undefined}
+                onClick={() => jumpTo(id)}
+                className={active
+                  ? 'rounded-sm border border-primary bg-primary px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-foreground'
+                  : 'rounded-sm border border-border bg-surface px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:border-primary hover:text-foreground'}
               >
                 {label}
               </button>
-            ))}
-          </nav>
-        </motion.header>
-
-        <div className="mb-8 flex flex-wrap items-center gap-2">
-          {onClose && (
-            <Button variant="outline" onClick={onClose} className="border-border text-foreground hover:bg-inset">Close</Button>
-          )}
-          <div className="inline-flex">
-            <Button onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="rounded-r-none">
-              Share card
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button aria-label="Share card options" className="rounded-l-none border-l border-primary-foreground/30 px-2">
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }}>
-                  Share card
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={downloadSharePng}>
-                  Download PNG
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <Button variant="ghost" size="sm" onClick={onDownload} className="text-muted-foreground hover:text-foreground">JSON</Button>
-          <Button variant="ghost" size="sm" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="text-muted-foreground hover:text-foreground">Markdown</Button>
-          {onSave && !demo && (
-            <Button variant="outline" onClick={() => {
-              Promise.resolve(onSave()).then(() => {
-                setSavedLabel(caseFile.coverage.partial ? 'Update saved copy' : 'Saved');
-              }).catch(() => undefined);
-            }} className="border-border text-foreground hover:bg-inset">{savedLabel}</Button>
-          )}
-          {(() => {
-            const retryLabel = retryActionLabel(caseFile);
-            const retryClick = retryLabel === 'Clear cap and continue'
-              ? onContinue
-              : retryLabel === 'Retry unread conversations'
-                ? onRetryUnread
-                : onRetryWriteUp;
-            if (!retryLabel || !retryClick) return null;
-            return (
-              <Button variant="outline" onClick={retryClick} className="border-border text-foreground hover:bg-inset">{retryLabel}</Button>
             );
-          })()}
+          })}
+        </nav>
+
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center">
+            {onClose && (
+              <Button variant="outline" onClick={onClose} className="border-border text-foreground hover:bg-inset">Close</Button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="inline-flex">
+              <Button onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="rounded-r-none">
+                Share card
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button aria-label="More share options" className="rounded-l-none border-l border-primary-foreground/30 px-2">
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }}>
+                    Share card
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={downloadSharePng}>
+                    Download PNG
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <Button variant="ghost" size="sm" onClick={onDownload} className="text-muted-foreground hover:text-foreground">JSON</Button>
+            <Button variant="ghost" size="sm" onClick={() => downloadText(markdownName(caseFile), 'text/markdown', markdownFor(caseFile, conversations))} className="text-muted-foreground hover:text-foreground">Markdown</Button>
+            {onSave && !demo && (
+              <Button variant="outline" onClick={() => {
+                Promise.resolve(onSave()).then(() => {
+                  setSavedLabel(caseFile.coverage.partial ? 'Update saved copy' : 'Saved');
+                }).catch(() => undefined);
+              }} className="border-border text-foreground hover:bg-inset">{savedLabel}</Button>
+            )}
+            {(() => {
+              const retryLabel = retryActionLabel(caseFile);
+              const retryClick = retryLabel === 'Clear cap and continue'
+                ? onContinue
+                : retryLabel === 'Retry unread conversations'
+                  ? onRetryUnread
+                  : onRetryWriteUp;
+              if (!retryLabel || !retryClick) return null;
+              return (
+                <Button variant="outline" onClick={retryClick} className="border-border text-foreground hover:bg-inset">{retryLabel}</Button>
+              );
+            })()}
+          </div>
         </div>
 
         {retryNote && (
@@ -404,7 +447,7 @@ const ReportView: React.FC<{
         )}
         {saveMessage && <p className="mb-6 text-sm text-muted-foreground">{saveMessage}</p>}
 
-        <div id="cards" className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div id="cards" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {ORIGINAL.map((insight, index) => {
             const state = caseFile.cardStatus[insight.card];
             const quiet = state === 'not-searched' || !hydrated[insight.key];
@@ -416,14 +459,12 @@ const ReportView: React.FC<{
                 subtitle={insight.title}
                 description={previews[insight.id]}
                 icon={insight.icon}
-                iconBg={insight.iconBg}
                 textColor={insight.textColor}
                 borderColor={insight.borderColor}
                 hoverBorder={insight.hoverBorder}
-                gradient={insight.gradient}
-                badgeClass={insight.badgeClass}
                 quiet={quiet}
-                badge={insight.id === 'fbi' ? `SUBJECT: ${codename}` : undefined}
+                citations={cardCitationCount(caseFile, insight.id)}
+                openLabel={insight.openLabel}
                 onClick={() => setViewerIndex(index)}
               />
             );
@@ -434,11 +475,11 @@ const ReportView: React.FC<{
           Click a card to open it. Cards this depth did not search stay on the grid and say so.
         </p>
 
-        <div id="decisions" className="mt-12">
+        <div id="decisions" className="mt-12 scroll-mt-24">
           <DecisionJournal file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {EXTRA.map((insight, index) => {
             const state = caseFile.cardStatus[insight.id];
             const quiet = state === 'not-searched';
@@ -450,13 +491,12 @@ const ReportView: React.FC<{
                 subtitle={insight.title}
                 description={previews[insight.id]}
                 icon={insight.icon}
-                iconBg={insight.iconBg}
                 textColor={insight.textColor}
                 borderColor={insight.borderColor}
                 hoverBorder={insight.hoverBorder}
-                gradient={insight.gradient}
-                badgeClass={insight.badgeClass}
                 quiet={quiet}
+                citations={cardCitationCount(caseFile, insight.id)}
+                openLabel={insight.openLabel}
                 onClick={() => setViewerIndex(ORIGINAL.length + index)}
               />
             );
@@ -466,7 +506,7 @@ const ReportView: React.FC<{
         <div className="mt-12">
           <ChangesSince file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
           <ProviderComparison file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
-          <div id="timelines">
+          <div id="timelines" className="scroll-mt-24">
             <CaseTimeline caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
             <LoopGraph caseFile={caseFile} onOpen={openReceipt} />
           </div>
@@ -684,29 +724,27 @@ function extraFacts(file: CaseFile, id: CardId): Cited[] {
 }
 
 function Tile({
-  index, title, subtitle, description, icon: Icon, iconBg, textColor, borderColor, hoverBorder, badgeClass, quiet, badge, onClick,
+  index, title, subtitle, description, icon: Icon, textColor, borderColor, hoverBorder, quiet, citations, openLabel, onClick,
 }: {
   index: number;
   title: string;
   subtitle: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
-  iconBg: string;
   textColor: string;
   borderColor: string;
   hoverBorder: string;
-  gradient: string;
-  badgeClass: string;
   quiet: boolean;
-  badge?: string;
+  citations: number;
+  openLabel: string;
   onClick: () => void;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 50 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 8) * 0.05, duration: 0.6 }}
-      whileHover={quiet ? undefined : { scale: 1.02, y: -8 }}
+      transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4 }}
+      whileHover={quiet ? undefined : { y: -4 }}
       role="button"
       tabIndex={0}
       aria-label={subtitle}
@@ -719,24 +757,26 @@ function Tile({
       className={`group rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${quiet ? 'cursor-default' : 'cursor-pointer'}`}
       onClick={onClick}
     >
-      <Card className={`relative h-full border bg-gradient-to-br from-surface to-card ${borderColor} ${quiet ? 'border-dashed opacity-80' : hoverBorder} shadow-lg backdrop-blur-sm transition duration-300 hover:shadow-2xl hover:shadow-none`}>
-        <CardHeader className="pb-4">
-          <div className={`mb-6 flex h-20 w-20 items-center justify-center rounded shadow-lg ${iconBg} ${quiet ? '' : 'transition-transform duration-300 group-hover:scale-110'}`}>
-            <Icon className={`h-10 w-10 ${textColor}`} />
+      <Card className={`relative h-full border bg-gradient-to-br from-surface to-card ${borderColor} ${quiet ? 'border-dashed opacity-80' : hoverBorder} shadow-sm transition duration-300 hover:shadow-md`}>
+        <CardHeader className="space-y-2 p-5 pb-3">
+          <div className="flex items-center gap-2">
+            <Icon className={`h-4 w-4 shrink-0 ${textColor}`} />
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{subtitle}</p>
           </div>
-          <CardTitle className="mb-1 font-display text-2xl tracking-tight text-foreground">{title}</CardTitle>
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{subtitle}</p>
-          {badge && (
-            <Badge variant="outline" className={`mb-4 w-fit ${badgeClass}`}>{badge}</Badge>
-          )}
+          <CardTitle className="font-display text-2xl tracking-tight text-foreground">{title}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="mb-6 text-base leading-relaxed text-muted-foreground">{description}</p>
-          <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-primary transition-transform duration-300 group-hover:scale-105">
-              Explore Insight
+        <CardContent className="px-5 pb-5">
+          <p className="mb-4 text-base leading-relaxed text-muted-foreground">{description}</p>
+          <div className="flex items-center justify-between gap-3">
+            {citations > 0 ? (
+              <span className="rounded-sm border border-border bg-inset px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                {citations} {citations === 1 ? 'source' : 'sources'}
+              </span>
+            ) : <span />}
+            <div className="flex items-center gap-1 text-sm font-medium text-primary">
+              {openLabel}
+              <ArrowRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground" />
             </div>
-            <ArrowRight className="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground" />
           </div>
         </CardContent>
       </Card>

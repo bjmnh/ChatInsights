@@ -354,7 +354,7 @@ const PremiumReportOverview: React.FC<{
                     </p>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center text-sm font-medium text-primary group-hover:scale-105 transition-transform duration-300">
-                        Explore Insight
+                        Open card
                       </div>
                       <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all duration-300" />
                     </div>

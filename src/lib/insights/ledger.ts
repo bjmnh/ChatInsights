@@ -66,8 +66,11 @@ export function ledgerStoresSecret(ledger: CostLedger): boolean {
   return false;
 }
 
+export const SAMPLE_DEMO_LEDGER = 'Sample demo · 0 AI calls';
+
 /** What a saved row should say. Files from before the ledger existed say so. */
-export function savedCostLabel(file: { ledger?: CostLedger | null } | null | undefined): string {
+export function savedCostLabel(file: { ledger?: CostLedger | null } | null | undefined, demo = false): string {
+  if (demo) return SAMPLE_DEMO_LEDGER;
   const ledger = file?.ledger;
   if (!ledger || typeof ledger.spentTokens !== 'number' || typeof ledger.estimateTokens !== 'number') return COST_NOT_RECORDED;
   return ledgerLine(ledger);

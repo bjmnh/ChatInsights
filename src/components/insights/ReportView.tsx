@@ -20,6 +20,7 @@ import type { CardId } from '../../lib/insights/depth';
 import { cardCitationCount, cardPreviews, EMPTY_IN_CHATS, EMPTY_RECORD, emptyCardCopy, filedStamp, hydratePremiumReport, publicSubjectName, reportSubtitle, sentenceCase, sourceChips, type PremiumReportShape } from '../../lib/insights/hydratePremium';
 import { journalEntries } from '../../lib/insights/journal';
 import { savedCostLabel } from '../../lib/insights/ledger';
+import { JUMP_SECTION_IDS, pickActiveJumpSection } from '../../lib/insights/jumpBar';
 import { providerLabel } from '../../lib/insights/providerPortrait';
 import { caseMarkdown, type FootnoteSource } from '../../lib/insights/shareExport';
 import { renderShareCardPng, shareCardFileName, shareOrDownloadCard, downloadBlob } from '../../lib/insights/shareCardPng';
@@ -101,7 +102,11 @@ const EXTRA: Array<{
   { id: 'mind', title: 'What’s been on your mind', dossier: 'Psychological Notes', openLabel: 'Read notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-foreground border-border' },
 ];
 
-function FactBlock({ item, titles, order, onOpen }: { item: Cited; titles: Map<string, string>; order: Map<string, number>; onOpen?: (id: string, quote: string | null) => void }) {
+function citationLabel(item: Cited): string {
+  return item.v.split('·')[0]?.trim() || item.v;
+}
+
+function FactBlock({ item, titles, order, onOpen }: { item: Cited; titles: Map<string, string>; order: Map<string, number>; onOpen?: (id: string, quote: string | null, label?: string | null) => void }) {
   const from = sourceChips(item.ev, titles, order);
   return (
     <div className="finding">
@@ -117,7 +122,7 @@ function FactBlock({ item, titles, order, onOpen }: { item: Cited; titles: Map<s
       {from.length > 0 && (
         <div className="text-muted-foreground">
           <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em]">Source</p>
-          <EvidenceChips sources={from} onOpen={onOpen ? (id) => onOpen(id, item.quote) : undefined} />
+          <EvidenceChips sources={from} onOpen={onOpen ? (id) => onOpen(id, item.quote, citationLabel(item)) : undefined} />
         </div>
       )}
     </div>
@@ -152,7 +157,7 @@ function originalSlide(id: OriginalId, hydrated: PremiumReportShape, file: CaseF
   return blank();
 }
 
-function extraSlide(file: CaseFile, insight: (typeof EXTRA)[number], titles: Map<string, string>, order: Map<string, number>, onOpen?: (id: string, quote: string | null) => void): React.ReactNode {
+function extraSlide(file: CaseFile, insight: (typeof EXTRA)[number], titles: Map<string, string>, order: Map<string, number>, onOpen?: (id: string, quote: string | null, label?: string | null) => void): React.ReactNode {
   const state = file.cardStatus[insight.id];
   const blocks = extraFacts(file, insight.id).filter((item) => item.v.trim());
   const empty = state === 'not-searched' || blocks.length === 0;
@@ -228,8 +233,8 @@ const ReportView: React.FC<{
   const previews = useMemo(() => cardPreviews(caseFile, hydrated), [caseFile, hydrated]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState('cards');
-  const [receipt, setReceipt] = useState<{ id: string; quote: string | null } | null>(null);
-  const openReceipt = (id: string, quote: string | null) => setReceipt({ id, quote });
+  const [receipt, setReceipt] = useState<{ id: string; quote: string | null; label: string | null } | null>(null);
+  const openReceipt = (id: string, quote: string | null, label?: string | null) => setReceipt({ id, quote, label: label ?? null });
   const status = reportStatus(caseFile);
   const badge = displayBadge(caseFile, Boolean(demo));
   const detailRef = useRef<HTMLDivElement>(null);
@@ -245,6 +250,7 @@ const ReportView: React.FC<{
       <ReceiptDrawer
         conversationId={receipt?.id ?? null}
         quote={receipt?.quote ?? null}
+        label={receipt?.label ?? null}
         conversations={conversations}
         onClose={() => setReceipt(null)}
         onAttach={onAttachExport}
@@ -267,25 +273,23 @@ const ReportView: React.FC<{
     if (viewerIndex != null) return;
     const root = reportRef.current;
     if (!root) return;
-    const sectionIds = ['cards', 'decisions', 'timelines', 'search', 'ask'];
+    const sectionIds = JUMP_SECTION_IDS.filter((id) => root.querySelector(`#${id}`));
     const updateActive = () => {
       const rootTop = root.getBoundingClientRect().top;
-      const atBottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 32;
-      if (atBottom) {
-        const lastVisible = [...sectionIds].reverse().find((id) => root.querySelector(`#${id}`));
-        if (lastVisible) {
-          setActiveSection(lastVisible);
-          return;
-        }
-      }
-      const marker = Math.min(180, Math.round(root.clientHeight * 0.28));
-      let current = sectionIds[0];
-      for (const id of sectionIds) {
+      const atBottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 48;
+      const nav = root.querySelector('nav[aria-label="Case file sections"]');
+      const marker = (nav instanceof HTMLElement ? nav.getBoundingClientRect().height : 56) + 24;
+      const tops = sectionIds.map((id) => {
         const node = root.querySelector(`#${id}`);
-        if (!(node instanceof HTMLElement)) continue;
-        if (node.getBoundingClientRect().top - rootTop <= marker) current = id;
-      }
-      setActiveSection(current);
+        return node instanceof HTMLElement ? Math.round(node.getBoundingClientRect().top - rootTop) : Number.POSITIVE_INFINITY;
+      });
+      setActiveSection(pickActiveJumpSection({
+        ids: sectionIds,
+        tops,
+        marker,
+        atBottom,
+        viewportHeight: root.clientHeight,
+      }));
     };
     updateActive();
     root.addEventListener('scroll', updateActive, { passive: true });
@@ -329,11 +333,17 @@ const ReportView: React.FC<{
 
   const jumpTo = (id: string) => {
     setActiveSection(id);
-    reportRef.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const root = reportRef.current;
+    const node = root?.querySelector(`#${id}`);
+    if (!root || !(node instanceof HTMLElement)) return;
+    const nav = root.querySelector('nav[aria-label="Case file sections"]');
+    const offset = (nav instanceof HTMLElement ? nav.getBoundingClientRect().height : 56) + 16;
+    const top = root.scrollTop + (node.getBoundingClientRect().top - root.getBoundingClientRect().top) - offset;
+    root.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   };
 
   return frame(
-    <div ref={reportRef} data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-10">
+    <div ref={reportRef} data-testid="report" className="fixed inset-x-0 bottom-0 top-16 z-[60] overflow-y-auto bg-background pb-24">
       <div className="relative mx-auto max-w-6xl px-4 py-6">
         <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="border-y border-border py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -447,7 +457,7 @@ const ReportView: React.FC<{
         )}
         {saveMessage && <p className="mb-6 text-sm text-muted-foreground">{saveMessage}</p>}
 
-        <div id="cards" className="grid scroll-mt-24 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div id="cards" className="grid scroll-mt-28 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {ORIGINAL.map((insight, index) => {
             const state = caseFile.cardStatus[insight.card];
             const quiet = state === 'not-searched' || !hydrated[insight.key];
@@ -475,7 +485,7 @@ const ReportView: React.FC<{
           Click a card to open it. Cards this depth did not search stay on the grid and say so.
         </p>
 
-        <div id="decisions" className="mt-12 scroll-mt-24">
+        <div id="decisions" className="mt-12 scroll-mt-28">
           <DecisionJournal file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
         </div>
 
@@ -506,7 +516,7 @@ const ReportView: React.FC<{
         <div className="mt-12">
           <ChangesSince file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
           <ProviderComparison file={caseFile} titles={titles} order={order} onOpen={openReceipt} />
-          <div id="timelines" className="scroll-mt-24">
+          <div id="timelines" className="scroll-mt-28">
             <CaseTimeline caseFile={caseFile} conversations={conversations} onOpen={openReceipt} />
             <LoopGraph caseFile={caseFile} onOpen={openReceipt} />
           </div>
@@ -526,11 +536,12 @@ const ReportView: React.FC<{
             onPickKey={ask?.onPickKey}
             onCaseFile={onCaseFile ?? (() => undefined)}
             onOpen={openReceipt}
+            sample={Boolean(demo)}
           />
         </div>
 
         <footer className="mt-4 border-t border-border pt-6">
-          <p className="font-mono text-xs text-muted-foreground" data-testid="cost-ledger">{savedCostLabel(caseFile)}</p>
+          <p className="font-mono text-xs text-muted-foreground" data-testid="cost-ledger">{savedCostLabel(caseFile, Boolean(demo))}</p>
           <p className="mt-2 text-sm text-muted-foreground">{status.detail}</p>
           {caseFile.coverage.viaProxy && (
             <p className="mt-2 text-sm text-muted-foreground">At least one batch passed through Chat Insights’ server because the browser could not call the provider. It was not stored.</p>
@@ -577,7 +588,7 @@ function ChangeList({
   items: { label: string; detail: string; ev: string[]; quote: string | null }[];
   titles: Map<string, string>;
   order: Map<string, number>;
-  onOpen: (id: string, quote: string | null) => void;
+  onOpen: (id: string, quote: string | null, label?: string | null) => void;
 }) {
   if (!items.length) return null;
   return (
@@ -588,7 +599,7 @@ function ChangeList({
           <li key={`${title}-${item.label}`} className="text-sm text-foreground">
             {sentenceCase(item.label)}{item.detail ? ` · ${sentenceCase(item.detail)}` : ''}
             <span className="text-muted-foreground">
-              <EvidenceChips sources={sourceChips(item.ev, titles, order)} onOpen={(id) => onOpen(id, item.quote)} />
+              <EvidenceChips sources={sourceChips(item.ev, titles, order)} onOpen={(id) => onOpen(id, item.quote, item.label)} />
             </span>
           </li>
         ))}
@@ -606,7 +617,7 @@ function ChangesSince({
   file: CaseFile;
   titles: Map<string, string>;
   order: Map<string, number>;
-  onOpen: (id: string, quote: string | null) => void;
+  onOpen: (id: string, quote: string | null, label?: string | null) => void;
 }) {
   const changes = file.changes;
   if (!changes) return null;
@@ -633,7 +644,7 @@ function ProviderComparison({
   file: CaseFile;
   titles: Map<string, string>;
   order: Map<string, number>;
-  onOpen: (id: string, quote: string | null) => void;
+  onOpen: (id: string, quote: string | null, label?: string | null) => void;
 }) {
   const portraits = file.providers ?? [];
   if (portraits.length < 2) return null;
@@ -648,7 +659,7 @@ function ProviderComparison({
             {portrait.topics.map((topic) => (
               <div key={topic.topic} className="text-foreground">
                 <p className="mt-3 text-sm">{sentenceCase(topic.topic)}</p>
-                <EvidenceChips sources={sourceChips(topic.ev, titles, order)} onOpen={(id) => onOpen(id, null)} />
+                <EvidenceChips sources={sourceChips(topic.ev, titles, order)} onOpen={(id) => onOpen(id, null, topic.topic)} />
               </div>
             ))}
           </article>
@@ -667,7 +678,7 @@ function DecisionJournal({
   file: CaseFile;
   titles: Map<string, string>;
   order: Map<string, number>;
-  onOpen: (id: string, quote: string | null) => void;
+  onOpen: (id: string, quote: string | null, label?: string | null) => void;
 }) {
   const entries = journalEntries(file);
   if (!entries.length) return null;
@@ -689,7 +700,7 @@ function DecisionJournal({
             )}
             {entry.quote && <p className="pull-quote mt-2 text-sm">“{entry.quote}”</p>}
             <div className="text-primary">
-              <EvidenceChips sources={sourceChips(entry.ev, titles, order)} onOpen={(id) => onOpen(id, entry.quote)} />
+              <EvidenceChips sources={sourceChips(entry.ev, titles, order)} onOpen={(id) => onOpen(id, entry.quote, entry.title)} />
             </div>
           </li>
         ))}

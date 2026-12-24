@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NormalizedConversation } from '../conversationParser/types.ts';
 import { journalEntries } from './journal.ts';
-import { COST_NOT_RECORDED, combineLedgers, savedCostLabel } from './ledger.ts';
+import { COST_NOT_RECORDED, SAMPLE_DEMO_LEDGER, combineLedgers, savedCostLabel } from './ledger.ts';
 import { caseDiff, conversationDelta, matchSavedCase, stampsFrom, stripChangedFacts } from './livingCase.ts';
 import type { CaseFile } from './merge.ts';
 import { combineExports, providerPortraits } from './providerPortrait.ts';
@@ -68,6 +68,7 @@ describe('saved rows from before the ledger', () => {
     expect(savedCostLabel(parsed)).toMatch(/Actual/);
     expect(savedCostLabel(file({}))).toBe(COST_NOT_RECORDED);
     expect(savedCostLabel(null)).toBe(COST_NOT_RECORDED);
+    expect(savedCostLabel(parsed, true)).toBe(SAMPLE_DEMO_LEDGER);
   });
 
   it('builds a journal from an older decision shape', () => {

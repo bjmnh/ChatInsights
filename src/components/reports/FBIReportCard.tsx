@@ -337,12 +337,12 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                           {revealedPII.has(index) ? (
                             <>
                               <EyeOff className="h-3 w-3 mr-1" />
-                              CONCEAL
+                              Hide
                             </>
                           ) : (
                             <>
                               <Eye className="h-3 w-3 mr-1" />
-                              DECLASSIFY
+                              Reveal
                             </>
                           )}
                         </Button>

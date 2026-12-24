@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, type MutableRefObject, type Ref } from 'react';
+import { Link } from 'react-router-dom';
 import type { DropzoneInputProps, DropzoneRootProps } from 'react-dropzone';
 import { FileArchive, FileJson, Upload } from 'lucide-react';
 import { clearFileInput } from './gate';
@@ -47,7 +48,7 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
     <div
       {...rootProps}
       data-testid="export-dropzone"
-      className={`relative overflow-hidden rounded border px-5 py-10 text-center transition sm:px-10 sm:py-14 ${
+      className={`relative overflow-hidden rounded border px-4 py-6 text-center transition sm:px-8 sm:py-8 ${
         locked ? 'opacity-60' : ''
       } ${
         isDragActive
@@ -65,15 +66,13 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
         disabled={locked || Boolean(disabled)}
         data-testid="export-file-input"
       />
-      <div className="mx-auto grid max-w-xl gap-6">
-        <div className="relative mx-auto h-36 w-28 rounded border border-border bg-inset shadow-2xl">
-          <div className="space-y-2 p-3 pt-5">
-            <div className="h-2 w-16 rounded-full bg-hairline" />
+      <div className="mx-auto grid max-w-xl gap-4">
+        <div className="relative mx-auto hidden h-24 w-20 rounded border border-border bg-inset shadow-sm sm:block">
+          <div className="space-y-2 p-3 pt-4">
+            <div className="h-2 w-12 rounded-full bg-hairline" />
             <div className="h-2 w-full rounded-full bg-inset" />
             <div className="h-2 w-5/6 rounded-full bg-inset" />
-            <div className="h-2 w-full rounded-full bg-inset" />
             <div className="h-2 w-2/3 rounded-sm bg-primary/70" />
-            <div className="h-2 w-full rounded-full bg-inset" />
           </div>
           {busy && <div className="animate-scan absolute left-2 right-2 h-8 bg-gradient-to-b from-transparent via-primary/70 to-transparent" />}
           <div className="absolute -right-3 -top-3 grid h-8 w-8 place-items-center rounded-sm bg-primary text-primary-foreground">
@@ -95,13 +94,13 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
           </div>
         ) : (
           <div>
-            <p className="font-display text-4xl text-balance sm:text-5xl">
+            <p className="font-display text-3xl text-balance sm:text-4xl">
               {isDragActive ? 'Drop them.' : 'Drop one export, or several.'}
             </p>
-            <p className="mt-3 text-muted-foreground">
-              Your LLM conversations. JSON, JSONL, Markdown, text, CSV, HTML, or a ZIP from Gemini, Claude, Grok, or ChatGPT. You can pick more than one file.
+            <p className="mt-2 text-sm text-muted-foreground">
+              JSON, JSONL, Markdown, text, CSV, HTML, or a ZIP from Gemini, Claude, Grok, or ChatGPT.
             </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">
               <span className="inline-flex items-center gap-1 rounded-sm border border-border px-3 py-1">
                 <FileJson className="h-3.5 w-3.5" /> JSON
               </span>
@@ -110,6 +109,27 @@ const ExportDropzone: React.FC<ExportDropzoneProps> = ({
               </span>
               <span className="rounded-sm border border-border px-3 py-1">MD · CSV · HTML</span>
               <span className="rounded-sm border border-border px-3 py-1">Up to 200MB</span>
+            </div>
+            <div className="mt-5 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                data-testid="choose-files"
+                className="rounded-sm bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  inputNode.current?.click();
+                }}
+              >
+                Choose files
+              </button>
+              <Link
+                to="/read?sample=1"
+                className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                onClick={(event) => event.stopPropagation()}
+              >
+                or open the sample report
+              </Link>
             </div>
           </div>
         )}

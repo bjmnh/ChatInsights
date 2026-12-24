@@ -96,7 +96,7 @@ export function createDemoAdapter(options?: { latencyMs?: number; sleep?: (ms: n
       for (const [, id, body] of blocks) {
         const user = [...body.matchAll(/^USER: (.+)$/gm)].map((match) => match[1]).join('\n');
         let topic = 'chat';
-        const sister = quoteFrom(user, /my sister Dana/);
+        const sister = quoteFrom(user, /my sister Dana/i);
         if (sister) {
           topic = 'family trip';
           facts.push({ c: id, k: 'person', v: 'Dana', d: 'sister; birthday in May', t: '2024-02', q: 'My sister Dana turns 30 in May' });

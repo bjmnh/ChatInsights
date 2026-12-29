@@ -10,6 +10,10 @@ export interface ShareCard {
   questionShare: number;
   months: number;
   providers: number;
+  providerLabel: string;
+  archetype: string;
+  peopleCount: number;
+  theme: string;
 }
 
 const DEPTHS: Record<string, string> = {
@@ -30,7 +34,28 @@ export function shareCard(file: CaseFile): ShareCard {
     questionShare: file.style?.questionShare ?? 0,
     months: file.usage?.byMonth?.length ?? 0,
     providers: file.usage?.providers?.length ?? 0,
+    providerLabel: providerShareLabel(file),
+    archetype: file.narrative.archetype?.trim() || publicSubjectName(file),
+    peopleCount: file.people.length,
+    theme: (() => {
+      const topics = file.coverage.topics.map((item) => item.topic).filter((topic) => topic && topic !== 'chat');
+      return topics.find((topic) => topic.includes(' ')) || topics[0] || file.interests[0]?.v || '';
+    })(),
   };
+}
+
+function providerShareLabel(file: CaseFile): string {
+  const names = (file.usage?.providers ?? []).map((item) => item.name).filter(Boolean);
+  if (names.length === 1) {
+    const name = names[0];
+    if (/chatgpt|openai/i.test(name)) return 'ChatGPT export';
+    if (/claude/i.test(name)) return 'Claude export';
+    if (/gemini/i.test(name)) return 'Gemini export';
+    if (/grok|xai/i.test(name)) return 'Grok export';
+    return '1 provider';
+  }
+  const count = names.length;
+  return `${count} provider${count === 1 ? '' : 's'}`;
 }
 
 function escapeHtml(value: string): string {

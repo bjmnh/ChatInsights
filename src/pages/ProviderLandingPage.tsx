@@ -43,12 +43,10 @@ const ProviderLandingPage: React.FC = () => {
           ))}
         </ol>
         <p className="mt-4 text-sm">We need: {landing.need}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        {landing.wait && <p className="mt-2 text-sm text-muted-foreground">{landing.wait}</p>}
+        <div className="mt-6">
           <Button asChild className="h-12 rounded-sm px-6 text-base">
-            <Link to="/read">Read an export</Link>
-          </Button>
-          <Button asChild variant="outline" className="h-12 rounded-sm border-border bg-surface px-6 text-base">
-            <a href={landing.href} target="_blank" rel="noreferrer">Open {landing.name} export page ↗</a>
+            <Link to="/read">Got the file? Read an export</Link>
           </Button>
         </div>
       </section>

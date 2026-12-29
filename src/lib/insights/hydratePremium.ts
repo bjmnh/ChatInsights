@@ -1,6 +1,8 @@
 import { isEchoedPlaceholder } from './checks.ts';
 import { notablePhraseOk } from './localPass.ts';
+import { notableReasonCopy, notableScoreCopy } from './cardCopy.ts';
 import { decisionText, isPlaceholderCopy, publicArchetype, publicCodenameReason, type CaseFile } from './merge.ts';
+import { ITEM_RISK, identifierRisk } from './risk.ts';
 
 export interface PremiumReportShape {
   fbiReport?: {
@@ -30,7 +32,7 @@ export interface PremiumReportShape {
     meters?: Array<{ label: string; value: number }>;
     disclaimer: string;
   };
-  topInterestingConversations?: Array<{ conversationId: string; title?: string; justification: string; significance?: string; insights?: string[] }>;
+  topInterestingConversations?: Array<{ conversationId: string; title?: string; justification: string; significance?: string; insights?: string[]; sources?: string[] }>;
   realityTVPersona?: {
     reportTitle: string;
     personaArchetype: string;
@@ -252,9 +254,22 @@ const FILED_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
 
 export function formatFiledDate(iso: string | null | undefined): string {
   if (!iso) return '';
+  const monthOnly = iso.trim().match(/^(\d{4})-(\d{2})$/);
+  if (monthOnly) {
+    const month = Number(monthOnly[2]);
+    if (month >= 1 && month <= 12) return `${FILED_MONTHS[month - 1]} ${monthOnly[1]}`;
+  }
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return '';
   return `${String(parsed.getUTCDate()).padStart(2, '0')} ${FILED_MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
+}
+
+/** Title-case place and organization names without flattening later proper nouns. */
+export function titleCaseProper(value: string): string {
+  return value.replace(/\b([A-Za-z][A-Za-z'’-]*)\b/g, (word) => {
+    if (/^[A-Z]{2,}$/.test(word)) return word;
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  });
 }
 
 export function caseDownloadName(filename: string | null | undefined): string {
@@ -267,16 +282,6 @@ export function filedStamp(file: CaseFile): string {
   if (file.model.id === 'demo-extractor') return `Filed: ${filed} · Sample analysis`;
   return `Filed: ${filed} · Analyst: ${file.model.id}`;
 }
-
-const REASON_LINE: Record<string, string> = {
-  identifier: 'an identifier in the chat',
-  health: 'a health note',
-  money: 'a money note',
-  person: 'a named person',
-  intense: 'a tense note',
-  long: 'a long thread',
-  self: 'a self-description',
-};
 
 function threadPreview(file: CaseFile): string | undefined {
   const lead = file.notable[0];
@@ -322,7 +327,7 @@ export function cardPreviews(file: CaseFile, hydrated: PremiumReportShape): Reco
       : pick(file.people.slice(0, 3).map((person) => sentenceCase(person.name)).join(', ')) || gap('people'),
     places: file.cardStatus.places === 'not-searched' || (file.places.length === 0 && file.orgs.length === 0)
       ? gap('places')
-      : pick([...file.places, ...file.orgs].slice(0, 3).map((item) => item.v).join(', ')) || gap('places'),
+      : [...file.places, ...file.orgs].slice(0, 3).map((item) => titleCaseProper(item.v)).join(', ') || gap('places'),
     timeline: file.cardStatus.timeline === 'not-searched' || (file.timeline.length === 0 && file.projects.length === 0)
       ? gap('timeline')
       : pick(file.timeline[0]?.v, file.projects[0]?.v) || gap('timeline'),
@@ -440,7 +445,7 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
 
   if (searched(file, 'file')) {
     report.fbiReport = {
-      reportTitle: 'A read of your chats',
+      reportTitle: 'Overall read',
       subjectCodename: {
         name: publicSubjectName(file),
         justification: publicCodenameReason(codenameReason),
@@ -467,14 +472,14 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
           pii: email,
           context: 'Typed in a chat',
           category: 'Email',
-          riskLevel: 'medium',
+          riskLevel: ITEM_RISK.email,
           conversationContext: titlesOf(file.exposure.ev, titles) || undefined,
         })),
         ...file.exposure.phones.slice(0, 2).map((phone) => ({
           pii: phone,
           context: 'Typed in a chat',
           category: 'Phone',
-          riskLevel: 'medium',
+          riskLevel: ITEM_RISK.phone,
         })),
       ],
       overallInteractionStyle: file.style.topPhrases.length
@@ -497,7 +502,7 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
 
   if (searched(file, 'style') || file.cardStatus.style === 'local') {
     report.linguisticFingerprint = {
-      reportTitle: 'How the sentences go',
+      reportTitle: 'How you write',
       overallStyleDescription: `About ${file.style.wordsPerMessage} words per message you sent, across ${file.style.userMessages} messages and ${file.style.userWords} words.`,
       vocabularyProfile: {
         qualitativeAssessment: `Vocabulary ratio ${file.style.vocabulary}. Question share ${Math.round(file.style.questionShare * 100)}%.`,
@@ -524,12 +529,17 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
   }
 
   if (searched(file, 'notable') || file.cardStatus.notable === 'local' || file.cardStatus.notable === 'partial') {
-    const rows = file.notable.slice(0, 5).map((item) => ({
-      conversationId: item.id,
-      title: displayTitle(item.title),
-      justification: sentenceCase(item.reasons.map((reason) => REASON_LINE[reason]).filter(Boolean).join(', ') || `Score ${item.score}`),
-      insights: [`Score ${item.score}`],
-    }));
+    const rows = file.notable.slice(0, 5).map((item) => {
+      const score = notableScoreCopy(item.score);
+      return {
+        conversationId: item.id,
+        title: displayTitle(item.title),
+        justification: notableReasonCopy(item.reasons),
+        significance: score.meaning,
+        insights: [score.label],
+        sources: [titlesOf([item.id], titles) || displayTitle(item.title) || 'Source chat'],
+      };
+    });
     if (rows.length) report.topInterestingConversations = rows;
   }
 
@@ -543,7 +553,7 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
       popCultureComparisons: uniqueDisplay(interestLines).slice(0, 4),
       characterTraits: uniqueDisplay(interestLines).filter((item) => !isPersonTrait(item, file)).slice(0, 4),
       likelyStoryArcs: file.decisions.slice(0, 3).map((item) => decisionText(item.question, item.v)),
-      viewerAppeal: file.subject.location ? `You place yourself in ${file.subject.location.v}.` : undefined,
+      viewerAppeal: file.subject.location ? `You mention the ${file.subject.location.v}.` : undefined,
       conflictStyle: file.contradictions[0]
         ? `${file.contradictions[0].field}: ${file.contradictions[0].earlier.v} → ${file.contradictions[0].later.v}`
         : undefined,
@@ -572,26 +582,26 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
         ? 'Medium Risk'
         : 'Low Risk';
     report.piiSafetyCompass = {
-      reportTitle: 'What you actually typed',
+      reportTitle: 'Personal details shared',
       awarenessScore,
       summary: `You shared ${file.exposure.emails.length} ${file.exposure.emails.length === 1 ? 'email address' : 'email addresses'}, ${file.exposure.phones.length} ${file.exposure.phones.length === 1 ? 'phone number' : 'phone numbers'}, and ${file.exposure.cardLike} card-like ${file.exposure.cardLike === 1 ? 'number' : 'numbers'}. Card-like numbers are counted, not printed.`,
       detailedBreakdown: [
         {
           category: 'Emails and phones',
           advice: 'These were masked before any model call. They still sit in the export on this device.',
-          riskLevel: file.exposure.emails.length || file.exposure.phones.length ? 'medium' : 'low',
+          riskLevel: identifierRisk(Boolean(file.exposure.emails.length || file.exposure.phones.length)),
           examples: [...file.exposure.emails, ...file.exposure.phones].slice(0, 6),
         },
         ...file.health.slice(0, 3).map((item) => ({
           category: 'Health',
           advice: item.quote ? `“${item.quote}”` : item.v,
-          riskLevel: 'high',
+          riskLevel: ITEM_RISK.health,
           examples: [titlesOf(item.ev, titles) || item.v],
         })),
         ...file.money.slice(0, 3).map((item) => ({
           category: 'Money',
           advice: item.quote ? `“${item.quote}”` : item.v,
-          riskLevel: 'medium',
+          riskLevel: ITEM_RISK.money,
           examples: [titlesOf(item.ev, titles) || item.v],
         })),
       ],
@@ -621,20 +631,23 @@ export function hydratePremiumReport(file: CaseFile, titles: Map<string, string>
         content: scrubRawCodes(`${decisionText(item.question, item.v)}${item.quote ? ` “${item.quote}”` : ''}`),
         timestamp: item.first || '',
       })),
-      ...file.notable.slice(0, 2).map((item) => ({
-        id: item.id,
-        content: scrubRawCodes(displayTitle(item.title)),
-        timestamp: '',
-      })),
+      ...file.notable.slice(0, 2).flatMap((item) => {
+        const title = displayTitle(item.title);
+        const reason = notableReasonCopy(item.reasons);
+        if (!title || title.split(/\s+/).length <= 3) {
+          return reason ? [{ id: item.id, content: reason, timestamp: '' }] : [];
+        }
+        return [{ id: item.id, content: scrubRawCodes(title), timestamp: '' }];
+      }),
     ].filter((post) => post.content);
     report.digitalDoppelganger = {
-      reportTitle: 'A playful sketch, not a real profile',
+      reportTitle: 'Your chat persona (sketch)',
       handle: nameGuess && !isThinProfileLabel(nameGuess) && handleBody ? `@${handleBody}` : '@your-chats',
       bio: bio && !isThinProfileLabel(bio) ? bio : 'Imagined from this case file. Not a real account.',
       topHashtags: uniqueDisplay((interestLines.length ? interestLines : file.style.topPhrases.filter(notablePhraseOk)).slice(0, 4).map(toHashtag)),
       personalityTraits: uniqueDisplay(interestLines).filter((item) => !isPersonTrait(item, file)).slice(0, 4),
       posts: posts.length ? posts : [],
-      disclaimer: 'A playful sketch from this case file. Follower counts and join dates are not invented here.',
+      disclaimer: '',
     };
   }
 

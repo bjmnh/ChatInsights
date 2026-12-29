@@ -19,7 +19,7 @@ export function DossierKicker({ label, subtitle }: { label: string; subtitle: st
   return (
     <div className="mb-3 font-mono">
       <p className="text-[11px] uppercase tracking-[0.22em] text-primary">{label}</p>
-      <p className="text-xs tracking-wide text-foreground/70">{subtitle}</p>
+      {subtitle ? <p className="text-xs tracking-wide text-foreground/70">{subtitle}</p> : null}
     </div>
   );
 }

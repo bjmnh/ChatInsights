@@ -233,7 +233,7 @@ export function providerFailureDetail(kind: 'rate' | 'server' | 'timeout' | 'oth
 }
 
 export function displayBadge(file: CaseFile, demo = false): string {
-  if (demo) return 'Sample dossier';
+  if (demo) return 'Sample report';
   return reportStatus(file).badge;
 }
 

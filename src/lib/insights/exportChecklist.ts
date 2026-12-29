@@ -9,6 +9,7 @@ export interface ExportChecklistItem {
   description: string;
   steps: string[];
   need: string;
+  wait: string;
   finds: string[];
   href: string;
 }
@@ -26,7 +27,8 @@ export const EXPORT_CHECKLIST: ExportChecklistItem[] = [
       'Confirm the export. OpenAI emails a zip when it is ready.',
       'Download the zip and drop conversations.json, or the zip, on the Read page.',
     ],
-    need: 'The conversations export inside the zip.',
+    need: 'The .zip from ChatGPT, including conversations.json (or the conversations JSON file from that zip).',
+    wait: 'OpenAI’s help page says exports can take up to 7 days to arrive.',
     finds: [
       'People, places, and projects named in the chats you sent.',
       'Decisions, open loops, and worries the model can cite.',
@@ -46,7 +48,8 @@ export const EXPORT_CHECKLIST: ExportChecklistItem[] = [
       'Wait for the email with the download link.',
       'Drop the official export archive on the Read page.',
     ],
-    need: 'The official export archive.',
+    need: 'The .zip from the Claude export email, containing conversations.json.',
+    wait: 'Usually arrives by email.',
     finds: [
       'People and projects from the conversations in the archive.',
       'Decisions and unfinished threads, with a source chat for each claim.',
@@ -66,7 +69,8 @@ export const EXPORT_CHECKLIST: ExportChecklistItem[] = [
       'Create the export and wait for Google’s email.',
       'Drop the Takeout archive on the Read page. Takeout often has prompts only.',
     ],
-    need: 'The Gemini export in the Takeout archive.',
+    need: 'The Google Takeout archive with Gemini Apps selected. The chats are usually JSON or HTML inside that zip.',
+    wait: 'Google’s Takeout help says this can take from a few minutes to a few days. Most people get the link the same day.',
     finds: [
       'What you wrote, even when Takeout omits the model replies.',
       'Topics, months, and local style counts from those prompts.',
@@ -86,7 +90,8 @@ export const EXPORT_CHECKLIST: ExportChecklistItem[] = [
       'Download the export file or zip when it is ready.',
       'Drop that file on the Read page. Chats inside X may be in X’s own archive instead.',
     ],
-    need: 'The export file or zip.',
+    need: 'The Grok export file or zip from Settings, Data Controls.',
+    wait: 'Usually arrives by email.',
     finds: [
       'People, projects, and decisions from Grok conversations.',
       'Open loops and worries with a cited source chat.',

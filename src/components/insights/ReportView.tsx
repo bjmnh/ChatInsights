@@ -17,13 +17,13 @@ import {
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import { cardStateLabel } from '../../lib/insights/depth';
 import type { CardId } from '../../lib/insights/depth';
-import { cardCitationCount, cardPreviews, EMPTY_IN_CHATS, EMPTY_RECORD, emptyCardCopy, filedStamp, hydratePremiumReport, publicSubjectName, reportSubtitle, sentenceCase, sourceChips, type PremiumReportShape } from '../../lib/insights/hydratePremium';
+import { cardCitationCount, cardPreviews, EMPTY_IN_CHATS, EMPTY_RECORD, emptyCardCopy, filedStamp, formatFiledDate, hydratePremiumReport, publicSubjectName, reportSubtitle, sentenceCase, sourceChips, titleCaseProper, type PremiumReportShape } from '../../lib/insights/hydratePremium';
 import { journalEntries } from '../../lib/insights/journal';
 import { savedCostLabel } from '../../lib/insights/ledger';
 import { JUMP_SECTION_IDS, pickActiveJumpSection } from '../../lib/insights/jumpBar';
 import { providerLabel } from '../../lib/insights/providerPortrait';
 import { caseMarkdown, type FootnoteSource } from '../../lib/insights/shareExport';
-import { renderShareCardPng, shareCardFileName, shareOrDownloadCard, downloadBlob } from '../../lib/insights/shareCardPng';
+import { CARD_HEADINGS, EMPTY_CARD_LINE } from '../../lib/insights/cardCopy';
 import { decisionText, displayBadge, plainPartialDetail, reportStatus, retryActionLabel, unreadCount, type CaseFile, type Cited } from '../../lib/insights/merge';
 import type { CompleteRequest, CompleteResult } from '../../lib/insights/adapters';
 import AskPanel from './AskPanel';
@@ -45,6 +45,7 @@ import { UnfilteredMirrorCard } from '../reports/UnfilteredMirrorCard';
 import { PIISafetyCompassCard } from '../reports/PIISafetyCompassCard';
 import { DigitalDoppelgangerCard } from '../reports/DigitalDoppelgangerCard';
 import { ConfidenceMeter, EvidenceChips } from '../reports/reportPolish';
+import { SharePreviewDialog } from './SharePreviewDialog';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -72,13 +73,13 @@ const ORIGINAL: Array<{
   openLabel: string;
   key: keyof PremiumReportShape;
 }> = [
-  { id: 'fbi', card: 'file', title: 'Digital Behavioral Analysis', dossier: 'Behavioral Profile', openLabel: 'Read profile', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border', key: 'fbiReport' },
-  { id: 'linguistic', card: 'style', title: 'Linguistic Fingerprint', dossier: 'Language Trace', openLabel: 'Read trace', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-primary border-border', key: 'linguisticFingerprint' },
-  { id: 'top5', card: 'notable', title: 'Most Fascinating Conversations', dossier: 'Priority Threads', openLabel: 'View threads', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'topInterestingConversations' },
-  { id: 'reality', card: 'stranger', title: 'Reality TV Persona', dossier: 'Subject Archetype', openLabel: 'Read archetype', icon: Tv, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-primary/20 text-primary border-border', key: 'realityTVPersona' },
-  { id: 'mirror', card: 'stranger', title: 'The Unfiltered Mirror', dossier: 'Psychological Assessment', openLabel: 'Read assessment', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-foreground border-border', key: 'unfilteredMirror' },
-  { id: 'pii', card: 'sensitive', title: 'PII Safety Compass', dossier: 'Sensitive Holdings', openLabel: 'Check exposure', icon: Shield, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'piiSafetyCompass' },
-  { id: 'doppelganger', card: 'usage', title: 'Digital Doppelgänger', dossier: 'Cover Identity', openLabel: 'Open card', icon: Globe, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'digitalDoppelganger' },
+  { id: 'fbi', card: 'file', title: CARD_HEADINGS.fbi.title, dossier: CARD_HEADINGS.fbi.kicker, openLabel: 'Read profile', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border', key: 'fbiReport' },
+  { id: 'linguistic', card: 'style', title: CARD_HEADINGS.linguistic.title, dossier: CARD_HEADINGS.linguistic.kicker, openLabel: 'Read how you write', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-primary border-border', key: 'linguisticFingerprint' },
+  { id: 'top5', card: 'notable', title: CARD_HEADINGS.top5.title, dossier: CARD_HEADINGS.top5.kicker, openLabel: 'View threads', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'topInterestingConversations' },
+  { id: 'reality', card: 'stranger', title: CARD_HEADINGS.reality.title, dossier: CARD_HEADINGS.reality.kicker, openLabel: 'Read archetype', icon: Tv, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-primary/20 text-primary border-border', key: 'realityTVPersona' },
+  { id: 'mirror', card: 'stranger', title: CARD_HEADINGS.mirror.title, dossier: CARD_HEADINGS.mirror.kicker, openLabel: 'Read notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-foreground border-border', key: 'unfilteredMirror' },
+  { id: 'pii', card: 'sensitive', title: CARD_HEADINGS.pii.title, dossier: CARD_HEADINGS.pii.kicker, openLabel: 'Check details', icon: Shield, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'piiSafetyCompass' },
+  { id: 'doppelganger', card: 'usage', title: CARD_HEADINGS.doppelganger.title, dossier: CARD_HEADINGS.doppelganger.kicker, openLabel: 'Open card', icon: Globe, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border', key: 'digitalDoppelganger' },
 ];
 
 const EXTRA: Array<{
@@ -94,12 +95,12 @@ const EXTRA: Array<{
   dossier: string;
   openLabel: string;
 }> = [
-  { id: 'people', title: 'People in your chats', dossier: 'Known Associates', openLabel: 'View people', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border' },
-  { id: 'places', title: 'Places and organizations', dossier: 'Known Locations', openLabel: 'View places', icon: MapPin, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
-  { id: 'timeline', title: 'Your timeline', dossier: 'Chronology', openLabel: 'View timeline', icon: Calendar, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-muted-foreground border-border' },
-  { id: 'decisions', title: 'Decisions and changes of mind', dossier: 'Decisions on File', openLabel: 'View decisions', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-muted-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-highlight/50 text-primary border-border' },
-  { id: 'loops', title: 'Questions you haven’t settled', dossier: 'Open Inquiries', openLabel: 'View questions', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
-  { id: 'mind', title: 'What’s been on your mind', dossier: 'Psychological Notes', openLabel: 'Read notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-foreground border-border' },
+  { id: 'people', title: CARD_HEADINGS.people.title, dossier: CARD_HEADINGS.people.kicker, openLabel: 'View people', icon: Users, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-highlight/70 text-primary border-border' },
+  { id: 'places', title: CARD_HEADINGS.places.title, dossier: CARD_HEADINGS.places.kicker, openLabel: 'View places', icon: MapPin, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
+  { id: 'timeline', title: CARD_HEADINGS.timeline.title, dossier: CARD_HEADINGS.timeline.kicker, openLabel: 'View timeline', icon: Calendar, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-muted-foreground border-border' },
+  { id: 'decisions', title: CARD_HEADINGS.decisions.title, dossier: CARD_HEADINGS.decisions.kicker, openLabel: 'View decisions', icon: Brain, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-muted-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-highlight/50 text-primary border-border' },
+  { id: 'loops', title: CARD_HEADINGS.loops.title, dossier: CARD_HEADINGS.loops.kicker, openLabel: 'View questions', icon: FileText, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-border', badgeClass: 'bg-inset text-primary border-border' },
+  { id: 'mind', title: CARD_HEADINGS.mind.title, dossier: CARD_HEADINGS.mind.kicker, openLabel: 'Read notes', icon: Eye, gradient: 'from-paper via-surface to-paper', iconBg: 'bg-inset', textColor: 'text-foreground', borderColor: 'border-border', hoverBorder: 'hover:border-primary', badgeClass: 'bg-inset text-foreground border-border' },
 ];
 
 function citationLabel(item: Cited): string {
@@ -142,9 +143,9 @@ function EmptyFile({ title, message, nested = false }: { title: string; message:
 
 function originalSlide(id: OriginalId, hydrated: PremiumReportShape, file: CaseFile, caseNo: string): React.ReactNode {
   const insight = ORIGINAL.find((item) => item.id === id);
-  const title = insight?.dossier ?? 'Case file';
+  const title = insight?.title ?? 'Report';
   const searched = insight ? file.cardStatus[insight.card] !== 'not-searched' : true;
-  const blank = (message = emptyCardCopy(searched)) => <EmptyFile title={title} message={message} />;
+  const blank = (message = emptyCardCopy(searched) === EMPTY_IN_CHATS ? EMPTY_CARD_LINE : emptyCardCopy(searched)) => <EmptyFile title={title} message={message} />;
   if (id === 'fbi' && hydrated.fbiReport) return <FBIReportCard data={hydrated.fbiReport} caseNo={caseNo} filedAt={file.filedAt} />;
   if (id === 'linguistic' && hydrated.linguisticFingerprint) return <LinguisticFingerprintCard data={hydrated.linguisticFingerprint} months={file.styleByMonth} />;
   if (id === 'top5' && hydrated.topInterestingConversations) return <Top5ConversationsCard data={hydrated.topInterestingConversations} />;
@@ -167,7 +168,7 @@ function extraSlide(file: CaseFile, insight: (typeof EXTRA)[number], titles: Map
       title={insight.title}
       note={empty ? null : cardStateLabel(state, file.model.depth)}
     >
-      {empty ? <EmptyFile nested title={insight.dossier} message={emptyCardCopy(state !== 'not-searched')} /> : blocks.map((item) => <FactBlock key={`${item.v}-${item.ev[0] || item.quote}`} item={item} titles={titles} order={order} onOpen={onOpen} />)}
+      {empty ? <EmptyFile nested title={insight.title} message={EMPTY_CARD_LINE} /> : blocks.map((item) => <FactBlock key={`${item.v}-${item.ev[0] || item.quote}`} item={item} titles={titles} order={order} onOpen={onOpen} />)}
     </ExtraScreen>
   );
 }
@@ -187,8 +188,8 @@ function ExtraScreen({
     <div className="px-4 pb-16 pt-6 sm:px-8">
       <div className="relative mx-auto mt-8 max-w-4xl rounded-sm border border-border bg-surface p-6">
         <Paperclip className="absolute -top-6 left-8 drop-shadow-md" />
-        <DossierKicker label={dossier} subtitle={title} />
-        <h1 className="font-display text-4xl text-foreground sm:text-5xl">{dossier}</h1>
+        <DossierKicker label={dossier} subtitle="" />
+        <h1 className="font-display text-4xl text-foreground sm:text-5xl">{title}</h1>
         {note && <p className="mt-3 font-mono text-sm uppercase tracking-[0.14em] text-muted-foreground">{note}</p>}
         <div className="mt-8 space-y-4">{children}</div>
       </div>
@@ -232,6 +233,7 @@ const ReportView: React.FC<{
   const hydrated = useMemo(() => hydratePremiumReport(caseFile, titles), [caseFile, titles]);
   const previews = useMemo(() => cardPreviews(caseFile, hydrated), [caseFile, hydrated]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('cards');
   const [receipt, setReceipt] = useState<{ id: string; quote: string | null; label: string | null } | null>(null);
   const openReceipt = (id: string, quote: string | null, label?: string | null) => setReceipt({ id, quote, label: label ?? null });
@@ -258,10 +260,17 @@ const ReportView: React.FC<{
       />
     </DossierFrame>
   );
-  const slides = useMemo(() => [
-    ...ORIGINAL.map((insight) => ({ id: insight.id, node: originalSlide(insight.id, hydrated, caseFile, caseNo) })),
-    ...EXTRA.map((insight) => ({ id: insight.id, node: extraSlide(caseFile, insight, titles, order, openReceipt) })),
-  ], [caseFile, hydrated, titles, order, caseNo]);
+  const slides = useMemo(() => {
+    const original = ORIGINAL.flatMap((insight) => {
+      const empty = originalCardEmpty(insight.id, hydrated, caseFile);
+      return empty ? [] : [{ id: insight.id, node: originalSlide(insight.id, hydrated, caseFile, caseNo) }];
+    });
+    const extra = EXTRA.flatMap((insight) => {
+      const empty = extraCardEmpty(caseFile, insight.id);
+      return empty ? [] : [{ id: insight.id, node: extraSlide(caseFile, insight, titles, order, openReceipt) }];
+    });
+    return [...original, ...extra];
+  }, [caseFile, hydrated, titles, order, caseNo]);
 
   useEffect(() => {
     if (viewerIndex == null) return;
@@ -327,10 +336,6 @@ const ReportView: React.FC<{
     );
   }
 
-  const downloadSharePng = () => {
-    renderShareCardPng(caseFile).then((blob) => downloadBlob(shareCardFileName(caseFile), blob)).catch(() => undefined);
-  };
-
   const jumpTo = (id: string) => {
     setActiveSection(id);
     const root = reportRef.current;
@@ -349,7 +354,7 @@ const ReportView: React.FC<{
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
-                Case file No. {caseNo} · {filedStamp(caseFile)}
+                Report No. {caseNo} · {filedStamp(caseFile)}
               </p>
               <h1 className="mt-2 font-display text-4xl text-foreground md:text-5xl">Subject: {codename}</h1>
               <p className="mt-2 max-w-2xl text-base text-muted-foreground">{reportSubtitle(caseFile)}</p>
@@ -396,7 +401,7 @@ const ReportView: React.FC<{
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="inline-flex">
-              <Button onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }} className="rounded-r-none">
+              <Button onClick={() => setShareOpen(true)} className="rounded-r-none">
                 Share card
               </Button>
               <DropdownMenu>
@@ -406,10 +411,10 @@ const ReportView: React.FC<{
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => { shareOrDownloadCard(caseFile).catch(() => undefined); }}>
+                  <DropdownMenuItem onClick={() => setShareOpen(true)}>
                     Share card
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={downloadSharePng}>
+                  <DropdownMenuItem onClick={() => setShareOpen(true)}>
                     Download PNG
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -460,22 +465,27 @@ const ReportView: React.FC<{
         <div id="cards" className="grid scroll-mt-28 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {ORIGINAL.map((insight, index) => {
             const state = caseFile.cardStatus[insight.card];
-            const quiet = state === 'not-searched' || !hydrated[insight.key];
+            const empty = originalCardEmpty(insight.id, hydrated, caseFile);
+            const quiet = state === 'not-searched' || empty;
             return (
               <Tile
                 key={insight.id}
                 index={index}
-                title={insight.dossier}
-                subtitle={insight.title}
-                description={previews[insight.id]}
+                title={insight.title}
+                subtitle={insight.dossier}
+                description={empty ? EMPTY_CARD_LINE : previews[insight.id]}
                 icon={insight.icon}
                 textColor={insight.textColor}
                 borderColor={insight.borderColor}
                 hoverBorder={insight.hoverBorder}
                 quiet={quiet}
                 citations={cardCitationCount(caseFile, insight.id)}
-                openLabel={insight.openLabel}
-                onClick={() => setViewerIndex(index)}
+                openLabel={empty ? '' : insight.openLabel}
+                onClick={() => {
+                  if (empty) return;
+                  const next = slides.findIndex((slide) => slide.id === insight.id);
+                  if (next >= 0) setViewerIndex(next);
+                }}
               />
             );
           })}
@@ -490,24 +500,28 @@ const ReportView: React.FC<{
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {EXTRA.map((insight, index) => {
-            const state = caseFile.cardStatus[insight.id];
-            const quiet = state === 'not-searched';
+          {EXTRA.filter((insight) => insight.id !== 'decisions' || journalEntries(caseFile).length === 0).map((insight, index) => {
+            const empty = extraCardEmpty(caseFile, insight.id);
+            const quiet = caseFile.cardStatus[insight.id] === 'not-searched' || empty;
             return (
               <Tile
                 key={insight.id}
                 index={ORIGINAL.length + index}
-                title={insight.dossier}
-                subtitle={insight.title}
-                description={previews[insight.id]}
+                title={insight.title}
+                subtitle={insight.dossier}
+                description={empty ? EMPTY_CARD_LINE : previews[insight.id]}
                 icon={insight.icon}
                 textColor={insight.textColor}
                 borderColor={insight.borderColor}
                 hoverBorder={insight.hoverBorder}
                 quiet={quiet}
                 citations={cardCitationCount(caseFile, insight.id)}
-                openLabel={insight.openLabel}
-                onClick={() => setViewerIndex(ORIGINAL.length + index)}
+                openLabel={empty ? '' : insight.openLabel}
+                onClick={() => {
+                  if (empty) return;
+                  const next = slides.findIndex((slide) => slide.id === insight.id);
+                  if (next >= 0) setViewerIndex(next);
+                }}
               />
             );
           })}
@@ -548,6 +562,7 @@ const ReportView: React.FC<{
           )}
         </footer>
       </div>
+      <SharePreviewDialog file={caseFile} open={shareOpen} onOpenChange={setShareOpen} />
     </div>,
   );
 };
@@ -689,9 +704,9 @@ function DecisionJournal({
       <ol className="mt-6 space-y-4">
         {entries.map((entry) => (
           <li key={entry.key} className="rounded border border-border bg-card p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
               {entry.kind === 'reversal' ? 'Reversal' : entry.kind === 'contradiction' ? 'Contradiction' : 'Decision'}
-              {entry.date ? ` · ${entry.date}` : ''}
+              {entry.date ? ` · ${formatFiledDate(entry.date) || entry.date}` : ''}
             </p>
             <p className="mt-2 text-lg text-foreground">{sentenceCase(entry.title)}</p>
             <p className="mt-1 text-foreground">{sentenceCase(entry.body)}</p>
@@ -709,6 +724,24 @@ function DecisionJournal({
   );
 }
 
+function originalCardEmpty(id: OriginalId, hydrated: PremiumReportShape, file: CaseFile): boolean {
+  if (id === 'fbi') return !hydrated.fbiReport;
+  if (id === 'linguistic') return !hydrated.linguisticFingerprint;
+  if (id === 'top5') return !hydrated.topInterestingConversations?.length;
+  if (id === 'reality') return !hydrated.realityTVPersona;
+  if (id === 'mirror') {
+    const observation = hydrated.unfilteredMirror?.observation;
+    return !observation || observation === EMPTY_RECORD || observation === EMPTY_IN_CHATS;
+  }
+  if (id === 'pii') return !hydrated.piiSafetyCompass;
+  if (id === 'doppelganger') return !hydrated.digitalDoppelganger;
+  return file.cardStatus.file === 'not-searched';
+}
+
+function extraCardEmpty(file: CaseFile, id: CardId): boolean {
+  return file.cardStatus[id] === 'not-searched' || extraFacts(file, id).filter((item) => item.v.trim()).length === 0;
+}
+
 function extraFacts(file: CaseFile, id: CardId): Cited[] {
   if (id === 'people') {
     return file.people.map((person) => ({
@@ -721,7 +754,7 @@ function extraFacts(file: CaseFile, id: CardId): Cited[] {
       quote: person.quote,
     }));
   }
-  if (id === 'places') return [...file.places, ...file.orgs];
+  if (id === 'places') return [...file.places, ...file.orgs].map((item) => ({ ...item, v: titleCaseProper(item.v) }));
   if (id === 'timeline') return [...file.timeline, ...file.projects];
   if (id === 'decisions') {
     return file.decisions.map((item) => ({
@@ -758,7 +791,7 @@ function Tile({
       whileHover={quiet ? undefined : { y: -4 }}
       role="button"
       tabIndex={0}
-      aria-label={subtitle}
+      aria-label={title}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -784,10 +817,12 @@ function Tile({
                 {citations} {citations === 1 ? 'source' : 'sources'}
               </span>
             ) : <span />}
+            {openLabel ? (
             <div className="flex items-center gap-1 text-sm font-medium text-primary">
               {openLabel}
               <ArrowRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground" />
             </div>
+            ) : <span className="text-sm text-muted-foreground">Empty</span>}
           </div>
         </CardContent>
       </Card>

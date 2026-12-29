@@ -143,11 +143,10 @@ export const LinguisticFingerprintCard: React.FC<LinguisticFingerprintCardProps>
           transition={{ delay: 0.2 }}
           className="text-center mb-12"
         >
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Language Trace</p>
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Language trace</p>
           <h1 className="text-4xl font-bold text-foreground mb-2 tracking-wide">
-            {data.reportTitle}
+            How you write
           </h1>
-          <p className="mb-4 font-mono text-xs text-primary">Linguistic Fingerprint</p>
           <div className="w-32 h-1 bg-gradient-to-r from-primary to-oxblood-hover mx-auto rounded-full" />
         </motion.div>
 

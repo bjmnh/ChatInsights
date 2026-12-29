@@ -3,6 +3,8 @@ import { sentenceCase } from '../../lib/insights/hydratePremium';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../ui/button';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { EvidenceChips } from './reportPolish';
+import { CARD_HEADINGS } from '../../lib/insights/cardCopy';
 
 interface TopConversation {
   conversationId: string;
@@ -10,6 +12,7 @@ interface TopConversation {
   justification: string;
   significance?: string;
   insights?: string[];
+  sources?: string[];
 }
 
 interface Top5ConversationsCardProps {
@@ -121,9 +124,9 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
 
       {/* Header */}
       <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-20 text-center">
-        <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground">Priority Threads</p>
+        <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground">{CARD_HEADINGS.top5.kicker}</p>
         <h1 className="font-display text-2xl text-foreground mb-1">
-          Your Most Fascinating Conversations
+          {CARD_HEADINGS.top5.title}
         </h1>
         <div className="w-24 h-px bg-highlight mx-auto" />
       </div>
@@ -136,7 +139,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -100 }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
-          className="h-screen flex items-center justify-center p-8 pt-32"
+          className="flex min-h-[70vh] items-start justify-center p-8 pt-28"
         >
           <div className="max-w-4xl mx-auto text-center">
             {/* Large Number */}
@@ -177,15 +180,20 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
               className="max-w-2xl mx-auto"
             >
               <div className="text-primary text-sm font-medium mb-4 tracking-wider uppercase">
-                Curator's Note
+                Why this chat stood out
               </div>
               <p className="text-foreground/90 text-lg leading-relaxed font-light">
                 {data[currentSlide]?.justification ? sentenceCase(data[currentSlide].justification) : ''}
               </p>
               {data[currentSlide]?.significance && !/model read this chat|not model-read/i.test(data[currentSlide].significance) && (
-                <p className="text-primary/80 text-sm mt-4 italic">
+                <p className="text-muted-foreground text-sm mt-4">
                   {data[currentSlide].significance}
                 </p>
+              )}
+              {data[currentSlide]?.sources && data[currentSlide].sources!.length > 0 && (
+                <div className="mt-4 flex justify-center">
+                  <EvidenceChips labels={data[currentSlide].sources} />
+                </div>
               )}
             </motion.div>
 
@@ -195,10 +203,10 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
                 initial={{ y: 30, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.8, duration: 0.8 }}
-                className="mt-12"
+                className="mt-8"
               >
-                <div className="text-primary/80 text-sm font-medium mb-4 tracking-wider uppercase">
-                  Key Insights
+                <div className="text-primary text-sm font-medium mb-4 tracking-wider uppercase">
+                  Local score
                 </div>
                 <div className="flex flex-wrap justify-center gap-3">
                   {data[currentSlide].insights!.map((insight, index) => (
@@ -207,7 +215,7 @@ export const Top5ConversationsCard: React.FC<Top5ConversationsCardProps> = ({
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 1 + index * 0.1 }}
-                      className="px-4 py-2 bg-inset text-muted-foreground rounded-full text-sm border border-border hover:bg-hairline transition-colors"
+                      className="rounded-full border border-border bg-highlight px-4 py-2 text-sm text-ink"
                     >
                       {insight}
                     </motion.span>

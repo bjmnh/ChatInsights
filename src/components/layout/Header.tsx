@@ -33,7 +33,7 @@ const Header: React.FC = () => {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-          <Link to="/read" className="hover:text-foreground">Read</Link>
+          <Link to="/read?sample=1" className="hover:text-foreground">Sample report</Link>
           <a href="/#how" className="hover:text-foreground">How it works</a>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <DonateLink className="hover:text-foreground" />
@@ -93,7 +93,7 @@ const Header: React.FC = () => {
       </div>
       {menuOpen && (
         <nav className="space-y-3 border-t border-border px-4 py-4 text-sm md:hidden" data-testid="mobile-menu">
-          <Link to="/read" className="block" onClick={() => setMenuOpen(false)}>Read</Link>
+          <Link to="/read?sample=1" className="block" onClick={() => setMenuOpen(false)}>Sample report</Link>
           <a href="/#how" className="block" onClick={() => setMenuOpen(false)}>How it works</a>
           <Link to="/privacy" className="block" onClick={() => setMenuOpen(false)}>Privacy</Link>
           <DonateLink className="block" />

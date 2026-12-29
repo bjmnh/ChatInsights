@@ -8,11 +8,11 @@ const Footer: React.FC = () => {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link to="/" className="font-display text-2xl">Chat Insights</Link>
-          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+          <p className="mt-2 max-w-sm text-base text-muted-foreground">
             A read of your exported AI chats. You bring the model. You choose how deep to look.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-base text-muted-foreground">
           <Link to="/chatgpt" className="hover:text-foreground">ChatGPT</Link>
           <Link to="/claude" className="hover:text-foreground">Claude</Link>
           <Link to="/gemini" className="hover:text-foreground">Gemini</Link>

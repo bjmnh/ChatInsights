@@ -3,25 +3,25 @@ export const EXPORT_GUIDES = [
     name: 'ChatGPT',
     steps: 'In ChatGPT: Settings, Data controls, Export data. OpenAI emails a zip when it is ready.',
     href: 'https://help.openai.com/en/articles/7260999-how-do-i-export-my-chatgpt-history-and-data',
-    need: 'The conversations export inside the zip.',
+    need: 'The .zip from ChatGPT, including conversations.json (or the conversations JSON file from that zip).',
   },
   {
     name: 'Claude',
     steps: 'On claude.ai or Claude Desktop: Settings, Privacy, Export data. Anthropic emails a download link. The button has moved before, so use their help page if you do not see it.',
     href: 'https://support.claude.com/en/articles/9450526-export-your-claude-data',
-    need: 'The official export archive.',
+    need: 'The .zip from the Claude export email, containing conversations.json.',
   },
   {
     name: 'Gemini',
     steps: 'Google Takeout, with Gemini Apps selected.',
     href: 'https://takeout.google.com/',
-    need: 'The Gemini export in the Takeout archive. Takeout often has prompts only.',
+    need: 'The Google Takeout archive with Gemini Apps selected. Takeout often has prompts only.',
   },
   {
     name: 'Grok',
     steps: 'On grok.com: Settings, Data Controls, then the export or download control. xAI’s FAQ says you can download your data from there. The account page is accounts.x.ai/data.',
     href: 'https://x.ai/legal/faq',
-    need: 'The export file or zip. Chats you had inside X may be in X’s own archive instead.',
+    need: 'The Grok export file or zip from Settings, Data Controls. Chats you had inside X may be in X’s own archive instead.',
   },
 ] as const;
 

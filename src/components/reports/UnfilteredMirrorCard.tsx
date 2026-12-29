@@ -114,8 +114,8 @@ export const UnfilteredMirrorCard: React.FC<UnfilteredMirrorCardProps> = ({
           className="mb-16"
         >
           <div className="mb-4 px-4 pt-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">The Unfiltered Mirror</p>
-            <h1 className="mt-2 font-display text-3xl text-foreground sm:text-5xl">Psychological Assessment</h1>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Psychological notes</p>
+            <h1 className="mt-2 font-display text-3xl text-foreground sm:text-5xl">What stood out</h1>
             {data.reportTitle && data.reportTitle !== 'The unfiltered mirror' && (
               <p className="mt-2 font-mono text-xs text-foreground/60">{data.reportTitle}</p>
             )}

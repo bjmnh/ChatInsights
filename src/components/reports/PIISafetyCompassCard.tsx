@@ -2,7 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { Shield, Lock, AlertTriangle, CheckCircle, Info, Gauge } from 'lucide-react';
-import { Redaction } from './dossier';
+import { RevealSecret, RiskBadge } from './RevealSecret';
+import { CARD_HEADINGS } from '../../lib/insights/cardCopy';
 
 interface PIIBreakdown {
   category: string;
@@ -96,13 +97,12 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
           <div className="mb-4 flex flex-col items-center gap-2">
             <div className="flex items-center gap-3">
               <Shield className="h-8 w-8 text-primary" />
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Sensitive Holdings</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{CARD_HEADINGS.pii.kicker}</p>
               <Shield className="h-8 w-8 text-primary" />
             </div>
             <h1 className="font-display text-3xl text-foreground tracking-wide text-balance sm:text-4xl">
-              {data.reportTitle}
+              {CARD_HEADINGS.pii.title}
             </h1>
-            <p className="font-mono text-xs tracking-wide text-muted-foreground">PII Safety Compass</p>
           </div>
           <div className="w-32 h-1 bg-gradient-to-r from-primary to-oxblood-hover mx-auto rounded-full" />
         </motion.div>
@@ -139,15 +139,6 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
               </div>
             </div>
 
-            {/* Risk Level Indicator */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.2 }}
-              className={`mt-6 inline-block rounded-sm bg-gradient-to-r px-6 py-3 text-lg font-bold ${riskColors.bg} ${riskColors.pill} border-2 ${riskColors.border}`}
-            >
-              {data.awarenessScore}
-            </motion.div>
           </div>
         </motion.div>
 
@@ -190,15 +181,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
                 >
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-foreground">{item.category}</h3>
-                    {item.riskLevel && (
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                        item.riskLevel.toLowerCase().includes('high') ? 'bg-primary text-foreground' :
-                        item.riskLevel.toLowerCase().includes('medium') ? 'bg-inset text-foreground' :
-                        'bg-inset text-foreground'
-                      }`}>
-                        {item.riskLevel}
-                      </span>
-                    )}
+                    {item.riskLevel && <RiskBadge level={item.riskLevel} />}
                   </div>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-4">
                     {item.advice}
@@ -208,7 +191,9 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
                       <h4 className="text-foreground font-medium mb-2 text-sm">Examples to watch for:</h4>
                       <div className="flex flex-wrap gap-2">
                         {item.examples.map((example) => (
-                          <Redaction key={example} text={example} />
+                          /@|\d{3}/.test(example)
+                            ? <RevealSecret key={example} value={example} label={item.category.toLowerCase()} />
+                            : <span key={example} className="rounded-sm border border-border bg-surface px-2 py-1 text-sm text-foreground">{example}</span>
                         ))}
                       </div>
                     </div>
@@ -258,7 +243,7 @@ export const PIISafetyCompassCard: React.FC<PIISafetyCompassCardProps> = ({
                   transition={{ delay: 1.6 + index * 0.1 }}
                   className="flex items-start bg-inset p-4 rounded-lg border border-border"
                 >
-                  <div className="w-6 h-6 bg-primary text-foreground rounded-full flex items-center justify-center text-sm font-bold mr-4 mt-0.5 flex-shrink-0">
+                  <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold mr-4 mt-0.5 flex-shrink-0">
                     {index + 1}
                   </div>
                   <p className="text-foreground text-sm leading-relaxed">{action}</p>

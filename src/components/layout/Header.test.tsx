@@ -51,11 +51,20 @@ describe('header auth', () => {
     expect(screen.getByText('A')).toBeTruthy();
   });
 
-  it('keeps a single Read link in the header', () => {
+  it('keeps a single Sample report link in the signed-in header', () => {
     auth.user = { id: 'user-1', email: 'ada@example.com', user_metadata: { name: 'Ada' } };
     auth.loading = false;
     draw();
-    expect(screen.getAllByRole('link', { name: 'Read' })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Read' })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Sample report' })).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: 'Read' })).toBeNull();
+  });
+
+  it('does not pair Read with Read an export when signed out', () => {
+    auth.user = null;
+    auth.loading = false;
+    draw();
+    expect(screen.getByRole('link', { name: 'Sample report' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Read an export' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Read' })).toBeNull();
   });
 });

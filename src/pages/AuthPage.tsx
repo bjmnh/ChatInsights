@@ -225,15 +225,14 @@ export default function AuthPage() {
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="font-display text-5xl">Save a report</h1>
-          <p className="mt-2 text-muted-foreground">Sign-in is optional. You can read an export without an account. An account is only for saving reports and, if you opt in, a key.</p>
+          <h1 className="font-display text-5xl">Sign in to save reports</h1>
+          <p className="mt-2 text-muted-foreground">An account is optional and only needed to save reports. You can read an export without signing in.</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Get Started</CardTitle>
             <CardDescription>
-              Choose your preferred way to sign in or create an account
+              Use your email and password to sign in or create an account.
             </CardDescription>
           </CardHeader>
           <CardContent>

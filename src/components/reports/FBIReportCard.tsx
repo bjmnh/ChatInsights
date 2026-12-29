@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
-import { Brain, Shield, Eye, EyeOff, AlertTriangle, FileText } from 'lucide-react';
+import { Brain, Shield, AlertTriangle, FileText } from 'lucide-react';
 import { EvidenceChips } from './reportPolish';
+import { RevealSecret, RiskBadge } from './RevealSecret';
+import { CARD_HEADINGS } from '../../lib/insights/cardCopy';
 
 interface FBIReportData {
   reportTitle: string;
@@ -51,19 +53,6 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
     ? filed.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
     : 'Undated';
   const documentId = caseNo || 'CASEFILE';
-  const [revealedPII, setRevealedPII] = useState<Set<number>>(new Set());
-
-  const togglePIIReveal = (index: number) => {
-    setRevealedPII(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(index)) {
-        newSet.delete(index);
-      } else {
-        newSet.add(index);
-      }
-      return newSet;
-    });
-  };
 
   return (
     <motion.div 
@@ -158,13 +147,13 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
               transition={{ delay: 0.7 }}
               className="text-center mb-10 border-b-4 border-border pb-8"
             >
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">Behavioral Profile</p>
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">{CARD_HEADINGS.fbi.kicker}</p>
               <h1 className="mb-2 font-display text-3xl text-ink sm:text-4xl text-balance">
-                {data.reportTitle}
+                {CARD_HEADINGS.fbi.title}
               </h1>
               <p className="font-mono text-xs tracking-wide text-ink">Digital Behavioral Analysis</p>
               <div className="mt-2 font-mono text-xs text-muted-foreground tracking-widest">
-                Case file {documentId} · {filedLabel}
+                Report No. {documentId} · {filedLabel}
               </div>
             </motion.div>
 
@@ -328,51 +317,10 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                         >
                           {pii.category}
                         </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => togglePIIReveal(index)}
-                          className="font-mono text-xs h-7 px-3 bg-highlight hover:bg-highlight text-ink border border-border focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {revealedPII.has(index) ? (
-                            <>
-                              <EyeOff className="h-3 w-3 mr-1" />
-                              Hide
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="h-3 w-3 mr-1" />
-                              Reveal
-                            </>
-                          )}
-                        </Button>
                       </div>
                       
                       <div className="font-mono text-sm mb-3">
-                        {revealedPII.has(index) ? (
-                          <span className="text-ink bg-surface px-2 py-1 border border-border">
-                            "{pii.pii}"
-                          </span>
-                        ) : (
-                          <motion.div
-                            whileHover={{ scale: 1.02 }}
-                            className="inline-block bg-background text-black select-none px-12 py-2 cursor-pointer border-2 border-black shadow-inner relative overflow-hidden"
-                            style={{
-                              background: `
-                                linear-gradient(45deg, #000 25%, transparent 25%),
-                                linear-gradient(-45deg, #000 25%, transparent 25%),
-                                linear-gradient(45deg, transparent 75%, #000 75%),
-                                linear-gradient(-45deg, transparent 75%, #000 75%)
-                              `,
-                              backgroundSize: '4px 4px',
-                              backgroundPosition: '0 0, 0 2px, 2px -2px, -2px 0px'
-                            }}
-                          >
-                            <span className="font-mono text-xs text-foreground/20 tracking-widest">
-                              Hidden
-                            </span>
-                          </motion.div>
-                        )}
+                        <RevealSecret value={pii.pii} label={pii.category.toLowerCase()} />
                       </div>
                       
                       <div className="font-mono text-xs text-muted-foreground mb-2">
@@ -388,12 +336,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                       
                       {pii.riskLevel && (
                         <div className="font-mono text-xs">
-                          <span className={`px-3 py-1 rounded text-foreground font-bold ${
-                            pii.riskLevel === 'high' ? 'bg-primary' :
-                            pii.riskLevel === 'medium' ? 'bg-inset' : 'bg-inset'
-                          }`}>
-                            {pii.riskLevel.toUpperCase()} RISK
-                          </span>
+                          <RiskBadge level={pii.riskLevel} />
                         </div>
                       )}
                     </motion.div>
@@ -414,7 +357,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                   className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3"
                   style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                 >
-                  BEHAVIORAL PATTERNS
+                  PATTERNS
                 </h2>
                 <div className="space-y-3">
                   {data.behavioralPatterns.map((pattern, index) => (
@@ -455,7 +398,7 @@ export const FBIReportCard: React.FC<FBIReportCardProps> = ({
                   className="font-mono text-xl font-bold text-ink mb-6 border-b-2 border-primary pb-3"
                   style={{ fontFamily: 'Courier Prime, Courier New, monospace' }}
                 >
-                  OPERATIONAL ASSESSMENT
+                  OVERALL READ
                 </h2>
                 <div 
                   className="pull-quote bg-surface p-6"

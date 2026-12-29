@@ -7,7 +7,8 @@ export const SHARE_SITE = 'chatinsightson.netlify.app';
 
 export interface ShareCardCopy {
   kicker: string;
-  codename: string;
+  headline: string;
+  insight: string;
   coverage: string;
   stats: string[];
   privacy: string;
@@ -18,17 +19,20 @@ export interface ShareCardCopy {
 export function shareCardCopy(file: CaseFile): ShareCardCopy {
   const card = shareCard(file);
   const question = `${Math.round(card.questionShare * 100)}%`;
+  const people = `${card.peopleCount} ${card.peopleCount === 1 ? 'person' : 'people'} named`;
+  const theme = card.theme ? ` · ${card.theme}` : '';
   return {
-    kicker: 'Chat Insights · case file',
-    codename: card.codename,
+    kicker: 'Chat Insights · report',
+    headline: card.archetype || card.codename,
+    insight: `${people}${theme}`,
     coverage: `${card.depth} · ${card.read} of ${card.conversations} conversations`,
     stats: [
       `${card.wordsPerMessage} words per message`,
       `${question} questions`,
       `${card.months} active month${card.months === 1 ? '' : 's'}`,
-      `${card.providers} source${card.providers === 1 ? '' : 's'}`,
+      card.providerLabel,
     ],
-    privacy: 'Codename and counts only. No names, quotes, or identifiers.',
+    privacy: 'Counts and a sketch only. No names, quotes, or identifiers.',
     footer: `Get yours free · ${SHARE_SITE}`,
   };
 }
@@ -71,11 +75,16 @@ export function paintShareCard(ctx: DrawContext, copy: ShareCardCopy, width = SH
   ctx.fillText(copy.kicker.toUpperCase(), 96, 120);
 
   ctx.fillStyle = '#1E1A16';
-  ctx.font = '560 64px Newsreader, Georgia, serif';
-  ctx.fillText(copy.codename, 96, 210);
+  ctx.font = '560 48px Newsreader, Georgia, serif';
+  const headline = copy.headline.length > 42 ? `${copy.headline.slice(0, 40).trim()}…` : copy.headline;
+  ctx.fillText(headline, 96, 196);
 
-  ctx.font = '500 28px "Source Sans 3", system-ui, sans-serif';
-  ctx.fillText(copy.coverage, 96, 270);
+  ctx.font = '500 26px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillText(copy.insight, 96, 248);
+  ctx.font = '500 22px "Source Sans 3", system-ui, sans-serif';
+  ctx.fillStyle = '#6B6258';
+  ctx.fillText(copy.coverage, 96, 282);
+  ctx.fillStyle = '#1E1A16';
 
   ctx.strokeStyle = '#DCD3C2';
   ctx.beginPath();
@@ -113,6 +122,14 @@ export async function renderShareCardPng(file: CaseFile, scale = 2): Promise<Blo
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('The share card image could not be made.');
   return blob;
+}
+
+export function canCopyPng(clip: Pick<Clipboard, 'write'> | undefined = typeof navigator === 'undefined' ? undefined : navigator.clipboard): boolean {
+  return Boolean(clip && typeof clip.write === 'function' && typeof ClipboardItem !== 'undefined');
+}
+
+export async function copyPngBlob(blob: Blob, clip: Clipboard = navigator.clipboard): Promise<void> {
+  await clip.write([new ClipboardItem({ 'image/png': blob })]);
 }
 
 export function canSharePngFile(nav: Pick<Navigator, 'share' | 'canShare'> | undefined = typeof navigator === 'undefined' ? undefined : navigator): boolean {

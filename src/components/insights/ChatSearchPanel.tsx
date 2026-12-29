@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { NormalizedConversation } from '../../lib/conversationParser/types';
 import type { CaseFile } from '../../lib/insights/merge';
 import { formatFiledDate } from '../../lib/insights/hydratePremium';
+import { QueryHighlight } from './QueryHighlight';
 import {
   enableSemanticSearch,
   idbEmbeddingStore,
@@ -35,6 +36,7 @@ const ChatSearchPanel: React.FC<{
     <section id="search" className="mb-12 scroll-mt-28 rounded border border-border bg-card p-5" data-testid="chat-search">
       <h2 className="font-display text-3xl text-foreground">Search your chats</h2>
       <p className="mt-2 text-sm text-muted-foreground">Keyword search runs immediately on this device. Search by meaning stays optional and downloads a small model only if you turn it on.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Keyword results match the words you typed in a chat. Case file results match a fact the report already pulled out.</p>
       {!conversations.length && (
         <p className="mt-3 text-sm text-foreground" data-testid="search-reattach">The raw export is not on this device. Search uses the case-file facts. Re-attach the export to search the full chats.</p>
       )}
@@ -81,11 +83,12 @@ const ChatSearchPanel: React.FC<{
               onClick={() => hit.id && onOpen(hit.id, hit.quote)}
             >
               <span className="flex flex-wrap items-center gap-2">
-                <span className="text-foreground">{hit.title}</span>
+                <span className="text-foreground"><QueryHighlight text={hit.title} query={query} /></span>
+                {hit.typeLabel && <span className="rounded-sm border border-border bg-inset px-2 py-0.5 font-mono text-xs text-foreground">{hit.typeLabel}</span>}
                 {hit.date && <span className="font-mono text-xs text-muted-foreground">{formatFiledDate(hit.date) || hit.date}</span>}
-                <span className="rounded-sm border border-border px-2 py-0.5 text-[11px] text-foreground">{hit.badge}</span>
+                <span className="rounded-sm border border-border px-2 py-0.5 text-xs text-foreground">{hit.badge}</span>
               </span>
-              <span className="mt-1 block text-sm text-muted-foreground">{hit.snippet}</span>
+              <span className="mt-1 block text-sm text-muted-foreground"><QueryHighlight text={hit.snippet} query={query} /></span>
             </button>
           </li>
         ))}

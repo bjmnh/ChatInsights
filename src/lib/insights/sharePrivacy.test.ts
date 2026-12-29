@@ -55,7 +55,9 @@ describe('png share card', () => {
       stroke: () => undefined,
     }, copy);
     const text = drawn.join('\n');
-    expect(text).toContain('Second Draft');
+    expect(text).toContain('A reader');
+    expect(text).toContain('1 person named');
+    expect(text).toContain('Grok export');
     expect(text).toContain('chatinsightson.netlify.app');
     expect(text).toContain('No names, quotes, or identifiers');
     expect(text).not.toContain('Dana');

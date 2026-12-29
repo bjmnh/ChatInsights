@@ -1140,7 +1140,7 @@ describe('demo pipeline', () => {
     expect(reportSubtitle(standardFile)).not.toMatch(/unflagged chats were not sent|Demo extractor/);
     expect(cardCitationCount(standardFile, 'people')).toBeGreaterThan(0);
     expect(cardCitationCount(standardFile, 'top5')).toBeGreaterThan(0);
-    expect(displayBadge(standardFile, true)).toBe('Sample dossier');
+    expect(displayBadge(standardFile, true)).toBe('Sample report');
     expect(displayBadge(standardFile)).toBe('Complete report');
     expect(savedModelLabel('gemini', 'gemini-3.5-flash-lite')).toBe('gemini-3.5-flash-lite');
     expect(savedModelLabel('openai', 'gpt-5.4-mini')).toBe('openai gpt-5.4-mini');

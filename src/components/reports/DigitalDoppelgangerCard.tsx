@@ -3,6 +3,7 @@ import { isThinProfileLabel, sentenceCase, toHashtag } from '../../lib/insights/
 import { motion } from 'framer-motion';
 import { Button } from '../ui/button';
 import { Hash, MessageSquare, Heart, Repeat2, MoreHorizontal } from 'lucide-react';
+import { CARD_HEADINGS } from '../../lib/insights/cardCopy';
 
 interface SocialPost {
   id: string;
@@ -84,9 +85,9 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
           transition={{ delay: 0.2 }}
           className="sticky top-9 bg-paper/90 backdrop-blur-sm border-b border-border p-4 z-30"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Cover Identity</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{CARD_HEADINGS.doppelganger.kicker}</p>
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold">{data.reportTitle}</h1>
+            <h1 className="text-xl font-bold">{CARD_HEADINGS.doppelganger.title}</h1>
             <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
           </div>
         </motion.div>
@@ -109,7 +110,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className={`w-24 h-24 ${profileBgColor} rounded-full border-4 border-surface flex items-center justify-center text-2xl font-bold text-foreground`}
+              className={`w-24 h-24 ${profileBgColor} rounded-full border-4 border-surface flex items-center justify-center text-2xl font-bold text-primary-foreground`}
             >
               {data.handle.replace('@', '').charAt(0).toUpperCase()}
             </motion.div>
@@ -128,7 +129,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             <p className="text-foreground mb-4 leading-relaxed">
               {data.bio}
             </p>
-            <p className="text-sm text-muted-foreground">A playful sketch from this case file. Not a real account, and not a follower count.</p>
+            <p className="text-sm text-muted-foreground">A playful sketch from this report. Not a real account, and not a follower count.</p>
           </motion.div>
         </motion.div>
 
@@ -184,7 +185,7 @@ export const DigitalDoppelgangerCard: React.FC<DigitalDoppelgangerCardProps> = (
             >
               <div className="flex space-x-3">
                 {/* Profile Picture */}
-                <div className={`w-10 h-10 ${profileBgColor} rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0`}>
+                <div className={`w-10 h-10 ${profileBgColor} rounded-full flex items-center justify-center text-sm font-bold text-primary-foreground flex-shrink-0`}>
                   {data.handle.replace('@', '').charAt(0).toUpperCase()}
                 </div>
 

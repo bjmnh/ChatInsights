@@ -22,6 +22,31 @@ export interface SearchHit {
   score: number;
   badge: string;
   kind: 'chat' | 'fact';
+  typeLabel?: string;
+}
+
+const FACT_TYPE_LABEL: Record<string, string> = {
+  person: 'Person',
+  decision: 'Decision',
+  project: 'Project',
+  loop: 'Open question',
+  worry: 'Worry',
+  interest: 'Interest',
+  belief: 'Belief',
+  money: 'Money',
+  health: 'Health',
+  place: 'Place',
+  topic: 'Topic',
+};
+
+function conversationDate(conversations: NormalizedConversation[], id: string | undefined): string | null {
+  if (!id) return null;
+  return conversations.find((conversation) => conversation.id === id)?.createdAt ?? null;
+}
+
+function factTitle(kind: string, text: string): string {
+  if (kind === 'person') return text.replace(/\s*\(.*\)\s*$/, '').trim() || text;
+  return text;
 }
 
 export interface SemanticProgress {
@@ -161,15 +186,17 @@ export function keywordSearch(
     for (const fact of compactFacts(file)) {
       const score = keywordScore(needle, `${fact.text} ${fact.quote ?? ''}`);
       if (score <= 0) continue;
+      const citedId = fact.ev[0];
       hits.push({
-        id: fact.ev[0] || `fact-${fact.n}`,
-        title: fact.kind,
-        date: fact.month,
+        id: citedId || `fact-${fact.n}`,
+        title: factTitle(fact.kind, fact.text),
+        date: conversationDate(conversations, citedId) || fact.month,
         snippet: fact.quote || fact.text,
         quote: fact.quote,
         score: score * 0.9,
         badge: 'Case file',
         kind: 'fact',
+        typeLabel: FACT_TYPE_LABEL[fact.kind] || fact.kind,
       });
     }
   }

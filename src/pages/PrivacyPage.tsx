@@ -7,13 +7,49 @@ import { Link } from 'react-router-dom';
 import { LegalDocument } from '../components/legal/LegalDocument';
 import { LEGAL } from '../config/legal';
 
+const SECTIONS = [
+  ['who', '1. Who we are'],
+  ['collect', '2. What we collect'],
+  ['read', '3. How a read works'],
+  ['processors', '4. Who processes it'],
+  ['storage', '5. Storage and retention'],
+  ['security', '6. Security'],
+  ['choices', '7. Your choices'],
+  ['children', '8. Children'],
+  ['transfers', '9. International transfers'],
+  ['changes', '10. Changes'],
+  ['contact', '11. Contact'],
+] as const;
+
 const PrivacyPage: React.FC = () => {
   return (
     <LegalDocument
       title="Privacy Policy"
       lede="How Chat Insights handles a chat export you open in the browser. Raw chats stay on your device and are never uploaded to our servers."
     >
-      <section>
+      <section className="rounded-sm border border-border bg-surface p-5" data-testid="privacy-summary">
+        <h2 className="!mb-3">Summary</h2>
+        <ul>
+          <li>Chat Insights is a personal hobby project. Raw chat exports stay in your browser and are never uploaded to our servers.</li>
+          <li>A read works without an account. An account is only needed if you choose to save a report.</li>
+          <li>Your AI key stays in memory unless you opt in. The key is never stored in report JSON or share cards.</li>
+          <li>If a provider blocks the browser, a small relay can send that one batch to the provider and does not store it.</li>
+          <li>Questions, including removing a saved report: <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>.</li>
+        </ul>
+      </section>
+
+      <nav className="rounded-sm border border-border p-5" aria-label="Privacy sections" data-testid="privacy-toc">
+        <p className="mb-3 font-medium text-foreground">On this page</p>
+        <ul className="space-y-1">
+          {SECTIONS.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <section id="who" className="anchor-target">
         <h2>1. Who we are</h2>
         <p>
           Chat Insights is a personal hobby project, not a business. It is not a company, and it
@@ -27,7 +63,7 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="collect" className="anchor-target">
         <h2>2. What we collect</h2>
         <ul>
           <li>
@@ -40,24 +76,23 @@ const PrivacyPage: React.FC = () => {
             never uploaded to our servers. Parsing and the local pass run on this device. No account
             is required. The sample is fake and stays on the page. A chat export can include
             sensitive information about you and about other people. Use only data you have the right
-            to use. Older copies from a previous version of the site, if any remain, are not given a
-            delete button here; email us and we will remove them.
+            to use.
           </li>
           <li>
             <strong>Your API key.</strong> It stays in memory for the read unless you opt in. Remember
-            on this device stores ciphertext in this browser. Save key to my account, shown only when
-            you are signed in, stores the key encrypted on the server and ties it to your account. We
-            do not put the key in the upload archive or in a saved case file. If you do not opt in,
+            on this device stores an encrypted copy in this browser. Save key to my account, shown only when
+            you are signed in, stores the key encrypted on the server and ties it to your account. The
+            key is never stored in report JSON or share cards. If you do not opt in,
             we do not send the key to our servers for storage.
           </li>
           <li>
-            <strong>A saved case file, only if you save one.</strong> The finished JSON, which can
+            <strong>A saved report, only if you save one.</strong> The finished JSON, which can
             include health, money, and relationship details. The key is not in that JSON. The raw
             export is not stored with it.
           </li>
           <li>
             <strong>Technical data.</strong> Standard server logs kept by our hosting providers, such
-            as IP address, browser type, and request time. The pass-through described below is built
+            as IP address, browser type, and request time. The relay described below is built
             not to log request bodies or keys.
           </li>
           <li>
@@ -68,7 +103,7 @@ const PrivacyPage: React.FC = () => {
         </ul>
       </section>
 
-      <section>
+      <section id="read" className="anchor-target">
         <h2>3. How a read works</h2>
         <p>
           You pick the provider and the model, and you pay that provider. Chat Insights does not
@@ -82,25 +117,26 @@ const PrivacyPage: React.FC = () => {
           what the report is about. On that path our servers do not see the key or the chat text.
         </p>
         <p className="mt-3">
-          If a provider blocks the browser, a stateless Netlify pass-through can stream that one
-          batch to an allowlisted host. It does not persist the body or the key, it does not forward
-          the browser’s Origin header, and it refuses localhost and private addresses. The progress
+          If a provider blocks the browser, requests can go through a small relay on our host that
+          does not store anything. The relay sends that one batch to a known provider address, then
+          forgets it. It does not keep the body or the key, it does not pass along the page address
+          your browser came from, and it refuses localhost and private addresses. The progress
           screen says when a batch takes that path. The service is free to use. An optional donation
           link may appear if one is configured. We do not sell your data, and we do not train a
           model of our own on your chats.
         </p>
       </section>
 
-      <section>
+      <section id="processors" className="anchor-target">
         <h2>4. Who processes it</h2>
         <ul>
           <li>
             <strong>Supabase</strong> hosts authentication, encrypted provider keys you choose to
-            save to your account, and, if you save a case file, the database row for that file.
+            save to your account, and, if you save a report, the database row for that file.
           </li>
           <li>
             <strong>Netlify</strong> hosts the website and, only when a provider blocks the browser,
-            the pass-through described above.
+            the relay described above.
           </li>
           <li>
             <strong>The provider you choose</strong> receives the packed batch. Their terms apply.
@@ -113,22 +149,21 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="storage" className="anchor-target">
         <h2>5. Storage and retention</h2>
         <p>
-          New reads do not upload the raw export. A case file you save stays on your account until
-          you ask us to delete it. Self-serve deletion is not available yet. There is no control in
-          the app that closes the whole account. To ask about a saved case file, an older uploaded
-          export, or your account, including a privacy or data question, email{' '}
+          New reads do not upload the raw export. A report you save stays on your account until
+          you ask us to delete it. There is no delete button in the app for a saved report, and
+          there is no control that closes the whole account. To ask about a saved report, an older
+          uploaded export from a previous version of the site, or your account, including a privacy
+          or data question, email{' '}
           <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>.
         </p>
         <p className="mt-3">
           The read itself can leave a checkpoint in this browser so a closed tab can resume.
-          Signing out removes that checkpoint, including the case file it holds, from this browser.
+          Signing out removes that checkpoint, including the report it holds, from this browser.
           An anonymous read can still be there if you create an account right after it. You
-          can forget a remembered API key from the setup screen. Older uploads from a previous
-          version of the site, if you still have them, are not given a new delete button here; email
-          us and we will remove them.
+          can forget a remembered API key from the setup screen.
         </p>
         <p className="mt-3">
           The service does not charge for a read. If a donation link is shown, it is optional and
@@ -137,10 +172,10 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="security" className="anchor-target">
         <h2>6. Security</h2>
         <p>
-          Data is sent over HTTPS. Saved case files are limited to
+          Data is sent over HTTPS. Saved reports are limited to
           your account by database rules. A key you save to your account is encrypted before it is
           stored, and the encryption secret is not in the browser. A remembered key is also encrypted
           in this browser. That protects against casual inspection of the disk. It does not protect
@@ -150,17 +185,17 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="choices" className="anchor-target">
         <h2>7. Your choices</h2>
         <p>
-          You can read a report without an account, download the case file as JSON, and email us to
-          request access, correction, or deletion. Self-serve deletion of a saved case file is not
-          available yet. Depending on where you live — for example in the EEA, the UK, or California —
+          You can read a report without an account, download the report as JSON, and email us to
+          request access, correction, or deletion. There is no delete button in the app for a saved
+          report. Depending on where you live — for example in the EEA, the UK, or California —
           you may have additional rights. Contact us to use them.
         </p>
       </section>
 
-      <section>
+      <section id="children" className="anchor-target">
         <h2>8. Children</h2>
         <p>
           The read is for adults. Before a run you confirm you are 18 or older. Email{' '}
@@ -169,7 +204,7 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="transfers" className="anchor-target">
         <h2>9. International transfers</h2>
         <p>
           If you use the service from outside the country where our providers operate, your
@@ -179,7 +214,7 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="changes" className="anchor-target">
         <h2>10. Changes</h2>
         <p>
           We will post updates on this page and change the date above. The service is currently free.
@@ -187,7 +222,7 @@ const PrivacyPage: React.FC = () => {
         </p>
       </section>
 
-      <section>
+      <section id="contact" className="anchor-target">
         <h2>11. Contact</h2>
         <p>
           <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>

@@ -10,6 +10,13 @@ const EXPORT_GUIDES = [
   ['/grok', 'Grok'],
 ] as const;
 
+const DEPTH_ROWS = [
+  ['Quick scan', 'About the top 10% of chats: the messages you sent, plus a short summary.', 'Writing style, usage, and counts of emails or phone numbers. Several cards say they were not searched.'],
+  ['Standard', 'Every chat the first local check flagged. The messages you sent, with the surrounding extract.', 'Unflagged chats are skipped, and the report says so.'],
+  ['Deep', 'The messages you sent in every conversation. Assistant replies shortened to a line.', 'Every card is in scope.'],
+  ['Full read', 'Full threads, then a second pass that checks quotes.', 'The most expensive option. Still your key, still your provider.'],
+] as const;
+
 const HomePage: React.FC = () => {
   return (
     <div data-testid="landing">
@@ -20,7 +27,7 @@ const HomePage: React.FC = () => {
             See what your chat history says about you.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            Export from ChatGPT, Claude, Gemini, or Grok and get a private, receipt-backed dossier on your habits, blind spots, and open loops. Parsing runs entirely in your browser, with zero uploads.
+            Export from ChatGPT, Claude, Gemini, or Grok and get a report on your AI chats where every finding links back to the chat it came from. Parsing runs entirely in your browser, with zero uploads.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild className="h-12 rounded-sm px-6 text-base">
@@ -44,16 +51,17 @@ const HomePage: React.FC = () => {
           </p>
         </div>
         <aside className="rounded-sm border border-border bg-surface p-6 text-ink sm:p-8">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Sample excerpt</p>
+          <p className="text-sm uppercase tracking-[0.18em] text-muted-foreground">Sample excerpt</p>
           <p className="mt-6 font-display text-3xl leading-tight">You mention Dana in 41 conversations, and you call her your sister twice.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {['Conversation 14 · Birthday trip', 'Conversation 31 · Holiday plans'].map((label) => (
-              <span
+              <Link
                 key={label}
-                className="rounded-sm border border-border bg-inset px-2 py-1 font-mono text-[11px] tracking-[0.04em] text-muted-foreground"
+                to="/read?sample=1"
+                className="rounded-sm border border-border bg-inset px-2 py-1 font-mono text-xs tracking-[0.04em] text-foreground underline-offset-2 hover:underline"
               >
                 {label}
-              </span>
+              </Link>
             ))}
           </div>
           <p className="mt-4 text-sm leading-relaxed">
@@ -62,12 +70,12 @@ const HomePage: React.FC = () => {
         </aside>
       </section>
 
-      <section id="how" className="border-y border-border">
+      <section id="how" className="anchor-target border-y border-border">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-3">
           {[
-            ['1. Drop the export', 'The file stays in your browser. Parsing and a local pass show writing stats before any model call.'],
+            ['1. Drop the export', 'The file stays in your browser. Parsing and a first local check show writing stats before any model call.'],
             ['2. Read the free local report', 'Local stats and search run free, with no API key. Bring a key when you want the deeper AI cards. You still see tokens, approximate cost, and time before anything is sent.'],
-            ['3. Read the case file', 'Every finding cites the exact chats it came from. Share a redacted card, export Markdown or JSON, or save it to an account.'],
+            ['3. Read the report', 'Every finding cites the exact chats it came from. Share a redacted card, export Markdown or JSON, or save it to an account.'],
           ].map(([title, body]) => (
             <div key={title}>
               <h2 className="font-display text-3xl">{title}</h2>
@@ -80,15 +88,10 @@ const HomePage: React.FC = () => {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="font-display text-4xl sm:text-5xl">How deep should it look?</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          The local pass always runs over every conversation. Depth is how much of that the model is allowed to see.
+          A first local check always runs over every conversation. Depth is how much of that the model is allowed to see.
         </p>
         <div className="mt-8 space-y-4 md:hidden">
-          {[
-            ['Quick scan', 'About the top 10% of chats, user turns, a short summary.', 'Style, usage, and exposure counts. Several cards say they were not searched.'],
-            ['Standard', 'Every chat the local pass flagged. User turns, full extract.', 'Unflagged chats are skipped, and the report says so.'],
-            ['Deep', 'Every conversation’s user turns. Assistant replies shortened to a line.', 'Every card is in scope.'],
-            ['Forensic', 'Full threads, then a second pass that checks quotes.', 'The most expensive option. Still your key, still your provider.'],
-          ].map(([tier, sees, local]) => (
+          {DEPTH_ROWS.map(([tier, sees, local]) => (
             <article key={tier} className="rounded border border-border p-4">
               <h3 className="font-medium">{tier}</h3>
               <p className="mt-2 text-sm text-muted-foreground"><span className="text-foreground">What the model sees. </span>{sees}</p>
@@ -106,12 +109,7 @@ const HomePage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {[
-                ['Quick scan', 'About the top 10% of chats, user turns, a short summary.', 'Style, usage, and exposure counts. Several cards say they were not searched.'],
-                ['Standard', 'Every chat the local pass flagged. User turns, full extract.', 'Unflagged chats are skipped, and the report says so.'],
-                ['Deep', 'Every conversation’s user turns. Assistant replies shortened to a line.', 'Every card is in scope.'],
-                ['Forensic', 'Full threads, then a second pass that checks quotes.', 'The most expensive option. Still your key, still your provider.'],
-              ].map(([tier, sees, local]) => (
+              {DEPTH_ROWS.map(([tier, sees, local]) => (
                 <tr key={tier} className="border-b border-border align-top">
                   <td className="py-4 pr-4 font-medium">{tier}</td>
                   <td className="py-4 pr-4 text-muted-foreground">{sees}</td>
@@ -123,14 +121,14 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <section id="privacy-plain" className="border-t border-border">
+      <section id="privacy-plain" className="anchor-target border-t border-border">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-display text-4xl">Who sees the text</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             <p className="text-muted-foreground">Parsing and the analysis run in your browser. Your browser parses the export and holds the key for the read. Raw chat exports stay in your browser and are never uploaded to our servers. On the default path, model calls go to the provider you picked, and that batch is not stored here.</p>
-            <p className="text-muted-foreground">If a provider blocks the browser, a pass-through on our host streams that one batch to an allowlisted host and forgets it. The progress screen says when that happens. Local servers are never proxied.</p>
+            <p className="text-muted-foreground">If a provider blocks the browser, requests go straight to your AI provider through a small relay that doesn't store anything. The relay only calls known provider addresses. The progress screen says when that happens. Local servers are never sent through the relay.</p>
             <p className="text-muted-foreground">
-              A saved account can keep the case file. It does not keep the API key unless you opt in, and then the key is encrypted and tied to your account. Deleting a saved case file is not self-serve yet. <Link to="/privacy" className="text-foreground underline">Privacy details</Link>.
+              Saving is optional. Reports you don't save never leave your browser. A saved account can keep the report. It does not keep the API key unless you opt in, and then the key is encrypted and tied to your account. To remove a saved report, email bhanson8@asu.edu. <Link to="/privacy" className="text-foreground underline">Privacy details</Link>.
             </p>
           </div>
           <p className="mt-8 text-sm text-muted-foreground">
